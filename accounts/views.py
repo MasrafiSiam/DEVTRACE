@@ -142,7 +142,6 @@ def edit_profile_view(request):
     )
 
 @login_required
-@require_POST
 def logout_view(request):
     logout(request)
-    return redirect("accounts:login")
+    return redirect("home")
