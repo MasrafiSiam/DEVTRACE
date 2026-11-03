@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Create Account | DEVTRACE
+{% endblock %}
+
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/signup.css' %}">
+{% endblock %}
+
+
+{% block content %}
+
+<section class="signup-section">
+
+    <div class="signup-card">
+
+        <!-- HEADER -->
+        <div class="signup-header">
+
+            <span class="signup-tag">
+                GET STARTED
+            </span>
+
+            <h1>
+                Create your account<span>.</span>
+            </h1>
+
+            <p>
+                Join DEVTRACE and start building together.
+            </p>
+
+        </div>
+
+
+        <!-- SIGNUP FORM -->
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+
+            <!-- GENERAL FORM ERRORS -->
+            {% if form.non_field_errors %}
+
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+
+            <!-- FORM FIELDS -->
+            {% for field in form %}
+
+                <div class="signup-form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="help-text">
+                            {{ field.help_text|safe }}
+                        </div>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+
+                        <p class="field-error">
+                            {{ error }}
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- SUBMIT BUTTON -->
+            <button type="submit" class="signup-button">
+
+                Create Account <span>&rarr;</span>
+
+            </button>
+
+        </form>
+
+
+        <!-- LOGIN LINK -->
+        <div class="signup-footer">
+
+            <p>
+                Already have an account?
+
+                <a href="{% url 'accounts:login' %}">
+                    Sign in
+                </a>
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

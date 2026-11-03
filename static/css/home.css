@@ -1,0 +1,316 @@
+/* =========================================
+   DEVTRACE HOMEPAGE
+   Brand: Black / Cobalt Blue / Acid Lime
+========================================= */
+
+:root {
+    --black: #030407;
+    --blue: #1558C9;
+    --lime: #D4FF24;
+    --white: #F5F7FA;
+    --muted: #9299A8;
+    --surface: #0B0E15;
+    --border: #202735;
+}
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.hero {
+    position: relative;
+    text-align: center;
+    padding: 75px 20px 35px;
+    overflow: hidden;
+}
+
+/* Background glow */
+
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: rgba(21, 88, 201, 0.12);
+    filter: blur(120px);
+    border-radius: 50%;
+    top: -250px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.eyebrow {
+    display: inline-block;
+    color: var(--lime);
+    background: rgba(212, 255, 36, 0.07);
+    border: 1px solid rgba(212, 255, 36, 0.2);
+    border-radius: 30px;
+    padding: 8px 16px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin: 0 0 20px;
+}
+
+.hero h1 {
+    position: relative;
+    font-size: clamp(36px, 5.5vw, 64px);
+    line-height: 1.12;
+    letter-spacing: -2px;
+    font-weight: 800;
+    color: var(--white);
+    margin: 10px 0 22px;
+}
+
+.grad {
+    color: var(--lime);
+}
+
+.hero-sub {
+    max-width: 690px;
+    margin: 0 auto 32px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   HERO BUTTONS
+========================================= */
+
+.hero-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.big {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 25px !important;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 7px;
+    text-decoration: none;
+    transition: 0.25s ease;
+}
+
+.primary-link.big {
+    background: var(--blue);
+    color: white;
+    border: 1px solid var(--blue);
+}
+
+.primary-link.big:hover {
+    background: #1C69E8;
+    border-color: #1C69E8;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(21, 88, 201, 0.3);
+}
+
+.secondary-link.big {
+    background: transparent;
+    color: var(--lime);
+    border: 1px solid rgba(212, 255, 36, 0.4);
+}
+
+.secondary-link.big:hover {
+    background: rgba(212, 255, 36, 0.08);
+    transform: translateY(-3px);
+}
+
+/* =========================================
+   CODE EDITOR MOCKUP
+========================================= */
+
+.mock {
+    position: relative;
+    width: min(650px, 100%);
+    margin: 65px auto 0;
+    background: #080B12;
+    border: 1px solid #263248;
+    border-radius: 12px;
+    overflow: hidden;
+    text-align: left;
+    box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.5),
+        0 0 35px rgba(21, 88, 201, 0.12);
+}
+
+.mock-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 15px 18px;
+    background: #0D111B;
+    border-bottom: 1px solid var(--border);
+}
+
+.mock-bar span {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #3A4556;
+}
+
+.mock-bar span:first-child {
+    background: #FF5F57;
+}
+
+.mock-bar span:nth-child(2) {
+    background: #FEBC2E;
+}
+
+.mock-bar span:nth-child(3) {
+    background: #28C840;
+}
+
+.mock-bar b {
+    margin-left: 12px;
+    font-size: 12px;
+    color: #AAB3C2;
+    font-weight: 600;
+}
+
+.mock-body {
+    padding: 25px;
+    overflow-x: auto;
+}
+
+.mock pre {
+    margin: 0;
+    font: 14px/1.9 Consolas, "Courier New", monospace;
+    color: #D5DCE8;
+}
+
+.mock .k {
+    color: var(--lime);
+}
+
+.mock .f {
+    color: #69A1FF;
+}
+
+.mock i {
+    display: inline-block;
+    font-style: normal;
+    font-size: 10px;
+    color: var(--black);
+    background: var(--c);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-left: 10px;
+    font-weight: 800;
+}
+
+/* =========================================
+   FEATURES SECTION
+========================================= */
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 85px 0 65px;
+}
+
+.features article {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 27px 24px;
+    transition: 0.25s ease;
+    overflow: hidden;
+}
+
+.features article:hover {
+    border-color: var(--blue);
+    transform: translateY(-5px);
+    background: #0D111B;
+    box-shadow: 0 12px 35px rgba(21, 88, 201, 0.12);
+}
+
+.features h3 {
+    margin: 0 0 13px;
+    color: var(--white);
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.features h3:first-letter {
+    color: var(--lime);
+}
+
+.features p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.features code {
+    background: rgba(21, 88, 201, 0.18);
+    color: var(--lime);
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 850px) {
+    .features {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero {
+        padding-top: 55px;
+    }
+}
+
+@media (max-width: 550px) {
+    .hero {
+        padding: 45px 5px 20px;
+    }
+
+    .hero h1 {
+        letter-spacing: -1px;
+        font-size: 37px;
+    }
+
+    .hero-sub {
+        font-size: 15px;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+    }
+
+    .big {
+        width: 100%;
+    }
+
+    .mock {
+        margin-top: 45px;
+    }
+
+    .mock-body {
+        padding: 18px 12px;
+    }
+
+    .mock pre {
+        font-size: 12px;
+    }
+
+    .features {
+        grid-template-columns: 1fr;
+        margin-top: 55px;
+    }
+}

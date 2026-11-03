@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}DEVTRACE | Code together, in real time{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- =========================================
+     HERO SECTION
+========================================= -->
+
+<section class="hero">
+
+    <p class="eyebrow">
+        COLLABORATIVE CODING &amp; DEBUGGING
+    </p>
+
+    <h1>
+        Write code <span class="grad">together</span>,<br>
+        see every keystroke live.
+    </h1>
+
+    <p class="hero-sub">
+        DEVTRACE is an online collaborative code editor where your
+        entire team can edit the same file in real time, run code,
+        communicate, and get AI-powered suggestions — all in one place.
+    </p>
+
+    <div class="hero-actions">
+
+        {% if user.is_authenticated %}
+
+            <a class="primary-link big" href="#">
+                Open My Projects <span>&rarr;</span>
+            </a>
+
+            <a class="secondary-link big" href="{% url 'accounts:profile' %}">
+                My Profile
+            </a>
+
+        {% else %}
+
+            <a class="primary-link big" href="{% url 'accounts:signup' %}">
+                Get Started <span>&rarr;</span>
+            </a>
+
+            <a class="secondary-link big" href="{% url 'accounts:login' %}">
+                Sign In
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- CODE EDITOR PREVIEW -->
+
+    <div class="mock" aria-hidden="true">
+
+        <div class="mock-bar">
+
+            <span></span>
+            <span></span>
+            <span></span>
+
+            <b>main.py — 3 active collaborators</b>
+
+        </div>
+
+
+        <div class="mock-body">
+
+<pre><span class="k">def</span> <span class="f">load_data</span>(path):
+    <span class="k">return</span> pd.read_csv(path)       <i style="--c:#D4FF24">sara</i>
+
+<span class="k">def</span> <span class="f">clean</span>(df):
+    <span class="k">return</span> df.dropna()             <i style="--c:#1558C9">omar</i>
+
+<span class="k">def</span> <span class="f">train</span>(df):
+    model = LinearRegression()     <i style="--c:#D4FF24">you</i>
+
+    <span class="k">return</span> model.fit(X, y)</pre>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================
+     FEATURES SECTION
+========================================= -->
+
+<section class="features">
+
+    <article>
+
+        <h3>&#9889; Live Co-editing</h3>
+
+        <p>
+            Everyone works in the same file simultaneously.
+            See collaborators' cursors and changes in real time
+            without interrupting your workflow.
+        </p>
+
+    </article>
+
+
+    <article>
+
+        <h3>&#9654; Code Execution &amp; Terminal</h3>
+
+        <p>
+            Run your code and inspect the output directly inside
+            the editor. Use the integrated terminal to manage
+            your development environment.
+        </p>
+
+    </article>
+
+
+    <article>
+
+        <h3>&#128172; Team Communication</h3>
+
+        <p>
+            Communicate with your teammates through integrated
+            chat while coding. Keep discussions and development
+            in one workspace.
+        </p>
+
+    </article>
+
+
+    <article>
+
+        <h3>&#128337; Commit History</h3>
+
+        <p>
+            Keep track of your development progress with
+            commit snapshots. Review previous changes and
+            restore earlier versions of your files.
+        </p>
+
+    </article>
+
+
+    <article>
+
+        <h3>&#129302; AI Code Assistance</h3>
+
+        <p>
+            Get AI-powered code reviews, error explanations,
+            debugging assistance, and suggestions to improve
+            your code.
+        </p>
+
+    </article>
+
+
+    <article>
+
+        <h3>&#129309; Team Collaboration</h3>
+
+        <p>
+            Invite teammates to your projects, manage
+            collaboration permissions, and work together
+            through a shared development environment.
+        </p>
+
+    </article>
+
+</section>
+
+{% endblock %}

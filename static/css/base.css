@@ -1,0 +1,189 @@
+
+/* =========================================
+   GLOBAL THEME VARIABLES
+========================================= */
+
+:root {
+    --black: #030407;
+    --cobalt: #1558C9;
+    --lime: #D4FF24;
+
+    --surface: #0B0D13;
+    --surface-light: #11151F;
+    --border: #242B38;
+
+    --text: #F4F5F7;
+    --muted: #9299A8;
+}
+
+
+/* =========================================
+   BASIC RESET
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    background: var(--black);
+    color: var(--text);
+}
+
+
+/* =========================================
+   LINKS
+========================================= */
+
+a {
+    color: var(--lime);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--cobalt);
+}
+
+
+/* =========================================
+   NAVIGATION BAR
+========================================= */
+
+.navbar {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 18px 7%;
+
+    background: var(--black);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 1px;
+
+    color: var(--lime);
+}
+
+.brand:hover {
+    color: var(--lime);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.nav-links a {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.nav-links a:hover {
+    color: var(--lime);
+}
+
+.nav-signup {
+    background: var(--cobalt);
+    color: white !important;
+
+    padding: 9px 17px;
+    border-radius: 5px;
+}
+
+.nav-signup:hover {
+    background: var(--lime);
+    color: var(--black) !important;
+}
+
+
+/* =========================================
+   DJANGO MESSAGES
+========================================= */
+
+.messages {
+    width: 90%;
+    max-width: 1100px;
+    margin: 20px auto;
+}
+
+.message {
+    padding: 12px 16px;
+    margin-bottom: 10px;
+
+    border-radius: 6px;
+
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+
+    font-size: 14px;
+}
+
+.message.success {
+    border-left: 4px solid var(--lime);
+}
+
+.message.error {
+    border-left: 4px solid #e5484d;
+}
+
+.message.warning {
+    border-left: 4px solid #f0ad4e;
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer {
+    width: 100%;
+
+    text-align: center;
+    padding: 22px 15px;
+
+    background: var(--black);
+    border-top: 1px solid var(--border);
+
+    color: var(--muted);
+    font-size: 13px;
+}
+
+
+/* =========================================
+   RESPONSIVE NAVIGATION
+========================================= */
+
+@media (max-width: 650px) {
+
+    .navbar {
+        padding: 16px 5%;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .nav-links {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .brand {
+        font-size: 20px;
+    }
+
+}

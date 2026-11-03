@@ -1,0 +1,271 @@
+/* =========================================
+   BASE
+========================================= */
+
+body {
+    min-height: 100vh;
+}
+
+
+/* =========================================
+   LOGIN PAGE LAYOUT
+========================================= */
+
+.login-section {
+    width: 100%;
+    min-height: calc(100vh - 140px);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 50px 20px;
+    box-sizing: border-box;
+}
+
+
+/* =========================================
+   LOGIN CARD
+========================================= */
+
+.login-card {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+
+    padding: 45px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+}
+
+
+/* =========================================
+   LOGIN HEADER
+========================================= */
+
+.login-header {
+    margin-bottom: 35px;
+}
+
+.login-tag {
+    display: inline-block;
+
+    color: var(--lime);
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+
+    margin-bottom: 16px;
+}
+
+.login-header h1 {
+    color: var(--text);
+
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.2;
+
+    margin-bottom: 14px;
+}
+
+.login-header h1 span {
+    color: var(--lime);
+}
+
+.login-header p {
+    color: var(--muted);
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   FORM GROUPS
+========================================= */
+
+.login-form-group {
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+.login-form-group label {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    margin-bottom: 10px;
+}
+
+.login-form-group input {
+    display: block;
+
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 14px 15px;
+
+    background: var(--black);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    font-size: 14px;
+
+    outline: none;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-form-group input:focus {
+    border-color: var(--cobalt);
+
+    box-shadow: 0 0 0 3px rgba(21, 88, 201, 0.2);
+}
+
+.login-form-group input::placeholder {
+    color: #626B7B;
+}
+
+
+/* =========================================
+   FORM ERRORS
+========================================= */
+
+.form-errors {
+    padding: 13px;
+    margin-bottom: 23px;
+
+    background: rgba(229, 72, 77, 0.08);
+
+    border: 1px solid rgba(229, 72, 77, 0.3);
+    border-radius: 7px;
+
+    color: #ff646b;
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.form-errors p {
+    margin: 0;
+}
+
+.field-error {
+    color: #ff646b;
+
+    font-size: 12px;
+    line-height: 1.5;
+
+    margin-top: 8px;
+}
+
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+
+.login-button {
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 16px;
+
+    background: var(--cobalt);
+    color: white;
+
+    border: none;
+    border-radius: 7px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: background 0.2s, color 0.2s;
+}
+
+.login-button span {
+    font-size: 19px;
+    transition: transform 0.2s;
+}
+
+.login-button:hover {
+    background: var(--lime);
+    color: var(--black);
+}
+
+.login-button:hover span {
+    transform: translateX(4px);
+}
+
+
+/* =========================================
+   SIGNUP LINK
+========================================= */
+
+.login-footer {
+    text-align: center;
+
+    margin-top: 30px;
+
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.login-footer a {
+    color: var(--lime);
+
+    font-weight: 700;
+    margin-left: 4px;
+
+    transition: color 0.2s;
+}
+
+.login-footer a:hover {
+    color: var(--cobalt);
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 550px) {
+
+    .login-section {
+        padding: 30px 15px;
+    }
+
+    .login-card {
+        padding: 30px 23px;
+    }
+
+    .login-header h1 {
+        font-size: 28px;
+    }
+
+    .login-header {
+        margin-bottom: 28px;
+    }
+
+    .login-form-group {
+        margin-bottom: 21px;
+    }
+
+}

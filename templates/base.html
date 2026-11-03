@@ -1,0 +1,86 @@
+
+{% load static %}
+<link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}DEVTRACE{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <a class="brand" href="{% url 'home' %}">
+            &lt;/&gt; DEVTRACE
+        </a>
+
+        <div class="nav-links">
+
+            {% if user.is_authenticated %}
+
+                <a href="#">Projects</a>
+                <a href="#">Invitations</a>
+                <a href="{% url 'accounts:profile'%}">Profile</a>
+
+            {% else %}
+
+                <a href="{% url 'accounts:login' %}">Login</a>
+
+                <a href="{% url 'accounts:signup' %}" class="nav-signup">
+                    Sign up
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- DJANGO MESSAGES -->
+    {% if messages %}
+
+        <div class="messages">
+
+            {% for message in messages %}
+
+                <p class="message {{ message.tags }}">
+                    {{ message }}
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- PAGE CONTENT -->
+    {% block content %}{% endblock %}
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <p>
+            DEVTRACE &mdash; Collaborative Coding &amp; Debugging
+        </p>
+
+    </footer>
+
+</body>
+
+</html>
