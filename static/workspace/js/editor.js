@@ -734,6 +734,19 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   //Update Added Chat
+
+
+
+
+
+
+
+
+
+
+
+
+  
   // TEAM CHAT (front-end only)
 
   const chatUser = workspaceLayout.dataset.chatUser || "You";
