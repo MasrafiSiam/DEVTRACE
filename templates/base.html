@@ -34,12 +34,7 @@
                 <a href="#">Projects</a>
                 <a href="#">Invitations</a>
                 <a href="{% url 'accounts:profile'%}">Profile</a>
-                <form method="POST" action="{% url 'accounts:logout' %}">
-                    {% csrf_token %}
-                    <button button type="submit" class="logout-btn">
-                        logout
-                    </button>
-                </form>
+                <a href="{% url 'accounts:logout' %}">Logout</a>
             {% else %}
 
                 <a href="{% url 'accounts:login' %}">Login</a>
