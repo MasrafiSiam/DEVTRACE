@@ -4,6 +4,8 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import login, logout
 from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
 
 from .forms import SignUpForm, UserProfileForm
 
@@ -82,6 +84,7 @@ def login_view(request):
 
 
 @login_required
+@never_cache
 def profile_view(request):
 
     profile = request.user.profile
@@ -139,6 +142,7 @@ def edit_profile_view(request):
     )
 
 @login_required
+@require_POST
 def logout_view(request):
     logout(request)
     return redirect("accounts:login")
