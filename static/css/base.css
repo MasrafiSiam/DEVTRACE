@@ -165,6 +165,25 @@ a:hover {
 }
 
 
+.logout-btn {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.logout-btn:hover {
+    color: var(--lime);
+}
+
+.nav-links form {
+    margin: 0;
+}
+
+
 /* =========================================
    RESPONSIVE NAVIGATION
 ========================================= */
