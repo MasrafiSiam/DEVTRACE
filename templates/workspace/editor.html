@@ -1,0 +1,448 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ project.name }} | DEVTRACE</title>
+
+    <link rel="stylesheet" href="{% static 'workspace/css/editor.css' %}">
+</head>
+
+<body>
+
+    <!-- TOP NAVIGATION -->
+    <header class="topbar">
+
+        <div class="brand">
+            <span class="brand-mark">&lt;/&gt;</span>
+
+            <div>
+                <h1>DEVTRACE</h1>
+                <p>{{ project.name }}</p>
+            </div>
+        </div>
+
+        <div class="topbar-status">
+            <span class="status-dot"></span>
+            <span id="save-status">Ready</span>
+        </div>
+
+    </header>
+
+
+    <!-- MAIN WORKSPACE -->
+    <main
+        class="workspace-layout"
+        data-editor-url="{% url 'workspace:editor' %}"
+        data-create-url="{% url 'workspace:create_file' %}"
+        data-save-url-template="{% url 'workspace:save_file' 0 %}"
+        data-ai-url-template="{% url 'workspace:ai_assistant' 0 %}"
+        data-delete-url-template="{%url 'workspace:delete_file' 0 %}"
+    >
+
+
+        <!-- LEFT: FILE EXPLORER -->
+        <aside class="panel explorer-panel">
+
+            <div class="panel-heading">
+                <h2>EXPLORER</h2>
+
+                <button
+                    id="new-file-button"
+                    class="icon-button"
+                    type="button"
+                    title="Create new file"
+                >
+                    +
+                </button>
+            </div>
+
+
+            <div class="project-label">
+                <span>⌄</span>
+                <strong>{{ project.name }}</strong>
+            </div>
+
+
+            <!-- NEW FILE FORM -->
+            <form
+                id="new-file-form"
+                class="new-file-form"
+                hidden
+            >
+                {% csrf_token %}
+
+                <input
+                    id="new-file-path"
+                    type="text"
+                    placeholder="example.py"
+                    maxlength="255"
+                    autocomplete="off"
+                    required
+                >
+
+                <div class="form-actions">
+                    <button type="submit">Create</button>
+
+                    <button
+                        id="cancel-new-file"
+                        type="button"
+                    >
+                        Cancel
+                    </button>
+                </div>
+
+            </form>
+
+
+            <!-- FILE LIST -->
+            <div id="file-list" class="file-list">
+
+                {% for file in files %}
+
+                    <div class="file-item-row">
+
+                        <!-- OPEN FILE BUTTON -->
+                        <button
+                            class="file-item{% if selected_file.id == file.id %} active{% endif %}"
+                            type="button"
+                            data-file-id="{{ file.id }}"
+                            data-file-path="{{ file.path }}"
+                            data-file-url="{% url 'workspace:editor' %}?file={{ file.id }}"
+                        >
+
+                            <span class="file-icon">{ }</span>
+
+                            <span>{{ file.path }}</span>
+
+                        </button>
+
+
+                        <!-- DELETE FILE BUTTON -->
+                        <button
+                            class="delete-file-button"
+                            type="button"
+                            data-file-id="{{ file.id }}"
+                            data-file-path="{{ file.path }}"
+                            title="Delete file"
+                            aria-label="Delete {{ file.path }}"
+                        >
+                            &times;
+                        </button>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="empty-state">
+                        No files yet.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="explorer-footer">
+                PROJECT FILES
+            </div>
+
+        </aside>
+
+
+
+        <!-- CENTER: CODE EDITOR -->
+        <section class="panel editor-panel">
+
+            <div class="editor-toolbar">
+
+                <div class="file-tab">
+
+                    <span class="file-icon">{ }</span>
+
+                    <span id="current-file-name">
+                        {% if selected_file %}
+                            {{ selected_file.path }}
+                        {% else %}
+                            No file selected
+                        {% endif %}
+                    </span>
+
+                    <span
+                        id="dirty-indicator"
+                        class="dirty-indicator"
+                        hidden
+                    >
+                        ●
+                    </span>
+
+                </div>
+
+
+                <button
+                    id="save-button"
+                    class="primary-button"
+                    type="button"
+                    {% if not selected_file %}disabled{% endif %}
+                >
+                    Save file
+                </button>
+
+            </div>
+
+
+            <!-- MONACO EDITOR -->
+            {% if selected_file %}
+
+                <div id="monaco-editor"></div>
+
+            {% else %}
+
+                <div
+                    id="monaco-editor"
+                    class="editor-empty"
+                >
+                    Create or select a file to start coding.
+                </div>
+
+            {% endif %}
+
+
+            <!-- EDITOR STATUS BAR -->
+            <div class="editor-statusbar">
+
+                <span id="language-label">
+                    Plain Text
+                </span>
+
+                <span id="cursor-position">
+                    Ln 1, Col 1
+                </span>
+
+                <span>UTF-8</span>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- RIGHT: AI ASSISTANT -->
+        <!-- RIGHT: AI ASSISTANT + TEAM CHAT -->
+        <aside class="panel ai-panel right-panel">
+
+            <div class="right-tabs" role="tablist">
+                <button
+                    class="right-tab active"
+                    type="button"
+                    role="tab"
+                    data-tab="ai"
+                    aria-selected="true"
+                >
+                    &#10024; AI Assistant
+                </button>
+
+                <button
+                    class="right-tab"
+                    type="button"
+                    role="tab"
+                    data-tab="chat"
+                    aria-selected="false"
+                >
+                    &#128172; Chat
+                    <span id="chat-badge" class="chat-badge" hidden></span>
+                </button>
+            </div>
+
+
+            <!-- AI TAB -->
+            <section id="panel-ai" class="tab-panel">
+
+                <div class="panel-heading ai-heading">
+
+                    <div class="ai-title">
+
+                        <span class="ai-symbol">🌐︎</span>
+
+                        <div>
+                            <h2>AI ASSISTANT</h2>
+                            <p>Code review &amp; suggestions</p>
+                        </div>
+
+                    </div>
+
+                    <span class="ai-provider-label">
+                        Gemini 3.5 Flash-Lite
+                    </span>
+
+                </div>
+
+
+                <div class="ai-content">
+
+                    <label for="ai-prompt">
+                        What would you like help with?
+                    </label>
+
+                    <textarea
+                        id="ai-prompt"
+                        placeholder="Explain this code, find a bug, or add a feature..."
+                        rows="4"
+                    ></textarea>
+
+
+                    <div class="ai-actions">
+
+                        <button
+                            id="review-button"
+                            class="secondary-button"
+                            type="button"
+                            {% if not selected_file %}disabled{% endif %}
+                        >
+                            Review code
+                        </button>
+
+                        <button
+                            id="suggest-button"
+                            class="primary-button"
+                            type="button"
+                            {% if not selected_file %}disabled{% endif %}
+                        >
+                            Suggest code
+                        </button>
+
+                    </div>
+
+
+                    <div
+                        id="ai-status"
+                        class="ai-status"
+                        role="status"
+                    >
+                        Select a file to begin.
+                    </div>
+
+
+                    <!-- AI RESULT -->
+                    <section
+                        id="ai-result"
+                        class="ai-result"
+                        hidden
+                    >
+
+                        <div class="result-heading">
+                            <h3>AI response</h3>
+                            <span id="result-type"></span>
+                        </div>
+
+                        <div
+                            id="ai-review"
+                            class="ai-review"
+                        ></div>
+
+                        <div class="suggestion-heading">
+                            <h3>Suggested code</h3>
+                        </div>
+
+                        <pre
+                            id="suggested-code"
+                            class="suggested-code"
+                        ></pre>
+
+                        <button
+                            id="import-button"
+                            class="primary-button import-button"
+                            type="button"
+                            disabled
+                        >
+                            Import into editor
+                        </button>
+
+                    </section>
+
+                </div>
+
+                <div class="ai-footer">
+                    Review suggestions before saving changes.
+                </div>
+
+            </section>
+
+
+            <!-- CHAT TAB -->
+            <section id="panel-chat" class="tab-panel" hidden>
+
+                <div class="panel-heading chat-heading">
+
+                    <div class="ai-title">
+
+                        <span class="ai-symbol">&#128172;</span>
+
+                        <div>
+                            <h2>TEAM CHAT</h2>
+                            <p>{{ project.name }}</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div id="chat-list" class="chat-list" aria-live="polite">
+                    <p id="chat-empty" class="chat-empty">
+                        No messages yet. Say hi to your team.
+                    </p>
+                </div>
+
+
+                <form id="chat-form" class="chat-form" autocomplete="off">
+
+                    <input
+                        id="chat-input"
+                        type="text"
+                        placeholder="Message your team..."
+                        maxlength="2000"
+                        autocomplete="off"
+                    >
+
+                    <button class="primary-button" type="submit">
+                        Send
+                    </button>
+
+                </form>
+
+            </section>
+
+        </aside>
+
+    </main>
+
+
+
+    <!-- INITIAL DATA FROM DJANGO -->
+
+    {{ selected_file.content|default:""|json_script:"initial-code" }}
+
+    {{ selected_file.path|default:""|json_script:"initial-file-path" }}
+
+    {{ selected_file.id|default:""|json_script:"initial-file-id" }}
+
+
+    
+    <script>
+        window.editorCSRFToken = "{{ csrf_token }}";
+    </script>
+
+
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+
+
+    
+    <script src="{% static 'workspace/js/editor.js' %}"></script>
+
+</body>
+</html>
