@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit Profile | DEVTRACE{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="profile-container">
+
+    <!-- PAGE HEADING -->
+
+    <div class="page-heading">
+
+        <span class="profile-eyebrow">ACCOUNT SETTINGS</span>
+
+        <h1>Edit Profile<span>.</span></h1>
+
+        <p>
+            Update your personal information and customize your profile.
+        </p>
+
+    </div>
+
+
+    <!-- EDIT PROFILE CARD -->
+
+    <section class="edit-card">
+
+        <div class="section-heading">
+
+            <span class="section-eyebrow">PERSONAL INFORMATION</span>
+
+            <h2>Profile Settings<span>.</span></h2>
+
+            <p>
+                Change your display name and profile picture.
+            </p>
+
+        </div>
+
+
+        <!-- CURRENT PROFILE PICTURE -->
+
+        <div class="edit-avatar-section">
+
+            <div class="avatar">
+
+                {% if profile.avatar %}
+
+                    <img src="{{ profile.avatar.url }}" alt="Current profile picture">
+
+                {% else %}
+
+                    <span>{{ request.user.username|first|upper }}</span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="edit-avatar-info">
+
+                <h3>{{ profile.display_name|default:request.user.username }}</h3>
+
+                <p>@{{ request.user.username }}</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- EDIT FORM -->
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+
+            <!-- DISPLAY NAME -->
+
+            <div class="form-group">
+
+                <label for="{{ form.display_name.id_for_label }}">
+                    Display Name
+                </label>
+
+                {{ form.display_name }}
+
+                {% for error in form.display_name.errors %}
+
+                    <p class="error">{{ error }}</p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- PROFILE PICTURE -->
+
+            <div class="form-group">
+
+                <label for="{{ form.avatar.id_for_label }}">
+                    Profile Picture
+                </label>
+
+                {{ form.avatar }}
+
+                <p class="form-help">
+                    Upload an image to personalize your DEVTRACE profile.
+                </p>
+
+                {% for error in form.avatar.errors %}
+
+                    <p class="error">{{ error }}</p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- GENERAL FORM ERRORS -->
+
+            {% if form.non_field_errors %}
+
+                <div class="form-errors">
+
+                    {% for error in form.non_field_errors %}
+
+                        <p class="error">{{ error }}</p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- FORM ACTIONS -->
+
+            <div class="edit-actions">
+
+                <button type="submit" class="save-btn">
+                    Save Changes <span>&rarr;</span>
+                </button>
+
+                <a href="{% url 'accounts:profile' %}" class="cancel-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+{% endblock %}

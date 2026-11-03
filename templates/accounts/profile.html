@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Profile | DEVTRACE{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="profile-container">
+
+    <!-- PAGE HEADING -->
+
+    <div class="page-heading">
+
+        <span class="profile-eyebrow">ACCOUNT OVERVIEW</span>
+
+        <h1>My Profile<span>.</span></h1>
+
+        <p>
+            View your personal information and development activity.
+        </p>
+
+    </div>
+
+
+    <!-- PROFILE INFORMATION -->
+
+    <section class="profile-card">
+
+        <div class="profile-header">
+
+            <div class="avatar">
+
+                {% if profile.avatar %}
+
+                    <img src="{{ profile.avatar.url }}" alt="Profile picture">
+
+                {% else %}
+
+                    <span>{{ request.user.username|first|upper }}</span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="profile-heading">
+
+                <h2>
+                    {{ profile.display_name|default:request.user.username }}
+                </h2>
+
+                <p>@{{ request.user.username }}</p>
+
+                <span class="member-badge">
+                    DEVTRACE MEMBER
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- PROFILE DETAILS -->
+
+        <div class="profile-details">
+
+            <div class="detail-item">
+
+                <label>Username</label>
+
+                <p>{{ request.user.username }}</p>
+
+            </div>
+
+
+            <div class="detail-item">
+
+                <label>Email Address</label>
+
+                <p>{{ request.user.email|default:"Not provided" }}</p>
+
+            </div>
+
+
+            <div class="detail-item">
+
+                <label>Display Name</label>
+
+                <p>{{ profile.display_name|default:"Not set" }}</p>
+
+            </div>
+
+
+            <div class="detail-item">
+
+                <label>Member Since</label>
+
+                <p>{{ request.user.date_joined|date:"F j, Y" }}</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- PROFILE ACTIONS -->
+
+        <div class="profile-actions">
+
+            <a href="{% url 'accounts:edit_profile' %}" class="edit-btn">
+                Edit Profile <span>&rarr;</span>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- PROJECTS SECTION -->
+
+    <section class="projects-card">
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="section-eyebrow">YOUR WORKSPACE</span>
+
+                <h2>My Projects<span>.</span></h2>
+
+                <p>Your development projects will appear here.</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- EMPTY PROJECT STATE -->
+
+        <div class="empty-projects">
+
+            <div class="project-icon">
+                &lt;/&gt;
+            </div>
+
+            <h3>No projects yet</h3>
+
+            <p>
+                Projects will show here once the projects part
+                of DEVTRACE is implemented.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}
