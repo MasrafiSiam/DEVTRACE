@@ -1,4 +1,3 @@
-
 /* =========================================
    GLOBAL THEME VARIABLES
 ========================================= */
@@ -113,6 +112,95 @@ a:hover {
 
 
 /* =========================================
+   INVITATION NOTIFICATION DOT
+   (updated live by static/js/notifications.js)
+========================================= */
+
+.nav-invite {
+    position: relative;
+    display: inline-block;
+}
+
+.nav-dot {
+    position: absolute;
+    top: -4px;
+    right: -9px;
+
+    width: 9px;
+    height: 9px;
+
+    background: #ff3b3b;
+    border: 2px solid var(--black);
+    border-radius: 50%;
+    box-sizing: content-box;
+
+    animation: nav-dot-pulse 1.8s ease-out infinite;
+}
+
+@keyframes nav-dot-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255, 59, 59, 0.6); }
+    70%  { box-shadow: 0 0 0 7px rgba(255, 59, 59, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 59, 59, 0); }
+}
+
+
+/* =========================================
+   LIVE NOTIFICATION TOAST
+========================================= */
+
+.live-toast {
+    position: fixed;
+    top: 76px;
+    right: 24px;
+    z-index: 1000;
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    max-width: 320px;
+    padding: 14px 18px;
+
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--lime);
+    border-radius: 8px;
+
+    color: var(--text);
+    font-size: 13px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+
+    opacity: 0;
+    transform: translateX(30px);
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+}
+
+.live-toast.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.live-toast strong {
+    color: var(--lime);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.live-toast span {
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.live-toast:hover {
+    border-color: var(--lime);
+    color: var(--text);
+}
+
+
+/* =========================================
    DJANGO MESSAGES
 ========================================= */
 
@@ -203,6 +291,14 @@ a:hover {
 
     .brand {
         font-size: 20px;
+    }
+
+    /* Keep the toast inside small screens */
+    .live-toast {
+        top: 70px;
+        right: 12px;
+        left: 12px;
+        max-width: none;
     }
 
 }

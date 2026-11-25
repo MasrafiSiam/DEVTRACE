@@ -9,172 +9,224 @@
 
 {% block content %}
 
-<!-- =========================================
-     HERO SECTION
-========================================= -->
-
+<!-- ================= HERO ================= -->
 <section class="hero">
+    <div class="wrap hero-grid">
 
-    <p class="eyebrow">
-        COLLABORATIVE CODING &amp; DEBUGGING
-    </p>
+        <div class="hero-copy">
+            <p class="hero-tag"><i class="live-dot"></i> 3 people editing main.py right now</p>
 
-    <h1>
-        Write code <span class="grad">together</span>,<br>
-        see every keystroke live.
-    </h1>
+            <h1>Edit the same file, at the same time.</h1>
 
-    <p class="hero-sub">
-        DEVTRACE is an online collaborative code editor where your
-        entire team can edit the same file in real time, run code,
-        communicate, and get AI-powered suggestions — all in one place.
-    </p>
+            <p class="hero-sub">
+                DEVTRACE is a shared code editor for teams. Write together,
+                run the code, talk it through, and ask AI to review it,
+                without leaving the page.
+            </p>
 
-    <div class="hero-actions">
+            <div class="hero-actions">
+                {% if user.is_authenticated %}
+                    <a class="primary-link big" href="#">Open my projects</a>
+                    <a class="secondary-link big" href="{% url 'accounts:profile' %}">My profile</a>
+                {% else %}
+                    <a class="primary-link big" href="{% url 'accounts:signup' %}">Create a free account</a>
+                    <a class="secondary-link big" href="{% url 'accounts:login' %}">Sign in</a>
+                {% endif %}
+            </div>
 
-        {% if user.is_authenticated %}
-
-            <a class="primary-link big" href="#">
-                Open My Projects <span>&rarr;</span>
-            </a>
-
-            <a class="secondary-link big" href="{% url 'accounts:profile' %}">
-                My Profile
-            </a>
-
-        {% else %}
-
-            <a class="primary-link big" href="{% url 'accounts:signup' %}">
-                Get Started <span>&rarr;</span>
-            </a>
-
-            <a class="secondary-link big" href="{% url 'accounts:login' %}">
-                Sign In
-            </a>
-
-        {% endif %}
-
-    </div>
-
-
-    <!-- CODE EDITOR PREVIEW -->
-
-    <div class="mock" aria-hidden="true">
-
-        <div class="mock-bar">
-
-            <span></span>
-            <span></span>
-            <span></span>
-
-            <b>main.py — 3 active collaborators</b>
-
+            <p class="hero-note">Python today. Invite a teammate in under a minute.</p>
         </div>
 
+        <!-- LIVE EDITOR -->
+        <div class="editor" aria-hidden="true">
+            <div class="ed-bar">
+                <span></span><span></span><span></span>
+                <div class="ed-tabs">
+                    <b class="on">main.py</b><b>utils.py</b>
+                </div>
+                <div class="ed-people">
+                    <u style="--c:#D4FF24;--t:#030407">S</u>
+                    <u style="--c:#1558C9;--t:#fff">O</u>
+                    <u style="--c:#F4F5F7;--t:#030407">Y</u>
+                </div>
+            </div>
 
-        <div class="mock-body">
+            <div class="ed-main">
+                <ul class="ed-files">
+                    <li class="on">main.py</li>
+                    <li>utils.py</li>
+                    <li>data.csv</li>
+                    <li>README.md</li>
+                </ul>
 
-<pre><span class="k">def</span> <span class="f">load_data</span>(path):
-    <span class="k">return</span> pd.read_csv(path)       <i style="--c:#D4FF24">sara</i>
+<pre class="ed-code"><span class="ln">1</span><span class="k">import</span> pandas <span class="k">as</span> pd
+<span class="ln">2</span><span class="k">from</span> sklearn.linear_model <span class="k">import</span> LinearRegression
+<span class="ln">3</span>
+<span class="ln">4</span><span class="k">def</span> <span class="f">load_data</span>(path):
+<span class="ln">5</span>    <span class="k">return</span> pd.read_csv(path)<span class="caret" style="--c:#D4FF24;--t:#030407"><em>sara</em></span>
+<span class="ln">6</span>
+<span class="ln">7</span><span class="k">def</span> <span class="f">clean</span>(df):
+<span class="ln">8</span>    <span class="k">return</span> df.dropna()<span class="caret" style="--c:#1558C9;--t:#fff"><em>omar</em></span>
+<span class="ln">9</span>
+<span class="ln">10</span><span class="k">def</span> <span class="f">train</span>(df):
+<span class="ln">11</span>    <span class="typed">X, y = df[["hours"]], df["score"]</span><span class="caret you" style="--c:#F4F5F7;--t:#030407"><em>you</em></span>
+<span class="ln">12</span>    <span class="k">return</span> LinearRegression().fit(X, y)</pre>
+            </div>
 
-<span class="k">def</span> <span class="f">clean</span>(df):
-    <span class="k">return</span> df.dropna()             <i style="--c:#1558C9">omar</i>
-
-<span class="k">def</span> <span class="f">train</span>(df):
-    model = LinearRegression()     <i style="--c:#D4FF24">you</i>
-
-    <span class="k">return</span> model.fit(X, y)</pre>
-
+            <div class="ed-term">
+                <span class="dim">$</span> python main.py<br>
+                <span class="ok">model trained on 1,204 rows</span>
+            </div>
         </div>
 
     </div>
+</section>
+
+
+<!-- ================= WORKFLOW ROWS ================= -->
+<section class="wrap rows">
+
+    <!-- 1 · Presence -->
+    <article class="row">
+        <div class="row-text">
+            <h2>See who is where, and what they are changing.</h2>
+            <p>
+                Every collaborator gets a colored cursor and name tag, so
+                two people never overwrite each other. Invite teammates to a
+                project and choose whether each one can edit or only view.
+            </p>
+        </div>
+
+        <div class="panel presence" aria-hidden="true">
+            <div class="panel-head">In this project</div>
+            <div class="who">
+                <u style="--c:#D4FF24;--t:#030407">S</u>
+                <span><b>Sara</b> typing in <code>main.py</code></span>
+                <small>Editor</small>
+            </div>
+            <div class="who">
+                <u style="--c:#1558C9;--t:#fff">O</u>
+                <span><b>Omar</b> typing in <code>main.py</code></span>
+                <small>Editor</small>
+            </div>
+            <div class="who">
+                <u style="--c:#F4F5F7;--t:#030407">Y</u>
+                <span><b>You</b> in <code>main.py</code></span>
+                <small>Owner</small>
+            </div>
+            <div class="who idle">
+                <u style="--c:#2A3242;--t:#9299A8">N</u>
+                <span><b>Nila</b> invited, not joined yet</span>
+                <small>Viewer</small>
+            </div>
+        </div>
+    </article>
+
+    <!-- 2 · Run + chat -->
+    <article class="row flip">
+        <div class="row-text">
+            <h2>Run the code and talk about it in the same window.</h2>
+            <p>
+                Execute a file and read the output in the built-in terminal.
+                When something breaks, point at the line in the team chat
+                instead of switching to another app.
+            </p>
+        </div>
+
+        <div class="duo" aria-hidden="true">
+            <div class="panel term">
+                <div class="panel-head">Terminal</div>
+<pre><span class="dim">$</span> python main.py
+Traceback (most recent call last):
+  File "main.py", line 12
+<span class="err">ValueError: X has 0 rows</span>
+<span class="dim">$</span> <i class="block"></i></pre>
+            </div>
+
+            <div class="panel chat">
+                <div class="panel-head">Team chat</div>
+                <p class="msg"><b>Omar</b>clean() drops everything. Line 8?</p>
+                <p class="msg me"><b>You</b>Yes, checking the CSV headers.</p>
+                <p class="msg"><b>Sara</b>Fixed in utils.py. Run it again.</p>
+            </div>
+        </div>
+    </article>
+
+    <!-- 3 · History + AI -->
+    <article class="row">
+        <div class="row-text">
+            <h2>Save snapshots, get a second opinion, go back when needed.</h2>
+            <p>
+                Commit a snapshot whenever the code works and restore any
+                earlier version of a file later. Ask the AI assistant to
+                review your code or explain an error in plain language.
+            </p>
+        </div>
+
+        <div class="duo" aria-hidden="true">
+            <div class="panel commits">
+                <div class="panel-head">Commit history</div>
+                <ol>
+                    <li><b>Fix empty dataframe</b><small>Sara &middot; 4 min ago</small></li>
+                    <li><b>Add train() function</b><small>You &middot; 1 hour ago</small></li>
+                    <li><b>Initial data loader</b><small>Omar &middot; yesterday</small></li>
+                </ol>
+            </div>
+
+            <div class="panel ai">
+                <div class="panel-head">AI review</div>
+                <p><code>line 8</code> <code>dropna()</code> removes every row that has any missing value.</p>
+                <p class="fix">Try <code>df.dropna(subset=["score"])</code> to drop only rows missing a score.</p>
+            </div>
+        </div>
+    </article>
 
 </section>
 
 
-<!-- =========================================
-     FEATURES SECTION
-========================================= -->
+<!-- ================= CLOSING CTA ================= -->
+<section class="wrap">
+    <div class="cta">
+        <h2>Open a project and invite the first person.</h2>
 
-<section class="features">
-
-    <article>
-
-        <h3>&#9889; Live Co-editing</h3>
-
-        <p>
-            Everyone works in the same file simultaneously.
-            See collaborators' cursors and changes in real time
-            without interrupting your workflow.
-        </p>
-
-    </article>
-
-
-    <article>
-
-        <h3>&#9654; Code Execution &amp; Terminal</h3>
-
-        <p>
-            Run your code and inspect the output directly inside
-            the editor. Use the integrated terminal to manage
-            your development environment.
-        </p>
-
-    </article>
-
-
-    <article>
-
-        <h3>&#128172; Team Communication</h3>
-
-        <p>
-            Communicate with your teammates through integrated
-            chat while coding. Keep discussions and development
-            in one workspace.
-        </p>
-
-    </article>
-
-
-    <article>
-
-        <h3>&#128337; Commit History</h3>
-
-        <p>
-            Keep track of your development progress with
-            commit snapshots. Review previous changes and
-            restore earlier versions of your files.
-        </p>
-
-    </article>
-
-
-    <article>
-
-        <h3>&#129302; AI Code Assistance</h3>
-
-        <p>
-            Get AI-powered code reviews, error explanations,
-            debugging assistance, and suggestions to improve
-            your code.
-        </p>
-
-    </article>
-
-
-    <article>
-
-        <h3>&#129309; Team Collaboration</h3>
-
-        <p>
-            Invite teammates to your projects, manage
-            collaboration permissions, and work together
-            through a shared development environment.
-        </p>
-
-    </article>
-
+        <div class="hero-actions">
+            {% if user.is_authenticated %}
+                <a class="primary-link big" href="#">Open my projects</a>
+            {% else %}
+                <a class="primary-link big" href="{% url 'accounts:signup' %}">Create a free account</a>
+                <a class="secondary-link big" href="{% url 'accounts:login' %}">Sign in</a>
+            {% endif %}
+        </div>
+    </div>
 </section>
+
+<script>
+/* Fade blocks in as they scroll into view and out as they scroll past.
+   Without JS, everything just shows. */
+(function () {
+    var els = document.querySelectorAll('.row-text, .panel, .cta');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!('IntersectionObserver' in window) || reduce) return;
+
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+            var el = e.target;
+            if (e.isIntersecting) {
+                el.classList.add('in');
+                el.classList.remove('past');
+            } else {
+                el.classList.remove('in');
+                /* above the viewport = scrolled past, so it drifts up as it fades */
+                el.classList.toggle('past', e.boundingClientRect.top < 0);
+            }
+        });
+    }, { threshold: 0.15, rootMargin: '-6% 0px -6% 0px' });
+
+    els.forEach(function (el) {
+        el.classList.add('reveal');
+        io.observe(el);
+    });
+})();
+</script>
 
 {% endblock %}
