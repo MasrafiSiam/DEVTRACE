@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 
 
 from .forms import SignUpForm, UserProfileForm
+from projects.models import Membership
 
 
 # Create your views here.
@@ -84,11 +85,14 @@ def login_view(request):
 
 @login_required
 def profile_view(request):
-
     profile = request.user.profile
 
-    if request.method == "POST":
+    # Get projects the logged-in user belongs to
+    project_memberships = Membership.objects.filter(
+    user=request.user
+    ).select_related("project")
 
+    if request.method == "POST":
         form = UserProfileForm(
             request.POST,
             request.FILES,
@@ -108,6 +112,7 @@ def profile_view(request):
         {
             "profile": profile,
             "form": form,
+            "project_memberships": project_memberships,
         }
     )
 

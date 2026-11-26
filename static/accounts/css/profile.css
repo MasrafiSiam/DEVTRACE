@@ -1,30 +1,20 @@
 /* =========================================
-   DEVTRACE PROFILE & EDIT PROFILE
-   Brand Colors:
-   Black:       #030407
-   Cobalt Blue: #1558C9
-   Acid Lime:   #D4FF24
+   DEVTRACE PROFILE PAGE
+   Theme: Black / Cobalt Blue / Acid Lime
 ========================================= */
 
-:root {
-    --black: #030407;
-    --blue: #1558C9;
-    --lime: #D4FF24;
-    --white: #F5F7FA;
-    --muted: #9299A8;
-    --surface: #0B0E15;
-    --border: #202735;
-}
 
 /* =========================================
-   MAIN CONTAINER
+   PROFILE CONTAINER
 ========================================= */
 
 .profile-container {
-    width: min(1050px, 100%);
+    width: min(1100px, 92%);
     margin: 0 auto;
-    padding: 55px 20px 75px;
+    padding: 50px 0 80px;
+    color: #f4f6fb;
 }
+
 
 /* =========================================
    PAGE HEADING
@@ -37,50 +27,51 @@
 .profile-eyebrow,
 .section-eyebrow {
     display: inline-block;
-    color: var(--lime);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2px;
     margin-bottom: 12px;
+    color: #d4ff24;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
 }
 
 .page-heading h1 {
-    color: var(--white);
-    font-size: clamp(32px, 5vw, 44px);
-    font-weight: 800;
-    letter-spacing: -1.5px;
-    margin: 0 0 10px;
+    margin: 0;
+    color: #f4f6fb;
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 700;
+    letter-spacing: -1px;
 }
 
 .page-heading h1 span,
 .section-heading h2 span {
-    color: var(--lime);
+    color: #d4ff24;
 }
 
 .page-heading p {
-    color: var(--muted);
+    margin-top: 12px;
+    color: #9299a8;
     font-size: 15px;
     line-height: 1.7;
-    margin: 0;
 }
+
 
 /* =========================================
    PROFILE CARD
 ========================================= */
 
 .profile-card,
-.edit-card,
-.projects-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 32px;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+.projects-card,
+.edit-card {
+    padding: 30px;
+    background: #0b0d12;
+    border: 1px solid #202530;
+    border-radius: 16px;
 }
 
 .profile-card {
     margin-bottom: 30px;
 }
+
 
 /* =========================================
    PROFILE HEADER
@@ -89,29 +80,25 @@
 .profile-header {
     display: flex;
     align-items: center;
-    gap: 23px;
-    padding-bottom: 30px;
-    border-bottom: 1px solid var(--border);
+    gap: 22px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #202530;
 }
 
-/* =========================================
-   AVATAR
-========================================= */
-
 .avatar {
-    width: 90px;
-    height: 90px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(21, 88, 201, 0.2);
-    border: 2px solid var(--blue);
-    color: var(--lime);
-    font-size: 35px;
-    font-weight: 800;
+    width: 85px;
+    height: 85px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: #1558c9;
+    border: 2px solid #d4ff24;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 32px;
+    font-weight: 700;
 }
 
 .avatar img {
@@ -120,34 +107,32 @@
     object-fit: cover;
 }
 
-/* =========================================
-   PROFILE HEADING
-========================================= */
-
 .profile-heading h2 {
-    color: var(--white);
+    margin: 0 0 7px;
+    color: #f4f6fb;
     font-size: 24px;
-    font-weight: 750;
-    margin: 0 0 6px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .profile-heading p {
-    color: var(--muted);
-    font-size: 14px;
     margin: 0 0 12px;
+    color: #9299a8;
+    font-size: 14px;
 }
 
 .member-badge {
     display: inline-block;
-    color: var(--lime);
+    padding: 6px 10px;
     background: rgba(212, 255, 36, 0.08);
-    border: 1px solid rgba(212, 255, 36, 0.25);
-    padding: 5px 11px;
-    border-radius: 30px;
+    border: 1px solid rgba(212, 255, 36, 0.3);
+    border-radius: 5px;
+    color: #d4ff24;
     font-size: 10px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 1px;
 }
+
 
 /* =========================================
    PROFILE DETAILS
@@ -156,27 +141,26 @@
 .profile-details {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 25px;
-    padding: 30px 0;
+    gap: 25px 35px;
+    padding: 28px 0;
 }
 
 .detail-item label {
     display: block;
-    color: var(--muted);
+    margin-bottom: 8px;
+    color: #777f90;
     font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.7px;
-    margin-bottom: 9px;
-    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
 }
 
 .detail-item p {
-    color: var(--white);
-    font-size: 15px;
-    font-weight: 500;
     margin: 0;
+    color: #e4e7ee;
+    font-size: 14px;
     overflow-wrap: anywhere;
 }
+
 
 /* =========================================
    PROFILE ACTIONS
@@ -185,63 +169,402 @@
 .profile-actions {
     display: flex;
     justify-content: flex-end;
-    border-top: 1px solid var(--border);
-    padding-top: 23px;
+    padding-top: 20px;
+    border-top: 1px solid #202530;
 }
 
 .edit-btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 12px 22px;
-    background: var(--blue);
-    border: 1px solid var(--blue);
-    border-radius: 6px;
-    color: white;
+    gap: 10px;
+    padding: 11px 17px;
+    background: transparent;
+    border: 1px solid #303746;
+    border-radius: 8px;
+    color: #dce2ed;
     text-decoration: none;
-    font-size: 14px;
-    font-weight: 700;
-    transition: 0.25s ease;
-}
-
-.edit-btn:hover {
-    background: #1C69E8;
-    transform: translateY(-2px);
-    box-shadow: 0 7px 20px rgba(21, 88, 201, 0.25);
+    font-size: 13px;
+    font-weight: 600;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        color 0.2s ease;
 }
 
 .edit-btn span {
-    color: var(--lime);
-    font-size: 17px;
+    color: #d4ff24;
+    font-size: 18px;
 }
 
+.edit-btn:hover {
+    background: rgba(212, 255, 36, 0.06);
+    border-color: #d4ff24;
+    color: #ffffff;
+}
+
+
 /* =========================================
-   PROJECTS CARD
+   PROJECT SECTION HEADING
 ========================================= */
 
 .projects-card {
-    margin-bottom: 30px;
+    overflow: hidden;
 }
 
 .section-heading {
-    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 28px;
+}
+
+.section-heading-text {
+    min-width: 0;
 }
 
 .section-heading h2 {
-    color: var(--white);
-    font-size: 25px;
-    font-weight: 800;
+    margin: 0;
+    color: #f4f6fb;
+    font-size: 27px;
+    font-weight: 700;
     letter-spacing: -0.5px;
-    margin: 0 0 8px;
 }
 
 .section-heading p {
-    color: var(--muted);
+    margin: 10px 0 0;
+    color: #9299a8;
     font-size: 14px;
-    margin: 0;
-    line-height: 1.7;
+    line-height: 1.6;
 }
+
+
+/* =========================================
+   PROJECT BUTTONS
+========================================= */
+
+.project-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+
+/* =========================================
+   CREATE PROJECT BUTTON
+   Blue -> Lime on hover
+========================================= */
+
+.create-project-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex-shrink: 0;
+    padding: 12px 18px;
+    background: #1558c9;
+    border: 1px solid #1558c9;
+    border-radius: 8px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.create-project-btn:hover {
+    background: #d4ff24;
+    border-color: #d4ff24;
+    color: #030407;
+    transform: translateY(-2px);
+}
+
+.create-icon {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+
+/* =========================================
+   SHOW ALL PROJECTS BUTTON
+   Lime -> Blue on hover
+========================================= */
+
+.show-project-list-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex-shrink: 0;
+    padding: 12px 18px;
+    background: #d4ff24;
+    border: 1px solid #d4ff24;
+    border-radius: 8px;
+    color: #030407;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.show-project-list-btn:hover {
+    background: #1558c9;
+    border-color: #1558c9;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.list-icon {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+
+/* =========================================
+   DEFAULT PROJECT LIST CARD STYLES
+========================================= */
+
+.projects-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.project-item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px;
+    background: #0e1118;
+    border: 1px solid #252b38;
+    border-radius: 12px;
+    text-decoration: none;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.project-item:hover {
+    background: #111621;
+    border-color: #d4ff24;
+}
+
+
+/* =========================================
+   PROJECT ICON
+========================================= */
+
+.project-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    background: rgba(21, 88, 201, 0.12);
+    border: 1px solid rgba(21, 88, 201, 0.3);
+    border-radius: 10px;
+    color: #d4ff24;
+    font-family: monospace;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   PROJECT INFORMATION
+========================================= */
+
+.project-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.project-info h3 {
+    margin: 0 0 9px;
+    color: #f4f6fb;
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.project-info p {
+    margin: 5px 0;
+    color: #9299a8;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.project-role {
+    color: #d4ff24 !important;
+}
+
+.project-description {
+    color: #a7afbd;
+    overflow-wrap: anywhere;
+}
+
+.project-updated {
+    color: #9299a8;
+}
+
+
+/* =========================================
+   PROFILE PROJECT CARDS
+   Max 4 cards: 2 per row x 2 rows
+   Compact horizontal cards (icon left,
+   info right), role + date pinned to bottom
+========================================= */
+
+.profile-projects-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.profile-project-item {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+    min-height: 130px;
+    padding: 16px;
+    background: #0e1118;
+    border: 1px solid #252b38;
+    border-radius: 10px;
+    text-decoration: none;
+    overflow: hidden;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.profile-project-item:hover {
+    background: #111621;
+    border-color: #d4ff24;
+    transform: translateY(-2px);
+}
+
+.profile-project-item .project-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+/* Info column fills the card height so role + date sit at the bottom */
+.profile-project-item .project-info {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    flex: 1;
+    min-width: 0;
+    padding-right: 18px; /* room for the arrow */
+}
+
+.profile-project-item .project-info h3 {
+    margin: 0 0 6px;
+    color: #f4f6fb;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.profile-project-item .project-info p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Description limited to 2 lines */
+.profile-project-item .project-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: #a7afbd;
+    margin-bottom: 10px !important;
+}
+
+.profile-project-item .project-role {
+    color: #d4ff24 !important;
+    margin-top: auto !important;
+    padding-top: 6px;
+    font-weight: 600;
+}
+
+.profile-project-item .project-updated {
+    color: #7e8697;
+    font-size: 11px !important;
+    margin-top: 3px !important;
+}
+
+/* Card arrow: top-right so it never overlaps text */
+.profile-project-item .project-card-arrow {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    color: #d4ff24;
+    font-size: 17px;
+    opacity: 0;
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+
+.profile-project-item:hover .project-card-arrow {
+    opacity: 1;
+    transform: translateX(3px);
+}
+
+
+/* =========================================
+   VIEW ALL PROJECTS LINK
+========================================= */
+
+.profile-projects-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+.view-more-projects {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #d4ff24;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.view-more-projects:hover {
+    color: #ffffff;
+}
+
+.view-more-projects span {
+    font-size: 17px;
+}
+
 
 /* =========================================
    EMPTY PROJECT STATE
@@ -252,194 +575,274 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    padding: 55px 25px;
+    background: #0e1118;
+    border: 1px dashed #303746;
+    border-radius: 12px;
     text-align: center;
-    padding: 55px 20px;
-    border: 1px dashed #30394A;
-    border-radius: 9px;
-    background: rgba(3, 4, 7, 0.35);
 }
 
-.project-icon {
+.empty-projects .project-icon {
     width: 65px;
     height: 65px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(21, 88, 201, 0.16);
-    border: 1px solid rgba(21, 88, 201, 0.4);
-    border-radius: 14px;
-    color: var(--lime);
-    font-size: 21px;
-    font-weight: 800;
     margin-bottom: 20px;
+    font-size: 20px;
 }
 
 .empty-projects h3 {
-    color: var(--white);
-    font-size: 19px;
     margin: 0 0 10px;
+    color: #e9edf5;
+    font-size: 18px;
+    font-weight: 600;
 }
 
 .empty-projects p {
-    max-width: 390px;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.8;
+    max-width: 430px;
     margin: 0;
+    color: #9299a8;
+    font-size: 13px;
+    line-height: 1.8;
 }
 
+
 /* =========================================
-   EDIT PROFILE CARD
+   EMPTY STATE CREATE BUTTON
+========================================= */
+
+.empty-create-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 11px 16px;
+    background: transparent;
+    border: 1px solid #1558c9;
+    border-radius: 8px;
+    color: #d4ff24;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.empty-create-btn span {
+    font-size: 18px;
+}
+
+.empty-create-btn:hover {
+    background: #d4ff24;
+    border-color: #d4ff24;
+    color: #030407;
+}
+
+
+/* =========================================
+   EDIT PROFILE PAGE
 ========================================= */
 
 .edit-card {
-    max-width: 750px;
+    max-width: 760px;
     margin: 0 auto;
 }
 
 .edit-card .section-heading {
-    padding-bottom: 24px;
-    border-bottom: 1px solid var(--border);
+    display: block;
+    margin-bottom: 28px;
+}
+
+.edit-card .section-heading .section-eyebrow {
+    margin-bottom: 12px;
 }
 
 .edit-card .section-heading h2 {
-    margin-top: 0;
+    margin: 0;
+    color: #f4f6fb;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
 }
 
+.edit-card .section-heading p {
+    margin: 10px 0 0;
+    color: #9299a8;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
 /* =========================================
-   CURRENT AVATAR PREVIEW
+   EDIT PROFILE AVATAR
 ========================================= */
 
 .edit-avatar-section {
     display: flex;
     align-items: center;
-    gap: 18px;
-    padding: 25px 0;
-    margin-bottom: 8px;
+    gap: 20px;
+    padding: 22px;
+    margin-bottom: 30px;
+    background: #0e1118;
+    border: 1px solid #252b38;
+    border-radius: 12px;
+}
+
+.edit-avatar-section .avatar {
+    width: 75px;
+    height: 75px;
+    font-size: 28px;
+}
+
+.edit-avatar-info {
+    min-width: 0;
 }
 
 .edit-avatar-info h3 {
-    color: var(--white);
-    font-size: 17px;
-    margin: 0 0 6px;
+    margin: 0 0 8px;
+    color: #f4f6fb;
+    font-size: 18px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .edit-avatar-info p {
-    color: var(--muted);
-    font-size: 13px;
     margin: 0;
+    color: #9299a8;
+    font-size: 13px;
 }
 
+
 /* =========================================
-   EDIT FORM
+   EDIT PROFILE FORM
 ========================================= */
 
+.edit-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
 .form-group {
-    margin-bottom: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .form-group label {
-    display: block;
-    color: var(--white);
+    color: #e4e7ee;
     font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 10px;
+    font-weight: 600;
 }
 
-/* Text inputs and file inputs */
 
-.form-group input:not([type="file"]) {
-    display: block;
+/* Text, email and password fields */
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"] {
     width: 100%;
+    box-sizing: border-box;
     padding: 13px 15px;
-    background: #05070D;
-    border: 1px solid #30394A;
-    border-radius: 6px;
+    background: #030407;
+    border: 1px solid #303746;
+    border-radius: 8px;
     outline: none;
-    color: var(--white);
+    color: #f4f6fb;
     font-family: inherit;
     font-size: 14px;
-    transition: 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-.form-group input:focus {
-    border-color: var(--blue);
+.form-group input[type="text"]:focus,
+.form-group input[type="email"]:focus,
+.form-group input[type="password"]:focus {
+    border-color: #1558c9;
     box-shadow: 0 0 0 3px rgba(21, 88, 201, 0.15);
 }
 
-.form-group input::placeholder {
-    color: #687386;
-}
 
-/* File upload input */
+/* Profile picture upload */
 
 .form-group input[type="file"] {
-    display: block;
     width: 100%;
+    box-sizing: border-box;
     padding: 12px;
-    background: #05070D;
-    border: 1px dashed #39465A;
-    border-radius: 6px;
-    color: var(--muted);
+    background: #030407;
+    border: 1px solid #303746;
+    border-radius: 8px;
+    color: #9299a8;
     font-family: inherit;
     font-size: 13px;
-    cursor: pointer;
 }
 
 .form-group input[type="file"]::file-selector-button {
-    background: var(--blue);
-    color: white;
-    border: none;
-    border-radius: 4px;
-    padding: 9px 14px;
     margin-right: 14px;
-    font-weight: 700;
+    padding: 9px 13px;
+    background: #1558c9;
+    border: 1px solid #1558c9;
+    border-radius: 6px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
     cursor: pointer;
-    transition: 0.2s ease;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .form-group input[type="file"]::file-selector-button:hover {
-    background: #1C69E8;
+    background: #d4ff24;
+    border-color: #d4ff24;
+    color: #030407;
 }
+
 
 /* Form helper text */
 
 .form-help {
-    color: var(--muted);
+    margin: 0;
+    color: #778294;
     font-size: 12px;
     line-height: 1.6;
-    margin: 9px 0 0;
 }
+
 
 /* =========================================
    FORM ERRORS
 ========================================= */
 
 .error {
-    color: #FF7070;
+    margin: 0;
+    color: #ff7272;
     font-size: 12px;
-    margin: 8px 0 0;
+    line-height: 1.5;
 }
 
 .form-errors {
-    background: rgba(255, 80, 80, 0.08);
-    border: 1px solid rgba(255, 80, 80, 0.25);
-    border-radius: 6px;
     padding: 12px 15px;
-    margin-bottom: 20px;
+    background: rgba(255, 80, 80, 0.06);
+    border: 1px solid rgba(255, 80, 80, 0.25);
+    border-radius: 8px;
 }
 
+
 /* =========================================
-   EDIT FORM BUTTONS
+   EDIT PROFILE ACTIONS
 ========================================= */
 
 .edit-actions {
     display: flex;
+    justify-content: flex-end;
     align-items: center;
     gap: 12px;
-    border-top: 1px solid var(--border);
-    padding-top: 25px;
-    margin-top: 10px;
+    padding-top: 22px;
+    margin-top: 5px;
+    border-top: 1px solid #202530;
 }
 
 .save-btn,
@@ -448,79 +851,118 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    min-height: 44px;
-    padding: 12px 22px;
-    border-radius: 6px;
+    padding: 12px 18px;
+    border-radius: 8px;
     font-family: inherit;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-    transition: 0.25s ease;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
 }
 
+
+/* Save Changes button */
+
 .save-btn {
-    background: var(--blue);
-    border: 1px solid var(--blue);
-    color: white;
+    background: #1558c9;
+    border: 1px solid #1558c9;
+    color: #ffffff;
 }
 
 .save-btn span {
-    color: var(--lime);
-    font-size: 17px;
+    font-size: 18px;
+    line-height: 1;
 }
 
 .save-btn:hover {
-    background: #1C69E8;
+    background: #d4ff24;
+    border-color: #d4ff24;
+    color: #030407;
     transform: translateY(-2px);
-    box-shadow: 0 7px 20px rgba(21, 88, 201, 0.25);
 }
+
+
+/* Cancel button */
 
 .cancel-btn {
     background: transparent;
-    border: 1px solid #39465A;
-    color: var(--muted);
+    border: 1px solid #303746;
+    color: #c0c7d2;
 }
 
 .cancel-btn:hover {
-    border-color: var(--lime);
-    color: var(--lime);
+    background: #121722;
+    border-color: #d4ff24;
+    color: #d4ff24;
 }
+
 
 /* =========================================
    RESPONSIVE DESIGN
 ========================================= */
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
 
     .profile-container {
-        padding: 35px 15px 50px;
+        width: 92%;
+        padding: 35px 0 60px;
     }
 
     .profile-card,
-    .edit-card,
-    .projects-card {
-        padding: 22px 18px;
+    .projects-card,
+    .edit-card {
+        padding: 22px;
     }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    /* Keep both project buttons side by side */
+
+    .project-buttons {
+        display: flex;
+        width: 100%;
+        gap: 10px;
+    }
+
+    .project-buttons a {
+        flex: 1;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .profile-details {
+        gap: 22px;
+    }
+
+    .edit-card .section-heading {
+        display: block;
+    }
+}
+
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 520px) {
 
     .profile-header {
         align-items: flex-start;
-        gap: 16px;
-    }
-
-    .avatar {
-        width: 68px;
-        height: 68px;
-        font-size: 27px;
-    }
-
-    .profile-heading h2 {
-        font-size: 19px;
+        flex-direction: column;
+        gap: 18px;
     }
 
     .profile-details {
         grid-template-columns: 1fr;
-        gap: 22px;
+        gap: 20px;
     }
 
     .profile-actions {
@@ -528,24 +970,97 @@
     }
 
     .edit-btn {
+        justify-content: center;
         width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Project cards stay 2 per row on phones,
+       but stack icon above the text to save width */
+
+    .profile-projects-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .profile-project-item {
+        flex-direction: column;
+        align-items: flex-start;
+        min-height: 0;
+        padding: 13px;
+        gap: 10px;
+    }
+
+    .profile-project-item .project-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 11px;
+    }
+
+    .profile-project-item .project-info {
+        align-self: auto;
+        width: 100%;
+        padding-right: 0;
+    }
+
+    .profile-project-item .project-info h3 {
+        font-size: 13px;
+    }
+
+    .profile-project-item .project-info p {
+        font-size: 11px;
+    }
+
+    .profile-project-item .project-updated {
+        font-size: 10px !important;
+    }
+
+    .profile-project-item .project-card-arrow {
+        top: 10px;
+        right: 10px;
+        opacity: 1;
+    }
+
+    .empty-projects {
+        padding: 40px 18px;
+    }
+
+    /* Project buttons remain side by side */
+
+    .project-buttons {
+        gap: 8px;
+    }
+
+    .project-buttons a {
+        padding: 11px 10px;
+        font-size: 12px;
+        white-space: normal;
     }
 
     .edit-avatar-section {
-        gap: 13px;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 17px;
+    }
+
+    .edit-avatar-section .avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 23px;
+    }
+
+    .edit-avatar-info h3 {
+        font-size: 16px;
     }
 
     .edit-actions {
-        flex-direction: column;
+        flex-direction: column-reverse;
         align-items: stretch;
     }
 
     .save-btn,
     .cancel-btn {
         width: 100%;
-    }
-
-    .empty-projects {
-        padding: 40px 15px;
+        box-sizing: border-box;
     }
 }
