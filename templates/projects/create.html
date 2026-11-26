@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Project | DEVTRACE{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'projects/css/create.css' %}">
+
+<div class="create-project-page">
+    <div class="create-project-card">
+
+        <!-- Back navigation -->
+        <a href="{% url 'projects:list' %}" class="back-link">
+            &larr; Back to Projects
+        </a>
+
+        <!-- Page heading -->
+        <div class="page-heading">
+            <span class="heading-icon">&lt;/&gt;</span>
+
+            <h1>Create a New Project</h1>
+
+            <p>
+                Start a workspace and invite your teammates to collaborate.
+            </p>
+        </div>
+
+        <!-- Project creation form -->
+        <form method="POST" class="project-form">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Project name -->
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">
+                    Project Name
+                </label>
+
+                {{ form.name }}
+
+                {% if form.name.errors %}
+                    <div class="field-error">
+                        {{ form.name.errors }}
+                    </div>
+                {% endif %}
+
+                <small>
+                    Choose a name for your workspace.
+                </small>
+            </div>
+
+            <!-- Project description -->
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">
+                    Project Description
+                </label>
+
+                {{ form.description }}
+
+                {% if form.description.errors %}
+                    <div class="field-error">
+                        {{ form.description.errors }}
+                    </div>
+                {% endif %}
+
+                <small>
+                    Describe what you are building.
+                </small>
+            </div>
+
+            <!-- Form buttons -->
+            <div class="form-actions">
+                <a href="{% url 'accounts:profile' %}" class="cancel-button">
+                    Cancel
+                </a>
+
+                <button type="submit" class="create-button">
+                    Create Project
+                    <span>&rarr;</span>
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
