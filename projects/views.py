@@ -6,8 +6,12 @@ from django.db import transaction
 from django.contrib import messages
 from .models import Membership
 from .forms import ProjectForm
+from django.http import HttpResponse
+
+
 # Create your views here.
-#Anonna
+
+#--------------------------------------------Anonna-----------------------------------------------
 
 User = get_user_model()
 
@@ -50,3 +54,9 @@ def create_project(request):
         "projects/create.html",
         {"form": form},
     )
+
+
+#--------------------------------------Siam-------------------------------------------
+@login_required
+def project_detail(request, project_id):
+    return HttpResponse("Project Has been created")
