@@ -24,7 +24,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("accounts/", include("accounts.urls")),
     path("", account_views.home_view, name="home"),
-    path("workspace/", include("workspace.urls"))
+    path("workspace/", include("workspace.urls")),
+    path("projects/", include("projects.urls"))
 ]
 
 if settings.DEBUG:

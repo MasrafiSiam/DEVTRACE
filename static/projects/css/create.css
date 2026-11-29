@@ -1,0 +1,272 @@
+/* -----------------------------------
+   Create Project Page
+----------------------------------- */
+
+.create-project-page {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    background: #030407;
+    color: #f5f7fa;
+}
+
+/* -----------------------------------
+   Form Card
+----------------------------------- */
+
+.create-project-card {
+    width: 100%;
+    max-width: 560px;
+    padding: 36px;
+    background: #0b0e14;
+    border: 1px solid #202631;
+    border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* -----------------------------------
+   Back Link
+----------------------------------- */
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 28px;
+    color: #9aa5b5;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+}
+
+.back-link:hover {
+    color: #d4ff24;
+}
+
+/* -----------------------------------
+   Page Heading
+----------------------------------- */
+
+.page-heading {
+    margin-bottom: 32px;
+}
+
+.heading-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    background: rgba(21, 88, 201, 0.15);
+    color: #5b9cff;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.page-heading h1 {
+    margin: 0 0 10px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.page-heading p {
+    margin: 0;
+    color: #9aa5b5;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* -----------------------------------
+   Form Fields
+----------------------------------- */
+
+.project-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-group label {
+    color: #e6eaf0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Project Name Input */
+
+.form-group input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 15px;
+    border: 1px solid #303846;
+    border-radius: 8px;
+    outline: none;
+    background: #06080c;
+    color: #f5f7fa;
+    font-size: 15px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus {
+    border-color: #1558c9;
+    box-shadow: 0 0 0 3px rgba(21, 88, 201, 0.15);
+}
+
+/* Project Description Textarea */
+
+.form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 120px;
+    padding: 14px 15px;
+    border: 1px solid #303846;
+    border-radius: 8px;
+    outline: none;
+    background: #06080c;
+    color: #f5f7fa;
+    font-size: 15px;
+    font-family: inherit;
+    line-height: 1.6;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group textarea:focus {
+    border-color: #1558c9;
+    box-shadow: 0 0 0 3px rgba(21, 88, 201, 0.15);
+}
+
+/* Placeholder Text */
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #596475;
+}
+
+/* Helper Text */
+
+.form-group small {
+    color: #778294;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* -----------------------------------
+   Form Actions
+----------------------------------- */
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.cancel-button,
+.create-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* Cancel Button */
+
+.cancel-button {
+    border: 1px solid #303846;
+    background: transparent;
+    color: #c0c7d2;
+}
+
+.cancel-button:hover {
+    background: #171c25;
+    border-color: #475366;
+}
+
+/* Create Button */
+
+.create-button {
+    border: none;
+    background: #1558c9;
+    color: white;
+}
+
+.create-button:hover {
+    background: #1d6be8;
+    transform: translateY(-1px);
+}
+
+.create-button span {
+    font-size: 18px;
+    transition: transform 0.2s;
+}
+
+.create-button:hover span {
+    transform: translateX(3px);
+}
+
+/* -----------------------------------
+   Form Errors
+----------------------------------- */
+
+.form-error,
+.field-error {
+    margin-top: 8px;
+    color: #ff7272;
+    font-size: 13px;
+}
+
+.form-error {
+    margin-bottom: 20px;
+}
+
+.field-error ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+/* -----------------------------------
+   Responsive Design
+----------------------------------- */
+
+@media (max-width: 600px) {
+    .create-project-page {
+        padding: 24px 16px;
+    }
+
+    .create-project-card {
+        padding: 24px 20px;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .cancel-button,
+    .create-button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
