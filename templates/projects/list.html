@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Projects | DEVTRACE{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'projects/css/list.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<main class="projects-page">
+
+    <!-- PAGE HEADING -->
+    <section class="projects-page-heading">
+        <div>
+            <span class="page-eyebrow">DEVTRACE WORKSPACE</span>
+            <h1>My Projects<span>.</span></h1>
+            <p>
+                Manage your workspaces and continue building with your team.
+            </p>
+        </div>
+
+        <a href="{% url 'projects:create' %}" class="create-project-btn">
+            <span class="create-icon">+</span>
+            Create Project
+        </a>
+    </section>
+
+
+    <!-- PROJECTS SECTION -->
+    <section class="projects-section">
+
+        <div class="projects-section-heading">
+            <div>
+                <span class="section-eyebrow">YOUR WORKSPACES</span>
+                <h2>All Projects</h2>
+            </div>
+
+            <span class="project-count">
+                {{ memberships|length }}
+                {% if memberships|length == 1 %}
+                    Project
+                {% else %}
+                    Projects
+                {% endif %}
+            </span>
+        </div>
+
+
+        {% if memberships %}
+
+            <!-- PROJECT LIST -->
+            <div class="projects-grid">
+
+                {% for membership in memberships %}
+
+                    <a
+                        href="{% url 'projects:detail' project_id=membership.project.id %}"
+                        class="project-card"
+                    >
+
+                        <div class="project-card-top">
+
+                            <div class="project-icon">
+                                &lt;/&gt;
+                            </div>
+
+                            <span class="project-role">
+                                {{ membership.get_role_display }}
+                            </span>
+
+                        </div>
+
+
+                        <div class="project-card-content">
+
+                            <h3>
+                                {{ membership.project.name }}
+                            </h3>
+
+                            <p class="project-description">
+                                {% if membership.project.description %}
+                                    {{ membership.project.description|truncatewords:22 }}
+                                {% else %}
+                                    No project description has been added yet.
+                                {% endif %}
+                            </p>
+
+                        </div>
+
+
+                        <div class="project-card-footer">
+
+                            <div class="project-meta">
+                                <span class="meta-label">OWNER</span>
+                                <span class="meta-value">
+                                    {{ membership.project.owner.username }}
+                                </span>
+                            </div>
+
+                            <div class="project-meta">
+                                <span class="meta-label">LAST UPDATED</span>
+                                <span class="meta-value">
+                                    {{ membership.project.updated_at|date:"M d, Y" }}
+                                </span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="project-card-action">
+                            <span>Open Project</span>
+                            <span class="project-arrow">&rarr;</span>
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <!-- EMPTY PROJECT STATE -->
+            <div class="empty-projects">
+
+                <div class="empty-project-icon">
+                    &lt;/&gt;
+                </div>
+
+                <span class="section-eyebrow">NOTHING HERE YET</span>
+
+                <h3>Start your first project</h3>
+
+                <p>
+                    Create a workspace to organize your code, manage your
+                    projects, and collaborate with your team.
+                </p>
+
+                <a
+                    href="{% url 'projects:create' %}"
+                    class="empty-create-btn"
+                >
+                    <span>+</span>
+                    Create Your First Project
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+{% endblock %}
