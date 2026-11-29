@@ -20,5 +20,23 @@ urlpatterns = [
         views.remove_member,
         name="remove_member",
     ),
+
+    #Siam
+     path("invitations/", views.invitation_list, name="invitations"),
+    path(
+        "<int:project_id>/invite/",
+        views.invite_member,
+        name="invite_member",
+    ),
+    path(
+        "invitations/<int:invitation_id>/cancel/",
+        views.cancel_invitation,
+        name="cancel_invitation",
+    ),
+    path(
+        "invitations/<int:invitation_id>/respond/",
+        views.respond_to_invitation,
+        name="respond_invitation",
+    ),
     
 ]
