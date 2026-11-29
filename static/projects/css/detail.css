@@ -1,0 +1,668 @@
+/* =========================================
+   DEVTRACE PROJECT DETAIL PAGE
+   Theme: Black #030407 / Cobalt #1558C9 / Acid Lime #D4FF24
+   All classes are prefixed with "pd-" so they
+   never clash with projects.css or profile.css
+========================================= */
+
+
+/* =========================================
+   CONTAINER
+========================================= */
+
+.pd-container {
+    width: min(1100px, 92%);
+    margin: 0 auto;
+    padding: 50px 0 80px;
+    color: #f4f6fb;
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.pd-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.pd-header-text {
+    min-width: 0;
+}
+
+.pd-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #d4ff24;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.pd-header h1 {
+    margin: 0;
+    color: #f4f6fb;
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    overflow-wrap: anywhere;
+}
+
+.pd-header h1 span,
+.pd-card h2 span {
+    color: #d4ff24;
+}
+
+.pd-description {
+    max-width: 640px;
+    margin: 12px 0 0;
+    color: #9299a8;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.pd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 17px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.pd-btn span {
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* Cobalt -> Lime */
+.pd-btn-primary {
+    background: #1558c9;
+    border-color: #1558c9;
+    color: #ffffff;
+}
+
+.pd-btn-primary:hover {
+    background: #d4ff24;
+    border-color: #d4ff24;
+    color: #030407;
+    transform: translateY(-2px);
+}
+
+/* Lime outline */
+.pd-btn-outline {
+    background: transparent;
+    border-color: #303746;
+    color: #dce2ed;
+}
+
+.pd-btn-outline:hover {
+    background: rgba(212, 255, 36, 0.06);
+    border-color: #d4ff24;
+    color: #d4ff24;
+}
+
+/* Ghost (back button) */
+.pd-btn-ghost {
+    flex-shrink: 0;
+    background: transparent;
+    border-color: #303746;
+    color: #dce2ed;
+}
+
+.pd-btn-ghost span {
+    color: #d4ff24;
+}
+
+.pd-btn-ghost:hover {
+    background: rgba(212, 255, 36, 0.06);
+    border-color: #d4ff24;
+    color: #ffffff;
+}
+
+/* Danger */
+.pd-btn-danger {
+    background: transparent;
+    border-color: rgba(255, 90, 90, 0.35);
+    color: #ff7272;
+}
+
+.pd-btn-danger:hover {
+    background: rgba(255, 90, 90, 0.1);
+    border-color: #ff7272;
+    color: #ff9a9a;
+}
+
+
+/* =========================================
+   STATS STRIP
+========================================= */
+
+.pd-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 30px;
+}
+
+.pd-stat {
+    padding: 18px 20px;
+    background: #0b0d12;
+    border: 1px solid #202530;
+    border-radius: 12px;
+    min-width: 0;
+}
+
+.pd-stat label {
+    display: block;
+    margin-bottom: 9px;
+    color: #777f90;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.pd-stat p {
+    margin: 0;
+    color: #e4e7ee;
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   LAYOUT
+========================================= */
+
+.pd-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 25px;
+    align-items: start;
+}
+
+/* Owners get a sidebar for invitations */
+.pd-layout-owner {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+.pd-main,
+.pd-side {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    min-width: 0;
+}
+
+
+/* =========================================
+   CARDS
+========================================= */
+
+.pd-card {
+    padding: 28px;
+    background: #0b0d12;
+    border: 1px solid #202530;
+    border-radius: 16px;
+}
+
+.pd-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.pd-card-heading-stack {
+    display: block;
+}
+
+.pd-card h2 {
+    margin: 0;
+    color: #f4f6fb;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.pd-card-heading p {
+    margin: 10px 0 0;
+    color: #9299a8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.pd-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    background: rgba(212, 255, 36, 0.08);
+    border: 1px solid rgba(212, 255, 36, 0.3);
+    border-radius: 8px;
+    color: #d4ff24;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   CODE WORKSPACE
+========================================= */
+
+.pd-workspace {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background:
+        linear-gradient(135deg, rgba(21, 88, 201, 0.14), rgba(11, 13, 18, 0) 60%),
+        #0b0d12;
+    border-style: dashed;
+    border-color: #303746;
+}
+
+.pd-workspace-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    background: rgba(21, 88, 201, 0.12);
+    border: 1px solid rgba(21, 88, 201, 0.35);
+    border-radius: 12px;
+    color: #d4ff24;
+    font-family: monospace;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.pd-workspace-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.pd-workspace-text .pd-eyebrow {
+    margin-bottom: 8px;
+}
+
+.pd-workspace-text p {
+    margin: 8px 0 0;
+    color: #9299a8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.pd-soon {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    background: rgba(212, 255, 36, 0.08);
+    border: 1px solid rgba(212, 255, 36, 0.3);
+    border-radius: 5px;
+    color: #d4ff24;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+
+/* =========================================
+   LISTS (members + invitations)
+========================================= */
+
+.pd-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pd-member,
+.pd-invite {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px;
+    background: #0e1118;
+    border: 1px solid #252b38;
+    border-radius: 12px;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.pd-member:hover,
+.pd-invite:hover {
+    background: #111621;
+    border-color: #343c4e;
+}
+
+.pd-member-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.pd-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    background: #1558c9;
+    border: 2px solid #d4ff24;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.pd-member-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.pd-member-info strong,
+.pd-invite-info strong {
+    color: #f4f6fb;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.pd-invite-info {
+    min-width: 0;
+}
+
+.pd-invite-info p {
+    margin: 5px 0 0;
+    color: #9299a8;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.pd-member-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.pd-inline-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.pd-member-actions .pd-btn,
+.pd-invite .pd-btn {
+    padding: 9px 13px;
+    font-size: 12px;
+}
+
+.pd-empty {
+    padding: 28px 18px;
+    background: #0e1118;
+    border: 1px dashed #303746;
+    border-radius: 12px;
+    color: #777f90;
+    font-size: 13px;
+    text-align: center;
+}
+
+
+/* =========================================
+   ROLE BADGES
+========================================= */
+
+.pd-badge {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 5px;
+    border: 1px solid #303746;
+    color: #c0c7d2;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+.pd-badge-owner {
+    background: rgba(212, 255, 36, 0.08);
+    border-color: rgba(212, 255, 36, 0.3);
+    color: #d4ff24;
+}
+
+.pd-badge-editor {
+    background: rgba(21, 88, 201, 0.15);
+    border-color: rgba(21, 88, 201, 0.45);
+    color: #6ea2ff;
+}
+
+.pd-badge-viewer {
+    background: rgba(146, 153, 168, 0.08);
+    border-color: #303746;
+    color: #9299a8;
+}
+
+
+/* =========================================
+   FORMS
+========================================= */
+
+.pd-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.pd-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.pd-field label {
+    color: #e4e7ee;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pd-field input[type="text"],
+.pd-select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    background: #030407;
+    border: 1px solid #303746;
+    border-radius: 8px;
+    outline: none;
+    color: #f4f6fb;
+    font-family: inherit;
+    font-size: 14px;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.pd-field input[type="text"]::placeholder {
+    color: #5d6577;
+}
+
+.pd-field input[type="text"]:focus,
+.pd-select:focus {
+    border-color: #1558c9;
+    box-shadow: 0 0 0 3px rgba(21, 88, 201, 0.15);
+}
+
+/* Custom select arrow */
+.pd-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%23d4ff24' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+}
+
+.pd-member-actions .pd-select {
+    width: auto;
+    padding: 9px 34px 9px 12px;
+    font-size: 12px;
+}
+
+.pd-select option {
+    background: #0b0d12;
+    color: #f4f6fb;
+}
+
+.pd-form .pd-btn {
+    width: 100%;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 960px) {
+
+    .pd-layout-owner {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pd-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    .pd-container {
+        padding: 35px 0 60px;
+    }
+
+    .pd-header {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .pd-card {
+        padding: 22px;
+    }
+
+    .pd-member {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pd-member-actions {
+        justify-content: flex-start;
+        padding-top: 14px;
+        border-top: 1px solid #202530;
+    }
+}
+
+
+@media (max-width: 520px) {
+
+    .pd-stats {
+        gap: 10px;
+    }
+
+    .pd-stat {
+        padding: 14px 15px;
+    }
+
+    .pd-stat p {
+        font-size: 14px;
+    }
+
+    .pd-workspace {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .pd-member-actions,
+    .pd-inline-form {
+        width: 100%;
+    }
+
+    .pd-member-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pd-inline-form .pd-select {
+        flex: 1;
+    }
+
+    .pd-member-actions .pd-btn {
+        flex-shrink: 0;
+    }
+
+    .pd-invite {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pd-invite .pd-btn {
+        width: 100%;
+    }
+
+    .pd-btn-ghost {
+        width: 100%;
+    }
+}
+
+.pd-open-editor {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.pd-open-editor:hover {
+    background: #d4ff24;
+    color:black
+}

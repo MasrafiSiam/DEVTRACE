@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Invitations | DEVTRACE{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'projects/css/invitations.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="inv-container">
+
+    <!-- PAGE HEADING -->
+    <header class="inv-header">
+        <span class="inv-eyebrow">INBOX</span>
+
+        <h1>Incoming Invitations<span>.</span></h1>
+
+        <p>Accept an invitation to join a project, or reject it.</p>
+    </header>
+
+
+    <!-- PENDING INVITATIONS -->
+    <section class="inv-card">
+
+        <div class="inv-card-heading">
+            <h2>Pending<span>.</span></h2>
+            <span class="inv-count">{{ pending_invitations|length }}</span>
+        </div>
+
+        <div class="inv-list">
+
+            {% for invitation in pending_invitations %}
+                <article class="inv-item">
+
+                    <!-- MAIN ROW -->
+                    <div class="inv-item-main">
+
+                        <div class="inv-icon">&lt;/&gt;</div>
+
+                        <div class="inv-info">
+                            <h3>{{ invitation.project.name }}</h3>
+
+                            {% if invitation.project.description %}
+                                <p class="inv-description">
+                                    {{ invitation.project.description|truncatechars:120 }}
+                                </p>
+                            {% endif %}
+
+                            <p class="inv-meta">
+                                Invited by
+                                <strong>@{{ invitation.sender.username }}</strong>
+                                &middot; {{ invitation.created_at|date:"M d, Y" }}
+                            </p>
+
+                            <span class="inv-badge inv-badge-{{ invitation.role }}">
+                                {{ invitation.get_role_display }}
+                            </span>
+                        </div>
+
+                        <form method="post"
+                              action="{% url 'projects:respond_invitation' invitation.pk %}"
+                              class="inv-actions">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    name="action"
+                                    value="accept"
+                                    class="inv-btn inv-btn-accept">
+                                <span>&#10003;</span> Accept
+                            </button>
+
+                            <button type="submit"
+                                    name="action"
+                                    value="reject"
+                                    class="inv-btn inv-btn-reject">
+                                <span>&times;</span> Reject
+                            </button>
+                        </form>
+
+                    </div>
+
+                    <!-- PROJECT DETAILS (collapsible) -->
+                    <details class="inv-details">
+                        <summary>
+                            View project details
+                            <span class="inv-chevron">&#9660;</span>
+                        </summary>
+
+                        <div class="inv-details-body">
+
+                            <span class="inv-detail-label">Description</span>
+                            <p class="inv-detail-text">
+                                {{ invitation.project.description|default:"No description provided." }}
+                            </p>
+
+                            <div class="inv-detail-grid">
+                                <div class="inv-detail-cell">
+                                    <label>Owner</label>
+                                    <p>{{ invitation.project.owner.username }}</p>
+                                </div>
+
+                                <div class="inv-detail-cell">
+                                    <label>Created</label>
+                                    <p>{{ invitation.project.created_at|date:"M d, Y" }}</p>
+                                </div>
+
+                                <div class="inv-detail-cell">
+                                    <label>Collaborators</label>
+                                    <p>{{ invitation.project.collaborators|length }}</p>
+                                </div>
+                            </div>
+
+                            <span class="inv-detail-label">Collaborators</span>
+
+                            <ul class="inv-members">
+                                {% for member in invitation.project.collaborators %}
+                                    <li class="inv-member">
+                                        <div class="inv-member-main">
+                                            <div class="inv-avatar">
+                                                {{ member.user.username|first|upper }}
+                                            </div>
+                                            <span class="inv-member-name">
+                                                {{ member.user.username }}
+                                            </span>
+                                        </div>
+
+                                        <span class="inv-badge inv-badge-{{ member.role }}">
+                                            {{ member.get_role_display }}
+                                        </span>
+                                    </li>
+                                {% empty %}
+                                    <li class="inv-detail-text">No collaborators yet.</li>
+                                {% endfor %}
+                            </ul>
+
+                        </div>
+                    </details>
+
+                </article>
+            {% empty %}
+                <div class="inv-empty">
+                    <div class="inv-icon inv-icon-large">&lt;/&gt;</div>
+                    <h3>No pending invitations</h3>
+                    <p>
+                        When someone invites you to a project, it will show
+                        up here and a red dot will appear in the navbar.
+                    </p>
+                </div>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- HISTORY -->
+    {% if past_invitations %}
+        <section class="inv-card inv-history">
+
+            <div class="inv-card-heading">
+                <h2>History<span>.</span></h2>
+            </div>
+
+            <div class="inv-list">
+                {% for invitation in past_invitations %}
+                    <article class="inv-row">
+                        <div class="inv-row-info">
+                            <strong>{{ invitation.project.name }}</strong>
+                            <p>
+                                From @{{ invitation.sender.username }}
+                                &middot; {{ invitation.created_at|date:"M d, Y" }}
+                            </p>
+                        </div>
+
+                        <span class="inv-status inv-status-{{ invitation.status }}">
+                            {{ invitation.get_status_display }}
+                        </span>
+                    </article>
+                {% endfor %}
+            </div>
+
+        </section>
+    {% endif %}
+
+</main>
+{% endblock %}
