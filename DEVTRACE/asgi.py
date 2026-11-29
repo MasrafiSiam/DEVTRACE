@@ -9,15 +9,14 @@ https://docs.djangoproject.com/en/5.2/howto/deployment/asgi/
 
 import os
 
-from django.core.asgi import get_asgi_application
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "DEVTRACE.settings")
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'DEVTRACE.settings')
+from django.core.asgi import get_asgi_application
 
 django_asgi_app = get_asgi_application()
 
-
 from channels.routing import ProtocolTypeRouter, URLRouter
-from channels.auth import AuthMiddleware
+from channels.auth import AuthMiddlewareStack
 from channels.security.websocket import AllowedHostsOriginValidator
 
 from DEVTRACE.routing import websocket_urlpatterns
@@ -26,8 +25,8 @@ from DEVTRACE.routing import websocket_urlpatterns
 application = ProtocolTypeRouter({
     "http": django_asgi_app,
 
-    "websockets": AllowedHostsOriginValidator(
-        AuthMiddleware(
+    "websocket": AllowedHostsOriginValidator(
+        AuthMiddlewareStack(
             URLRouter(websocket_urlpatterns)
         )
     ),
