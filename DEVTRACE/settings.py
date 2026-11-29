@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'workspace',
     'accounts',
     'projects',
+    'messaging',
 ]
 
 MIDDLEWARE = [
