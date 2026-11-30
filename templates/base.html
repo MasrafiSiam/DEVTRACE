@@ -1,14 +1,13 @@
-
-{% load static %}
-<link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
-
 <!DOCTYPE html>
+{% load static %}
 <html lang="en">
 
 <head>
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
 
     <title>{% block title %}DEVTRACE{% endblock %}</title>
 
@@ -31,10 +30,18 @@
 
             {% if user.is_authenticated %}
 
-                <a href="#">Projects</a>
-                <a href="#">Invitations</a>
-                <a href="{% url 'accounts:profile'%}">Profile</a>
+                <a href="{% url 'projects:list' %}">Projects</a>
+
+                <a href="{% url 'projects:invitations' %}"
+                   class="nav-invite"
+                   >
+                    Invitations
+                    
+                </a>
+
+                <a href="{% url 'accounts:profile' %}">Profile</a>
                 <a href="{% url 'accounts:logout' %}">Logout</a>
+
             {% else %}
 
                 <a href="{% url 'accounts:login' %}">Login</a>
@@ -80,6 +87,8 @@
         </p>
 
     </footer>
+
+    
 
 </body>
 

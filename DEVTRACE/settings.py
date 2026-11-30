@@ -25,17 +25,20 @@ load_dotenv(BASE_DIR / ".env")
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-y9p_3^sl(e&8=8xsy*t6dg01zq#^c(u=pt$3)j*965&8fd2tfh'
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["127.0.0.1",
+                "localhost",
+                ]
 
 
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -43,8 +46,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    'channels',
+
+    'workspace',
     'accounts',
     'projects',
+    'messaging',
 ]
 
 MIDDLEWARE = [
@@ -75,6 +82,19 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'DEVTRACE.wsgi.application'
+ASGI_APPLICATION = "DEVTRACE.asgi.application"
+
+# Redis Channel Layer
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [
+                "redis://127.0.0.1:6379"
+            ],
+        },
+    },
+}
 
 
 # Database

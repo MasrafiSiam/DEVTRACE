@@ -1,7 +1,10 @@
+
 document.addEventListener("DOMContentLoaded", () => {
   // DOM ELEMENTS
 
   const workspaceLayout = document.querySelector(".workspace-layout");
+
+  if (!workspaceLayout) return;
 
   const fileList = document.getElementById("file-list");
   const newFileButton = document.getElementById("new-file-button");
@@ -56,12 +59,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const aiUrlTemplate = workspaceLayout.dataset.aiUrlTemplate;
   const deleteUrlTemplate = workspaceLayout.dataset.deleteUrlTemplate;
 
-  const csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+  const csrfInput = document.querySelector(
+    'input[name="csrfmiddlewaretoken"]'
+  );
 
-  const csrfToken = csrfInput ? csrfInput.value : window.editorCSRFToken || "";
+  const csrfToken = csrfInput
+    ? csrfInput.value
+    : window.editorCSRFToken || "";
 
   function buildFileUrl(template, fileId) {
-    return template.replace("/0/", `/${encodeURIComponent(fileId)}/`);
+    return template.replace(
+      "/files/0/",
+      `/files/${encodeURIComponent(fileId)}/`
+    );
   }
 
   function getSaveUrl(fileId) {
@@ -88,7 +98,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (!response.ok) {
-      throw new Error(data.error || `Request failed (${response.status}).`);
+      throw new Error(
+        data.error || `Request failed (${response.status}).`
+      );
     }
 
     return data;
@@ -177,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!window.require) {
       showStatus(
         document.getElementById("ai-status"),
-        "Monaco Editor could not load. Check your internet connection and refresh.",
+        "Monaco Editor could not load. Check your internet connection and refresh."
       );
 
       return;
@@ -240,9 +252,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         showStatus(
           document.getElementById("ai-status"),
-          "Unable to load Monaco Editor. Refresh the page and try again.",
+          "Unable to load Monaco Editor. Refresh the page and try again."
         );
-      },
+      }
     );
   }
 
@@ -256,7 +268,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const position = editor.getPosition();
 
     if (position) {
-      cursorPosition.textContent = `Ln ${position.lineNumber}, Col ${position.column}`;
+      cursorPosition.textContent =
+        `Ln ${position.lineNumber}, Col ${position.column}`;
     }
   }
 
@@ -306,7 +319,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
       formData.append("path", path);
 
-      const submitButton = newFileForm.querySelector('button[type="submit"]');
+      const submitButton = newFileForm.querySelector(
+        'button[type="submit"]'
+      );
 
       if (submitButton) {
         submitButton.disabled = true;
@@ -347,13 +362,15 @@ document.addEventListener("DOMContentLoaded", () => {
   function openFile(fileId) {
     if (editor && isEditorDirty()) {
       const shouldDiscard = window.confirm(
-        "You have unsaved changes. Switch files and discard them?",
+        "You have unsaved changes. Switch files and discard them?"
       );
 
       if (!shouldDiscard) return;
     }
 
-    window.location.assign(`${editorUrl}?file=${encodeURIComponent(fileId)}`);
+    window.location.assign(
+      `${editorUrl}?file=${encodeURIComponent(fileId)}`
+    );
   }
 
   // FILE DELETION
@@ -374,7 +391,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!shouldDelete) return;
 
     const deleteButton = fileList.querySelector(
-      `.delete-file-button[data-file-id="${fileId}"]`,
+      `.delete-file-button[data-file-id="${fileId}"]`
     );
 
     if (deleteButton) {
@@ -419,10 +436,14 @@ document.addEventListener("DOMContentLoaded", () => {
       showStatus(
         aiStatus,
         data.message || "File deleted successfully.",
-        "success",
+        "success"
       );
     } catch (error) {
-      showStatus(aiStatus, `Delete failed: ${error.message}`, "error");
+      showStatus(
+        aiStatus,
+        `Delete failed: ${error.message}`,
+        "error"
+      );
 
       if (deleteButton) {
         deleteButton.disabled = false;
@@ -434,21 +455,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (fileList) {
     fileList.addEventListener("click", (event) => {
-      // CHECK IF DELETE BUTTON WAS CLICKED.
-
       const deleteButton = event.target.closest(".delete-file-button");
 
       if (deleteButton) {
         const fileId = deleteButton.dataset.fileId;
-
         const filePath = deleteButton.dataset.filePath;
 
         deleteFile(fileId, filePath);
 
         return;
       }
-
-      // CHECK IF A FILE NAME WAS CLICKED.
 
       const button = event.target.closest(".file-item");
 
@@ -469,7 +485,6 @@ document.addEventListener("DOMContentLoaded", () => {
   async function saveCurrentFile() {
     if (!editor || !currentFileId) {
       showStatus(aiStatus, "Select a file before saving.");
-
       return;
     }
 
@@ -505,7 +520,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       showStatus(aiStatus, data.message || "File saved.", "success");
     } catch (error) {
-      showStatus(aiStatus, `Save failed: ${error.message}`, "error");
+      showStatus(
+        aiStatus,
+        `Save failed: ${error.message}`,
+        "error"
+      );
 
       updateDirtyState();
     }
@@ -559,17 +578,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (requestInProgress) return;
 
     if (!editor || !currentFileId) {
-      showStatus(aiStatus, "Select a file before using the AI assistant.");
+      showStatus(
+        aiStatus,
+        "Select a file before using the AI assistant."
+      );
 
       return;
     }
 
     const prompt = aiPrompt ? aiPrompt.value.trim() : "";
-
     const code = editor.getValue();
 
     if (!code.trim()) {
-      showStatus(aiStatus, "Write some code before requesting AI assistance.");
+      showStatus(
+        aiStatus,
+        "Write some code before requesting AI assistance."
+      );
 
       return;
     }
@@ -577,7 +601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (action === "suggest" && !prompt) {
       showStatus(
         aiStatus,
-        "Describe what code you want the AI to write or change.",
+        "Describe what code you want the AI to write or change."
       );
 
       if (aiPrompt) {
@@ -590,7 +614,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (prompt.length > 2000) {
       showStatus(
         aiStatus,
-        "Your instructions must be 2,000 characters or fewer.",
+        "Your instructions must be 2,000 characters or fewer."
       );
 
       return;
@@ -599,22 +623,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (code.length > 20000) {
       showStatus(
         aiStatus,
-        "This file is too large for the current AI request limit (20,000 characters).",
+        "This file is too large for the current AI request limit (20,000 characters)."
       );
 
       return;
     }
 
     clearAIResult();
-
     setAIButtonsDisabled(true);
 
     showStatus(
       aiStatus,
-
       action === "review"
         ? "AI is reviewing your code..."
-        : "AI is preparing a code suggestion...",
+        : "AI is preparing a code suggestion..."
     );
 
     try {
@@ -642,7 +664,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       pendingSuggestion =
-        typeof data.suggested_code === "string" ? data.suggested_code : "";
+        typeof data.suggested_code === "string"
+          ? data.suggested_code
+          : "";
 
       if (suggestedCode) {
         suggestedCode.textContent = pendingSuggestion;
@@ -657,18 +681,20 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const provider = data.provider || "AI provider";
-
       const model = data.model || "";
-
       const details = model ? `${provider} · ${model}` : provider;
 
       showStatus(
         aiStatus,
         `AI response received (${details}). Review it before importing.`,
-        "success",
+        "success"
       );
     } catch (error) {
-      showStatus(aiStatus, `AI request failed: ${error.message}`, "error");
+      showStatus(
+        aiStatus,
+        `AI request failed: ${error.message}`,
+        "error"
+      );
     } finally {
       setAIButtonsDisabled(false);
     }
@@ -695,19 +721,21 @@ document.addEventListener("DOMContentLoaded", () => {
   if (importButton) {
     importButton.addEventListener("click", () => {
       if (!editor || !pendingSuggestion) {
-        showStatus(aiStatus, "There is no code suggestion to import.");
+        showStatus(
+          aiStatus,
+          "There is no code suggestion to import."
+        );
 
         return;
       }
 
       const shouldImport = window.confirm(
-        "Import this suggestion into the editor? Your current editor contents will be replaced. You can review the changes before saving.",
+        "Import this suggestion into the editor? Your current editor contents will be replaced. You can review the changes before saving."
       );
 
       if (!shouldImport) return;
 
       editor.setValue(pendingSuggestion);
-
       editor.focus();
 
       updateDirtyState();
@@ -715,7 +743,7 @@ document.addEventListener("DOMContentLoaded", () => {
       showStatus(
         aiStatus,
         "Suggestion imported into the editor. Click Save to save it.",
-        "success",
+        "success"
       );
     });
   }
@@ -724,7 +752,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.addEventListener("keydown", (event) => {
     const isSaveShortcut =
-      (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s";
+      (event.ctrlKey || event.metaKey) &&
+      event.key.toLowerCase() === "s";
 
     if (!isSaveShortcut) return;
 
@@ -733,25 +762,15 @@ document.addEventListener("DOMContentLoaded", () => {
     saveCurrentFile();
   });
 
-  //Update Added Chat
+  // =========================================================
+  // TEAM CHAT
+  // =========================================================
 
-
-
-
-
-
-
-
-
-
-
-
-  
-  // TEAM CHAT (front-end only)
-
-  const chatUser = workspaceLayout.dataset.chatUser || "You";
+  const chatUser = workspaceLayout.dataset.chatUser || "";
+  const projectId = workspaceLayout.dataset.projectId;
 
   const rightTabs = document.querySelectorAll(".right-tab");
+
   const tabPanels = {
     ai: document.getElementById("panel-ai"),
     chat: document.getElementById("panel-chat"),
@@ -766,17 +785,40 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeTab = "ai";
   let unreadCount = 0;
 
+  let chatSocket = null;
+  let reconnectTimer = null;
+  let reconnectAttempts = 0;
+  let manuallyClosed = false;
+
+  // Prevent duplicate messages
+  const displayedMessageIds = new Set();
+
+  const chatSubmitButton = chatForm
+    ? chatForm.querySelector('button[type="submit"]')
+    : null;
+
   function updateChatBadge() {
     if (!chatBadge) return;
 
     chatBadge.hidden = unreadCount === 0;
-    chatBadge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+    chatBadge.textContent =
+      unreadCount > 9 ? "9+" : String(unreadCount);
   }
 
   function scrollChatToBottom() {
     if (chatList) {
       chatList.scrollTop = chatList.scrollHeight;
     }
+  }
+
+  function updateChatSendButton() {
+    if (!chatSubmitButton) return;
+
+    const connected =
+      chatSocket &&
+      chatSocket.readyState === WebSocket.OPEN;
+
+    chatSubmitButton.disabled = !connected;
   }
 
   function switchTab(name) {
@@ -792,7 +834,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     Object.entries(tabPanels).forEach(([key, panel]) => {
-      if (panel) panel.hidden = key !== name;
+      if (panel) {
+        panel.hidden = key !== name;
+      }
     });
 
     if (name === "chat") {
@@ -800,21 +844,41 @@ document.addEventListener("DOMContentLoaded", () => {
       updateChatBadge();
       scrollChatToBottom();
 
-      if (chatInput) chatInput.focus();
+      if (chatInput) {
+        chatInput.focus();
+      }
     }
   }
 
-  // Renders one message. Later, call this from your backend
-  // (WebSocket / polling) for messages sent by other people.
-  function addChatMessage({ user, text, timestamp = new Date() }) {
+  // RENDER A CHAT MESSAGE
+
+  function addChatMessage({
+    id = null,
+    user,
+    text,
+    timestamp = new Date(),
+  }) {
     if (!chatList || !text) return;
 
-    if (chatEmpty) chatEmpty.remove();
+    // Ignore messages already displayed
+    if (id !== null && displayedMessageIds.has(id)) {
+      return;
+    }
+
+    if (id !== null) {
+      displayedMessageIds.add(id);
+    }
+
+    if (chatEmpty) {
+      chatEmpty.remove();
+    }
 
     const isSelf = user === chatUser;
 
     const message = document.createElement("div");
-    message.className = `chat-message ${isSelf ? "self" : "other"}`;
+
+    message.className =
+      `chat-message ${isSelf ? "self" : "other"}`;
 
     const meta = document.createElement("div");
     meta.className = "chat-meta";
@@ -824,18 +888,26 @@ document.addEventListener("DOMContentLoaded", () => {
     author.textContent = isSelf ? "You" : user;
 
     const time = document.createElement("time");
-    time.textContent = new Date(timestamp).toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+
+    const parsedDate = new Date(timestamp);
+
+    time.textContent = !Number.isNaN(parsedDate.getTime())
+      ? parsedDate.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "";
 
     meta.append(author, time);
 
     const bubble = document.createElement("div");
     bubble.className = "chat-bubble";
-    bubble.textContent = text; // textContent keeps user input safe from HTML injection
+
+    // Never interpret messages as HTML
+    bubble.textContent = text;
 
     message.append(meta, bubble);
+
     chatList.appendChild(message);
 
     scrollChatToBottom();
@@ -846,18 +918,184 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Called when you press Send.
-  function sendChatMessage(text) {
-    // TODO (backend): send `text` to the server here
-    // (fetch POST or WebSocket), and only render once it succeeds.
-    addChatMessage({ user: chatUser, text });
+  // LOAD PREVIOUS MESSAGES
+
+  async function loadChatHistory() {
+    if (!projectId) {
+      console.error("Chat: project ID is missing.");
+      return;
+    }
+
+    const historyUrl =
+      `/messaging/projects/${encodeURIComponent(projectId)}/chat/history/`;
+
+    try {
+      const response = await fetch(historyUrl, {
+        method: "GET",
+        credentials: "same-origin",
+        headers: {
+          "Accept": "application/json",
+        },
+      });
+
+      const data = await readResponse(response);
+
+      if (!Array.isArray(data.messages)) {
+        throw new Error("Invalid chat history response.");
+      }
+
+      data.messages.forEach((message) => {
+        addChatMessage({
+          id: message.id,
+          user: message.user,
+          text: message.message,
+          timestamp: message.timestamp,
+        });
+      });
+
+      scrollChatToBottom();
+    } catch (error) {
+      console.error("Unable to load chat history:", error);
+    }
   }
 
+  // WEBSOCKET CONNECTION
+
+  function connectChatSocket() {
+    if (!projectId) {
+      console.error("Chat: project ID is missing.");
+      return;
+    }
+
+    if (
+      chatSocket &&
+      (
+        chatSocket.readyState === WebSocket.OPEN ||
+        chatSocket.readyState === WebSocket.CONNECTING
+      )
+    ) {
+      return;
+    }
+
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+
+    const protocol =
+      window.location.protocol === "https:" ? "wss:" : "ws:";
+
+    const socketUrl =
+      `${protocol}//${window.location.host}` +
+      `/ws/projects/${encodeURIComponent(projectId)}/chat/`;
+
+    chatSocket = new WebSocket(socketUrl);
+
+    chatSocket.addEventListener("open", () => {
+      console.log("DEVTRACE chat connected.");
+
+      reconnectAttempts = 0;
+      updateChatSendButton();
+    });
+
+    chatSocket.addEventListener("message", (event) => {
+      let data;
+
+      try {
+        data = JSON.parse(event.data);
+      } catch (error) {
+        console.error("Invalid WebSocket response:", error);
+        return;
+      }
+
+      if (data.type === "chat.message") {
+        addChatMessage({
+          id: data.id,
+          user: data.user,
+          text: data.message,
+          timestamp: data.timestamp,
+        });
+
+        return;
+      }
+
+      if (data.type === "error") {
+        console.error("Chat error:", data.message);
+      }
+    });
+
+    chatSocket.addEventListener("close", (event) => {
+      console.warn(
+        "DEVTRACE chat disconnected.",
+        event.code
+      );
+
+      updateChatSendButton();
+
+      // A normal close generally indicates that the server
+      // intentionally rejected or closed the connection.
+      if (manuallyClosed || event.code === 1000) {
+        return;
+      }
+
+      scheduleChatReconnect();
+    });
+
+    chatSocket.addEventListener("error", (error) => {
+      console.error("DEVTRACE chat WebSocket error:", error);
+    });
+  }
+
+  // RECONNECT WITH INCREASING DELAY
+
+  function scheduleChatReconnect() {
+    if (manuallyClosed || reconnectTimer) return;
+
+    reconnectAttempts += 1;
+
+    const delay = Math.min(
+      1000 * Math.pow(2, reconnectAttempts - 1),
+      10000
+    );
+
+    console.log(
+      `Chat reconnecting in ${delay / 1000} seconds...`
+    );
+
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      connectChatSocket();
+    }, delay);
+  }
+
+  // SEND MESSAGE TO SERVER
+
+  function sendChatMessage(text) {
+    if (!chatSocket || chatSocket.readyState !== WebSocket.OPEN) {
+      console.warn("Chat connection is not ready.");
+      return false;
+    }
+
+    chatSocket.send(
+      JSON.stringify({
+        message: text,
+      })
+    );
+
+    return true;
+  }
+
+  // CHAT TAB HANDLING
+
   rightTabs.forEach((tab) => {
-    tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+    tab.addEventListener("click", () => {
+      switchTab(tab.dataset.tab);
+    });
   });
 
-  if (chatForm) {
+  // CHAT FORM SUBMISSION
+
+  if (chatForm && chatInput) {
     chatForm.addEventListener("submit", (event) => {
       event.preventDefault();
 
@@ -865,16 +1103,46 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!text) return;
 
-      sendChatMessage(text);
+      if (text.length > 2000) {
+        console.warn("Chat messages cannot exceed 2000 characters.");
+        return;
+      }
 
-      chatInput.value = "";
-      chatInput.focus();
+      const sent = sendChatMessage(text);
+
+      if (sent) {
+        chatInput.value = "";
+        chatInput.focus();
+      }
     });
   }
 
-  // For testing the "message from a teammate" look from the browser console:
-  // devtraceChat.addMessage({ user: "Rafi", text: "Pushed the fix!" })
-  window.devtraceChat = { addMessage: addChatMessage };
+  // INITIALIZE CHAT
+
+  if (chatList && chatForm && chatInput) {
+    updateChatSendButton();
+
+    // Connect first, then load history.
+    // Message IDs prevent duplicates if a new message arrives
+    // while the history request is being processed.
+    connectChatSocket();
+
+    loadChatHistory();
+  }
+
+  // CLOSE SOCKET WHEN LEAVING PAGE
+
+  window.addEventListener("beforeunload", () => {
+    manuallyClosed = true;
+
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+    }
+
+    if (chatSocket) {
+      chatSocket.close();
+    }
+  });
 
   // INITIALIZE
 

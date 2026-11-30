@@ -12,9 +12,7 @@
 <main class="profile-container">
 
     <!-- PAGE HEADING -->
-
     <div class="page-heading">
-
         <span class="profile-eyebrow">ACCOUNT OVERVIEW</span>
 
         <h1>My Profile<span>.</span></h1>
@@ -22,30 +20,20 @@
         <p>
             View your personal information and development activity.
         </p>
-
     </div>
 
-
     <!-- PROFILE INFORMATION -->
-
     <section class="profile-card">
 
         <div class="profile-header">
 
             <div class="avatar">
-
                 {% if profile.avatar %}
-
                     <img src="{{ profile.avatar.url }}" alt="Profile picture">
-
                 {% else %}
-
                     <span>{{ request.user.username|first|upper }}</span>
-
                 {% endif %}
-
             </div>
-
 
             <div class="profile-heading">
 
@@ -63,51 +51,32 @@
 
         </div>
 
-
         <!-- PROFILE DETAILS -->
-
         <div class="profile-details">
 
             <div class="detail-item">
-
                 <label>Username</label>
-
                 <p>{{ request.user.username }}</p>
-
             </div>
 
-
             <div class="detail-item">
-
                 <label>Email Address</label>
-
                 <p>{{ request.user.email|default:"Not provided" }}</p>
-
             </div>
 
-
             <div class="detail-item">
-
                 <label>Display Name</label>
-
                 <p>{{ profile.display_name|default:"Not set" }}</p>
-
             </div>
 
-
             <div class="detail-item">
-
                 <label>Member Since</label>
-
                 <p>{{ request.user.date_joined|date:"F j, Y" }}</p>
-
             </div>
 
         </div>
 
-
         <!-- PROFILE ACTIONS -->
-
         <div class="profile-actions">
 
             <a href="{% url 'accounts:edit_profile' %}" class="edit-btn">
@@ -118,42 +87,119 @@
 
     </section>
 
-
     <!-- PROJECTS SECTION -->
-
     <section class="projects-card">
 
         <div class="section-heading">
 
-            <div>
+            <div class="section-heading-text">
 
                 <span class="section-eyebrow">YOUR WORKSPACE</span>
 
                 <h2>My Projects<span>.</span></h2>
 
-                <p>Your development projects will appear here.</p>
+                <p>
+                    Your latest development projects.
+                </p>
+
+            </div>
+
+            <!-- PROJECT SECTION BUTTONS -->
+            <div class="project-buttons">
+
+                <a href="{% url 'projects:create' %}" class="create-project-btn">
+                    <span class="create-icon">+</span>
+                    Create New Project
+                </a>
+
+                <a href="#" class="show-project-list-btn">
+                    <span class="list-icon">&rarr;</span>
+                    Show All Projects
+                </a>
 
             </div>
 
         </div>
 
+        <!-- PROJECT LIST OR EMPTY STATE -->
+        {% if project_memberships %}
 
-        <!-- EMPTY PROJECT STATE -->
+            <div class="projects-list profile-projects-list">
 
-        <div class="empty-projects">
+                {% for membership in project_memberships|slice:":4" %}
 
-            <div class="project-icon">
-                &lt;/&gt;
+                    <a
+                        href="{% url 'projects:detail' project_id=membership.project.id %}"
+                        class="project-item profile-project-item"
+                    >
+
+                        <div class="project-icon">
+                            &lt;/&gt;
+                        </div>
+
+                        <div class="project-info">
+
+                            <h3>
+                                {{ membership.project.name }}
+                            </h3>
+
+                            {% if membership.project.description %}
+                                <p class="project-description">
+                                    {{ membership.project.description|truncatechars:90 }}
+                                </p>
+                            {% endif %}
+
+                            <p class="project-role">
+                                Role: {{ membership.get_role_display }}
+                            </p>
+
+                            <p class="project-updated">
+                                Last updated:
+                                {{ membership.project.updated_at|date:"M d, Y" }}
+                            </p>
+
+                        </div>
+
+                        <span class="project-card-arrow">&rarr;</span>
+
+                    </a>
+
+                {% endfor %}
+
             </div>
 
-            <h3>No projects yet</h3>
+            {% if project_memberships|length > 4 %}
+                <div class="profile-projects-footer">
+                    <a href="#" class="view-more-projects">
+                        View all projects <span>&rarr;</span>
+                    </a>
+                </div>
+            {% endif %}
 
-            <p>
-                Projects will show here once the projects part
-                of DEVTRACE is implemented.
-            </p>
+        {% else %}
 
-        </div>
+            <!-- EMPTY PROJECT STATE -->
+            <div class="empty-projects">
+
+                <div class="project-icon">
+                    &lt;/&gt;
+                </div>
+
+                <h3>No projects yet</h3>
+
+                <p>
+                    Your development projects will appear here once
+                    you create a project or join a workspace.
+                </p>
+
+                <a href="{% url 'projects:create' %}" class="empty-create-btn">
+                    Create Your First Project
+                    <span>&rarr;</span>
+                </a>
+
+            </div>
+
+        {% endif %}
 
     </section>
 
