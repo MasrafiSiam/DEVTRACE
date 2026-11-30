@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ project.name }} | DEVTRACE{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'projects/css/detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="pd-container">
+
+    <!-- ===== PAGE HEADER ===== -->
+    <header class="pd-header">
+        <div class="pd-header-text">
+            <span class="pd-eyebrow">DEVTRACE PROJECT</span>
+            <h1>{{ project.name }}<span>.</span></h1>
+            <p class="pd-description">
+                {{ project.description|default:"No description provided." }}
+            </p>
+        </div>
+
+        <a href="{% url 'projects:list' %}" class="pd-btn pd-btn-ghost">
+            <span>&larr;</span> Back to Projects
+        </a>
+    </header>
+
+    <!-- ===== PROJECT STATS ===== -->
+    <section class="pd-stats">
+        <div class="pd-stat">
+            <label>Owner</label>
+            <p>{{ project.owner.username }}</p>
+        </div>
+
+        <div class="pd-stat">
+            <label>Your Role</label>
+            <p>
+                <span class="pd-badge pd-badge-{{ membership.role }}">
+                    {{ membership.get_role_display }}
+                </span>
+            </p>
+        </div>
+
+        <div class="pd-stat">
+            <label>Created</label>
+            <p>{{ project.created_at|date:"M d, Y" }}</p>
+        </div>
+
+        <div class="pd-stat">
+            <label>Collaborators</label>
+            <p>{{ members|length }}</p>
+        </div>
+    </section>
+
+    <!-- ===== MAIN LAYOUT ===== -->
+    <div class="pd-layout {% if is_owner %}pd-layout-owner{% endif %}">
+
+        <!-- ---------- LEFT COLUMN ---------- -->
+        <div class="pd-main">
+
+            <!-- CODE WORKSPACE -->
+            <section class="pd-card pd-workspace">
+
+                <div class="pd-workspace-icon">&lt;/&gt;</div>
+
+                <div class="pd-workspace-text">
+                    <span class="pd-eyebrow">WORKSPACE</span>
+                    <h2>Code Workspace<span>.</span></h2>
+                    <p>
+                        Open your project's collaborative coding environment.
+                    </p>
+                </div>
+
+                <a href="{% url 'workspace:editor' project.id %}" class="pd-open-editor">
+                    Open Editor →
+                </a>
+
+            </section>
+
+            <!-- COLLABORATORS -->
+            <section class="pd-card">
+                <div class="pd-card-heading">
+                    <div>
+                        <span class="pd-eyebrow">TEAM</span>
+                        <h2>Collaborators<span>.</span></h2>
+                    </div>
+                    <span class="pd-count">{{ members|length }}</span>
+                </div>
+
+                <div class="pd-list">
+                    {% for member in members %}
+                        <article class="pd-member">
+
+                            <div class="pd-member-main">
+                                <div class="pd-avatar">
+                                    {{ member.user.username|first|upper }}
+                                </div>
+
+                                <div class="pd-member-info">
+                                    <strong>{{ member.user.username }}</strong>
+
+                                    {% if member.user_id == project.owner_id %}
+                                        <span class="pd-badge pd-badge-owner">
+                                            Project Owner
+                                        </span>
+                                    {% else %}
+                                        <span class="pd-badge pd-badge-{{ member.role }}">
+                                            {{ member.get_role_display }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {% if is_owner and member.user_id != project.owner_id %}
+                                <div class="pd-member-actions">
+
+                                    <form method="post"
+                                          action="{% url 'projects:change_member_role' project.pk member.user_id %}"
+                                          class="pd-inline-form">
+                                        {% csrf_token %}
+
+                                        <select name="role"
+                                                class="pd-select"
+                                                aria-label="Role for {{ member.user.username }}">
+                                            <option value="editor"
+                                                {% if member.role == "editor" %}selected{% endif %}>
+                                                Editor
+                                            </option>
+                                            <option value="viewer"
+                                                {% if member.role == "viewer" %}selected{% endif %}>
+                                                Viewer
+                                            </option>
+                                        </select>
+
+                                        <button type="submit" class="pd-btn pd-btn-outline">
+                                            Update Role
+                                        </button>
+                                    </form>
+
+                                    <form method="post"
+                                          action="{% url 'projects:remove_member' project.pk member.user_id %}"
+                                          class="pd-inline-form"
+                                          onsubmit="return confirm('Remove {{ member.user.username|escapejs }} from this project?');">
+                                        {% csrf_token %}
+
+                                        <button type="submit" class="pd-btn pd-btn-danger">
+                                            Remove
+                                        </button>
+                                    </form>
+
+                                </div>
+                            {% endif %}
+
+                        </article>
+                    {% empty %}
+                        <div class="pd-empty">
+                            No members have joined this project yet.
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+        </div>
+
+        <!-- ---------- RIGHT COLUMN (OWNER ONLY) ---------- -->
+        {% if is_owner %}
+            <aside class="pd-side">
+
+                <!-- INVITE -->
+                <section class="pd-card">
+                    <div class="pd-card-heading pd-card-heading-stack">
+                        <span class="pd-eyebrow">INVITE</span>
+                        <h2>Invite a teammate<span>.</span></h2>
+                        <p>Invite an existing DEVTRACE user by username.</p>
+                    </div>
+
+                    <form method="post"
+                          action="{% url 'projects:invite_member' project.pk %}"
+                          class="pd-form">
+                        {% csrf_token %}
+
+                        <div class="pd-field">
+                            <label for="id_username">Username</label>
+                            <input type="text"
+                                   id="id_username"
+                                   name="username"
+                                   maxlength="150"
+                                   placeholder="Enter their username"
+                                   autocomplete="off"
+                                   required>
+                        </div>
+
+                        <div class="pd-field">
+                            <label for="id_role">Role</label>
+                            <select id="id_role" name="role" class="pd-select">
+                                <option value="editor">Editor</option>
+                                <option value="viewer">Viewer</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="pd-btn pd-btn-primary">
+                            <span>+</span> Send Invitation
+                        </button>
+                    </form>
+                </section>
+
+                <!-- PENDING INVITATIONS -->
+                <section class="pd-card">
+                    <div class="pd-card-heading">
+                        <div>
+                            <span class="pd-eyebrow">WAITING</span>
+                            <h2>Pending Invitations<span>.</span></h2>
+                        </div>
+                        <span class="pd-count">{{ pending_invitations|length }}</span>
+                    </div>
+
+                    <div class="pd-list">
+                        {% for invitation in pending_invitations %}
+                            <article class="pd-invite">
+                                <div class="pd-invite-info">
+                                    <strong>{{ invitation.recipient.username }}</strong>
+                                    <p>
+                                        Sent {{ invitation.created_at|date:"M d, Y" }}
+                                        &middot; {{ invitation.get_role_display }}
+                                    </p>
+                                </div>
+
+                                <form method="post"
+                                      action="{% url 'projects:cancel_invitation' invitation.pk %}"
+                                      class="pd-inline-form"
+                                      onsubmit="return confirm('Cancel the invitation for {{ invitation.recipient.username|escapejs }}?');">
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="pd-btn pd-btn-danger">
+                                        Cancel
+                                    </button>
+                                </form>
+                            </article>
+                        {% empty %}
+                            <div class="pd-empty">No pending invitations.</div>
+                        {% endfor %}
+                    </div>
+                </section>
+
+            </aside>
+        {% endif %}
+
+    </div>
+</main>
+{% endblock %}

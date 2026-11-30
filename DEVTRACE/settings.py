@@ -48,8 +48,10 @@ INSTALLED_APPS = [
 
     'channels',
 
+    'workspace',
     'accounts',
     'projects',
+    'messaging',
 ]
 
 MIDDLEWARE = [

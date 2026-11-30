@@ -14,25 +14,19 @@ from projects.models import WorkspaceProject, ProjectFile
 logger = logging.getLogger(__name__)
 
 
-def get_default_project():
-    project = WorkspaceProject.objects.first()
 
-    if project is None:
-        with transaction.atomic():
-            project = WorkspaceProject.objects.create(
-                name="My Workspace"
-            )
-            ProjectFile.objects.create(
-                project=project,
-                path="main.py",
-                content="# Start writing your code here.\n",
-            )
-
-    return project
+def get_project(project_id, user):
+    return get_object_or_404(
+        WorkspaceProject,
+        pk=project_id,
+        membership__user=user
+    )
 
 
-def editor(request):
-    project = get_default_project()
+def editor(request, project_id):
+    project = get_project(project_id, request.user)
+
+
     files = project.files.all()
 
     selected_id = request.GET.get("file")
@@ -78,8 +72,8 @@ def valid_file_path(path):
 
 
 @require_POST
-def create_file(request):
-    project = get_default_project()
+def create_file(request, project_id):
+    project = get_project(project_id, request.user)
     path = valid_file_path(request.POST.get("path", ""))
 
     if not path:
@@ -100,6 +94,11 @@ def create_file(request):
             status=409,
         )
 
+    editor_url = reverse(
+        "workspace:editor",
+        kwargs={"project_id": project.id}
+    )
+
     return JsonResponse({
         "success": True,
         "file": {
@@ -107,13 +106,13 @@ def create_file(request):
             "path": file.path,
             "content": file.content,
         },
-        "url": f"{reverse('workspace:editor')}?file={file.id}",
+        "url": f"{editor_url}?file={file.id}",
     })
 
 
 @require_POST
-def save_file(request, file_id):
-    project = get_default_project()
+def save_file(request, file_id, project_id):
+    project = get_project(project_id, request.user)
 
     file = get_object_or_404(
         ProjectFile,
@@ -160,8 +159,8 @@ def save_file(request, file_id):
 
 
 @require_POST
-def ai_assistant(request, file_id):
-    project = get_default_project()
+def ai_assistant(request, file_id, project_id):
+    project = get_project(project_id, request.user)
 
     file = get_object_or_404(
         ProjectFile,
@@ -246,8 +245,8 @@ def ai_assistant(request, file_id):
 
 
 @require_POST
-def delete_file(request, file_id):
-    project = get_default_project()
+def delete_file(request, file_id, project_id):
+    project = get_project(project_id, request.user)
 
     file = get_object_or_404(
         ProjectFile,
@@ -262,3 +261,5 @@ def delete_file(request, file_id):
         "success": True,
         "message": f"{file_path} deleted successfully.",
     })
+
+

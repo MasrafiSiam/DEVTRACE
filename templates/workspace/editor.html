@@ -36,11 +36,13 @@
     <!-- MAIN WORKSPACE -->
     <main
         class="workspace-layout"
-        data-editor-url="{% url 'workspace:editor' %}"
-        data-create-url="{% url 'workspace:create_file' %}"
-        data-save-url-template="{% url 'workspace:save_file' 0 %}"
-        data-ai-url-template="{% url 'workspace:ai_assistant' 0 %}"
-        data-delete-url-template="{%url 'workspace:delete_file' 0 %}"
+        data-editor-url="{% url 'workspace:editor' project.id %}"
+        data-create-url="{% url 'workspace:create_file' project.id %}"
+        data-save-url-template="{% url 'workspace:save_file' project.id 0 %}"
+        data-ai-url-template="{% url 'workspace:ai_assistant' project.id 0 %}"
+        data-delete-url-template="{%url 'workspace:delete_file' project.id 0 %}"
+        data-project-id="{{ project.id }}"
+        data-chat-user="{{ request.user.username }}"
     >
 
 
@@ -111,7 +113,7 @@
                             type="button"
                             data-file-id="{{ file.id }}"
                             data-file-path="{{ file.path }}"
-                            data-file-url="{% url 'workspace:editor' %}?file={{ file.id }}"
+                            data-file-url="{% url 'workspace:editor' project.id%}?file={{ file.id }}"
                         >
 
                             <span class="file-icon">{ }</span>
