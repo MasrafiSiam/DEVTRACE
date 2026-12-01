@@ -274,8 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       updateChatSendButton();
 
-      // A normal close generally indicates that the server
-      // intentionally rejected or closed the connection.
+      
       if (manuallyClosed || event.code === 1000) {
         return;
       }
@@ -364,9 +363,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (chatList && chatForm && chatInput) {
     updateChatSendButton();
 
-    // Connect first, then load history.
-    // Message IDs prevent duplicates if a new message arrives
-    // while the history request is being processed.
+    
     connectChatSocket();
 
     loadChatHistory();
