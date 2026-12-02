@@ -1,0 +1,24 @@
+{
+  "name": "devtrace_final",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MasrafiSiam/DEVTRACE.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/MasrafiSiam/DEVTRACE/issues"
+  },
+  "homepage": "https://github.com/MasrafiSiam/DEVTRACE#readme",
+  "dependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
