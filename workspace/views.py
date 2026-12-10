@@ -1,35 +1,58 @@
+
+import base64
 import json
 import logging
 
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from pycrdt import Doc, Text
+
 from .ai_service import AIServiceError, generate_code_assistance
-from projects.models import WorkspaceProject, ProjectFile
+from projects.models import WorkspaceProject, ProjectFile, Membership
 
 
 logger = logging.getLogger(__name__)
 
 
+# PROJECT ACCESS
 
 def get_project(project_id, user):
     return get_object_or_404(
-        WorkspaceProject,
+        WorkspaceProject.objects.filter(
+            Q(owner=user) | Q(membership__user=user)
+        ).distinct(),
         pk=project_id,
-        membership__user=user
     )
 
+
+def user_can_edit_project(project, user):
+    if project.owner_id == user.id:
+        return True
+
+    return Membership.objects.filter(
+        project_id=project.id,
+        user_id=user.id,
+        role__in=(
+            Membership.Role.OWNER,
+            Membership.Role.EDITOR,
+        ),
+    ).exists()
+
+
+# EDITOR PAGE
 
 def editor(request, project_id):
     project = get_project(project_id, request.user)
 
-
     files = project.files.all()
 
     selected_id = request.GET.get("file")
+
     if selected_id:
         selected_file = files.filter(pk=selected_id).first()
     else:
@@ -45,9 +68,15 @@ def editor(request, project_id):
             "project": project,
             "files": files,
             "selected_file": selected_file,
+            "can_edit": user_can_edit_project(
+                project,
+                request.user,
+            ),
         },
     )
 
+
+# FILE PATH VALIDATION
 
 def valid_file_path(path):
     if not isinstance(path, str):
@@ -71,9 +100,18 @@ def valid_file_path(path):
     return path
 
 
+# CREATE FILE
+
 @require_POST
 def create_file(request, project_id):
     project = get_project(project_id, request.user)
+
+    if not user_can_edit_project(project, request.user):
+        return JsonResponse(
+            {"error": "You do not have permission to create files."},
+            status=403,
+        )
+
     path = valid_file_path(request.POST.get("path", ""))
 
     if not path:
@@ -88,6 +126,7 @@ def create_file(request, project_id):
             path=path,
             content="",
         )
+
     except IntegrityError:
         return JsonResponse(
             {"error": "A file with that path already exists."},
@@ -96,7 +135,7 @@ def create_file(request, project_id):
 
     editor_url = reverse(
         "workspace:editor",
-        kwargs={"project_id": project.id}
+        kwargs={"project_id": project.id},
     )
 
     return JsonResponse({
@@ -110,9 +149,17 @@ def create_file(request, project_id):
     })
 
 
+# SAVE FILE
+
 @require_POST
 def save_file(request, file_id, project_id):
     project = get_project(project_id, request.user)
+
+    if not user_can_edit_project(project, request.user):
+        return JsonResponse(
+            {"error": "You do not have permission to save files."},
+            status=403,
+        )
 
     file = get_object_or_404(
         ProjectFile,
@@ -120,8 +167,10 @@ def save_file(request, file_id, project_id):
         project=project,
     )
 
+    # Parse JSON.
     try:
         payload = json.loads(request.body)
+
     except (json.JSONDecodeError, UnicodeDecodeError):
         return JsonResponse(
             {"error": "Invalid JSON request."},
@@ -135,7 +184,9 @@ def save_file(request, file_id, project_id):
         )
 
     content = payload.get("content")
+    encoded_state = payload.get("collab_state")
 
+    # Validate text.
     if not isinstance(content, str):
         return JsonResponse(
             {"error": "File content must be text."},
@@ -148,15 +199,88 @@ def save_file(request, file_id, project_id):
             status=413,
         )
 
-    file.content = content
-    file.save(update_fields=["content", "updated_at"])
+    # Validate encoded Yjs state.
+    if not isinstance(encoded_state, str):
+        return JsonResponse(
+            {"error": "Missing collaborative document state."},
+            status=400,
+        )
+
+    try:
+        state_bytes = base64.b64decode(
+            encoded_state,
+            validate=True,
+        )
+
+    except (ValueError, TypeError):
+        return JsonResponse(
+            {"error": "Invalid collaborative document state."},
+            status=400,
+        )
+
+    # Prevent excessively large state uploads.
+    if len(state_bytes) > 5 * 1024 * 1024:
+        return JsonResponse(
+            {"error": "Collaborative document state is too large."},
+            status=413,
+        )
+
+    # Validate the Yjs update using pycrdt.
+    try:
+        validation_doc = Doc()
+        validation_doc.apply_update(state_bytes)
+
+        shared_text = validation_doc.get(
+            "monaco",
+            type=Text,
+        ).to_py() or ""
+
+    except Exception:
+        logger.warning(
+            "Invalid Yjs document state received for file %s.",
+            file_id,
+        )
+
+        return JsonResponse(
+            {"error": "Could not validate collaborative document state."},
+            status=400,
+        )
+
+    # Ensure the ordinary file content and Yjs state agree.
+    if shared_text != content:
+        return JsonResponse(
+            {
+                "error": (
+                    "The file content does not match the "
+                    "collaborative document state. Try saving again."
+                )
+            },
+            status=409,
+        )
+
+    # Persist both representations together.
+    with transaction.atomic():
+        file.content = content
+        file.collab_state = state_bytes
+        file.updated_by = request.user
+
+        file.save(
+            update_fields=[
+                "content",
+                "collab_state",
+                "updated_by",
+                "updated_at",
+            ]
+        )
 
     return JsonResponse({
         "success": True,
-        "message": "File saved.",
+        "message": "File and collaborative state saved.",
         "updated_at": file.updated_at.isoformat(),
     })
 
+
+# AI ASSISTANT
 
 @require_POST
 def ai_assistant(request, file_id, project_id):
@@ -170,6 +294,7 @@ def ai_assistant(request, file_id, project_id):
 
     try:
         payload = json.loads(request.body)
+
     except (json.JSONDecodeError, UnicodeDecodeError):
         return JsonResponse(
             {"error": "Invalid JSON request."},
@@ -236,7 +361,10 @@ def ai_assistant(request, file_id, project_id):
         })
 
     except AIServiceError as exc:
-        logger.warning("AI assistant request failed: %s", exc)
+        logger.warning(
+            "AI assistant request failed: %s",
+            exc,
+        )
 
         return JsonResponse(
             {"error": str(exc)},
@@ -244,9 +372,17 @@ def ai_assistant(request, file_id, project_id):
         )
 
 
+# DELETE FILE
+
 @require_POST
 def delete_file(request, file_id, project_id):
     project = get_project(project_id, request.user)
+
+    if not user_can_edit_project(project, request.user):
+        return JsonResponse(
+            {"error": "You do not have permission to delete files."},
+            status=403,
+        )
 
     file = get_object_or_404(
         ProjectFile,
@@ -261,5 +397,3 @@ def delete_file(request, file_id, project_id):
         "success": True,
         "message": f"{file_path} deleted successfully.",
     })
-
-

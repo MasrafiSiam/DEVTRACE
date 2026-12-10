@@ -1,56 +1,62 @@
+
 import * as monaco from "monaco-editor";
 import * as Y from "yjs";
 import { MonacoBinding } from "y-monaco";
+import { WebsocketProvider } from "y-websocket";
 
-
+// Monaco Web Worker configuration
 globalThis.MonacoEnvironment = {
     getWorker(_workerId, _label) {
         return new Worker(
             new URL("./editor.worker.js", import.meta.url),
-            {
-                type: "module",
-            }
+            { type: "module" }
         );
     },
 };
 
-/**
- * Creates an independent Monaco editor connected to a Yjs document.
- *
- * No WebSocket connection yet.
- * This first version tests the Monaco + Yjs integration locally.
- */
 export function createCollaborativeEditor({
     container,
-    initialContent = "",
     language = "plaintext",
+    fileId = 1,
+    readOnly = false,
 }) {
     if (!container) {
-        throw new Error("A Monaco editor container is required.");
+        throw new Error("Monaco editor container was not found.");
     }
 
-    // 1. Create a Yjs document.
+    // YJS DOCUMENT
     const ydoc = new Y.Doc();
-
-    // 2. Create a shared text type.
     const ytext = ydoc.getText("monaco");
 
-    // 3. Initialize the shared text with the initial file content.
-    if (initialContent && ytext.length === 0) {
-        ytext.insert(0, initialContent);
-    }
+    // WEBSOCKET CONNECTION
+    const protocol =
+        window.location.protocol === "https:" ? "wss:" : "ws:";
 
-    // 4. Create a Monaco model.
-    const model = monaco.editor.createModel(
+    const websocketUrl =
+        `${protocol}//${window.location.host}/ws/collaboration/files/${fileId}/`;
+
+    const provider = new WebsocketProvider(
+        websocketUrl,
         "",
-        language
+        ydoc,
+        {
+            connect: true,
+            maxBackoffTime: 10000,
+        }
     );
 
-    // 5. Create the Monaco editor.
+    // MONACO MODEL
+    const model = monaco.editor.createModel("", language);
+
+    // MONACO EDITOR
     const editor = monaco.editor.create(container, {
         model,
         theme: "vs-dark",
         automaticLayout: true,
+
+        // Permission control
+        readOnly: readOnly,
+        domReadOnly: readOnly,
 
         minimap: {
             enabled: false,
@@ -70,30 +76,74 @@ export function createCollaborativeEditor({
         },
     });
 
-    // 6. Connect Monaco and Yjs.
+    // CONNECT MONACO TO YJS
     const binding = new MonacoBinding(
         ytext,
         model,
         new Set([editor])
     );
 
-    console.log("Collaborative editor initialized.");
-    console.log("Yjs document ID:", ydoc.clientID);
+    // CONNECTION STATUS
+    let synced = false;
 
-    // 7. Return references and cleanup functionality.
+    provider.on("status", (event) => {
+        console.log(
+            `[DEVTRACE] Collaboration connection: ${event.status}`
+        );
+    });
+
+    provider.on("sync", (isSynced) => {
+        synced = isSynced;
+
+        console.log(
+            `[DEVTRACE] Collaboration sync: ${
+                synced ? "complete" : "pending"
+            }`
+        );
+    });
+
+    provider.on("connection-error", (event) => {
+        console.error(
+            "[DEVTRACE] Collaboration connection error:",
+            event
+        );
+    });
+
+    provider.on("connection-close", (event) => {
+        synced = false;
+
+        console.warn(
+            "[DEVTRACE] Collaboration connection closed:",
+            event
+        );
+    });
+
+    // PUBLIC API
     return {
         editor,
         model,
         ydoc,
         ytext,
+        provider,
+
+        getContent() {
+            return ytext.toString();
+        },
+
+        getStateAsUpdate() {
+            return Y.encodeStateAsUpdate(ydoc);
+        },
+
+        isSynced() {
+            return synced;
+        },
 
         destroy() {
+            provider.destroy();
             binding.destroy();
             editor.dispose();
             model.dispose();
             ydoc.destroy();
-
-            console.log("Collaborative editor destroyed.");
         },
     };
 }

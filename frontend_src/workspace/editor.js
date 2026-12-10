@@ -1,6 +1,9 @@
+
 import "./team_chat.js";
 import { readResponse } from "./utils.js";
-
+import {
+  createCollaborativeEditor,
+} from "../../collaboration/js/collaborative_editor.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   // DOM ELEMENTS
@@ -9,13 +12,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!workspaceLayout) return;
 
+  const canEdit = workspaceLayout.dataset.canEdit === "true";
+
   const fileList = document.getElementById("file-list");
   const newFileButton = document.getElementById("new-file-button");
   const newFileForm = document.getElementById("new-file-form");
   const newFilePath = document.getElementById("new-file-path");
   const cancelNewFile = document.getElementById("cancel-new-file");
 
-  const currentFileName = document.getElementById("current-file-name");
   const dirtyIndicator = document.getElementById("dirty-indicator");
   const saveButton = document.getElementById("save-button");
 
@@ -51,8 +55,11 @@ document.addEventListener("DOMContentLoaded", () => {
   let lastSavedContent = initialCode || "";
 
   let editor = null;
+  let collaborativeEditor = null;
+
   let pendingSuggestion = "";
   let requestInProgress = false;
+  let saveInProgress = false;
 
   // URLS AND CSRF
 
@@ -146,6 +153,54 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // PERMISSION-BASED UI
+
+  function applyPermissions() {
+    if (canEdit) return;
+
+    if (newFileButton) {
+      newFileButton.disabled = true;
+      newFileButton.hidden = true;
+    }
+
+    if (newFileForm) {
+      newFileForm.hidden = true;
+    }
+
+    if (newFilePath) {
+      newFilePath.disabled = true;
+    }
+
+    if (saveButton) {
+      saveButton.disabled = true;
+    }
+
+    if (reviewButton) {
+      reviewButton.disabled = true;
+    }
+
+    if (suggestButton) {
+      suggestButton.disabled = true;
+    }
+
+    if (aiPrompt) {
+      aiPrompt.disabled = true;
+    }
+
+    if (importButton) {
+      importButton.disabled = true;
+    }
+
+    if (fileList) {
+      fileList.querySelectorAll(".delete-file-button").forEach((button) => {
+        button.disabled = true;
+        button.hidden = true;
+      });
+    }
+
+    showStatus(aiStatus, "Viewer access: editing is disabled.");
+  }
+
   // EDITOR DIRTY STATE
 
   function isEditorDirty() {
@@ -162,83 +217,60 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (saveButton) {
-      saveButton.disabled = !currentFileId || !dirty;
+      saveButton.disabled =
+        !canEdit || !currentFileId || !dirty || saveInProgress;
     }
   }
 
-  // MONACO EDITOR
+  // COLLABORATIVE MONACO EDITOR
 
   function initializeMonaco() {
-    if (!window.require) {
-      showStatus(
-        document.getElementById("ai-status"),
-        "Monaco Editor could not load. Check your internet connection and refresh."
-      );
+    const editorContainer = document.getElementById("monaco-editor");
 
+    if (!editorContainer || !currentFileId) {
       return;
     }
 
-    window.require.config({
-      paths: {
-        vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs",
-      },
-    });
+    try {
+      collaborativeEditor = createCollaborativeEditor({
+        container: editorContainer,
+        language: getLanguageFromPath(currentFilePath),
+        fileId: currentFileId,
+        readOnly: !canEdit,
+      });
 
-    window.require(
-      ["vs/editor/editor.main"],
+      editor = collaborativeEditor.editor;
 
-      () => {
-        const editorContainer = document.getElementById("monaco-editor");
-
-        if (!editorContainer) return;
-
-        editor = monaco.editor.create(editorContainer, {
-          value: initialCode || "",
-          language: getLanguageFromPath(currentFilePath),
-          theme: "vs-dark",
-          automaticLayout: true,
-
-          minimap: {
-            enabled: false,
-          },
-
-          fontSize: 14,
-          fontFamily: "Consolas, 'Courier New', monospace",
-          tabSize: 4,
-          insertSpaces: true,
-          wordWrap: "on",
-          scrollBeyondLastLine: false,
-          renderLineHighlight: "all",
-
-          padding: {
-            top: 12,
-            bottom: 12,
-          },
-        });
-
-        editor.onDidChangeModelContent(() => {
-          updateDirtyState();
-          updateCursorPosition();
-        });
-
-        editor.onDidChangeCursorPosition(() => {
-          updateCursorPosition();
-        });
-
-        updateLanguageLabel();
+      editor.onDidChangeModelContent(() => {
         updateDirtyState();
         updateCursorPosition();
-      },
+      });
 
-      (error) => {
-        console.error("Monaco failed to load:", error);
+      editor.onDidChangeCursorPosition(() => {
+        updateCursorPosition();
+      });
 
-        showStatus(
-          document.getElementById("ai-status"),
-          "Unable to load Monaco Editor. Refresh the page and try again."
-        );
-      }
-    );
+      updateLanguageLabel();
+      updateDirtyState();
+      updateCursorPosition();
+
+      console.log(
+        `[DEVTRACE] Collaborative editor initialized. Mode: ${
+          canEdit ? "Editor" : "Viewer"
+        }`
+      );
+    } catch (error) {
+      console.error(
+        "[DEVTRACE] Collaborative editor initialization failed:",
+        error
+      );
+
+      showStatus(
+        aiStatus,
+        "Unable to initialize the collaborative editor. Check the browser console.",
+        "error"
+      );
+    }
   }
 
   function updateCursorPosition() {
@@ -256,9 +288,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // CONVERT YJS UPDATE TO BASE64
+
+  function uint8ArrayToBase64(bytes) {
+    let binary = "";
+
+    const chunkSize = 0x8000;
+
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      const chunk = bytes.subarray(i, i + chunkSize);
+      binary += String.fromCharCode(...chunk);
+    }
+
+    return btoa(binary);
+  }
+
   // FILE CREATION
 
-  if (newFileButton && newFileForm) {
+  if (canEdit && newFileButton && newFileForm) {
     newFileButton.addEventListener("click", () => {
       const isHidden = newFileForm.hidden;
 
@@ -284,7 +331,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // CREATE NEW FILE
 
-  if (newFileForm) {
+  if (canEdit && newFileForm) {
     newFileForm.addEventListener("submit", async (event) => {
       event.preventDefault();
 
@@ -313,11 +360,9 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const response = await fetch(createFileUrl, {
           method: "POST",
-
           headers: {
             "X-CSRFToken": csrfToken,
           },
-
           body: formData,
           credentials: "same-origin",
         });
@@ -343,7 +388,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // FILE SWITCHING
 
   function openFile(fileId) {
-    if (editor && isEditorDirty()) {
+    if (editor && isEditorDirty() && canEdit) {
       const shouldDiscard = window.confirm(
         "You have unsaved changes. Switch files and discard them?"
       );
@@ -359,7 +404,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // FILE DELETION
 
   async function deleteFile(fileId, filePath) {
-    if (!fileId || !deleteUrlTemplate) return;
+    if (!canEdit || !fileId || !deleteUrlTemplate || !fileList) return;
 
     const isCurrentFile = String(fileId) === String(currentFileId);
 
@@ -384,11 +429,9 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const response = await fetch(getDeleteUrl(fileId), {
         method: "POST",
-
         headers: {
           "X-CSRFToken": csrfToken,
         },
-
         credentials: "same-origin",
       });
 
@@ -441,11 +484,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const deleteButton = event.target.closest(".delete-file-button");
 
       if (deleteButton) {
+        if (!canEdit) return;
+
         const fileId = deleteButton.dataset.fileId;
         const filePath = deleteButton.dataset.filePath;
 
         deleteFile(fileId, filePath);
-
         return;
       }
 
@@ -466,49 +510,75 @@ document.addEventListener("DOMContentLoaded", () => {
   // SAVE FILE
 
   async function saveCurrentFile() {
-    if (!editor || !currentFileId) {
+    if (!canEdit) {
+      showStatus(aiStatus, "You have viewer access and cannot save changes.");
+      return;
+    }
+
+    if (!editor || !collaborativeEditor || !currentFileId) {
       showStatus(aiStatus, "Select a file before saving.");
       return;
     }
 
+    if (saveInProgress) return;
+
     const content = editor.getValue();
 
-    if (saveButton) {
-      saveButton.disabled = true;
+    let collabState;
+
+    try {
+      const stateUpdate = collaborativeEditor.getStateAsUpdate();
+      collabState = uint8ArrayToBase64(stateUpdate);
+    } catch (error) {
+      console.error("Could not encode Yjs document state:", error);
+
+      showStatus(
+        aiStatus,
+        "Could not prepare the collaborative document for saving.",
+        "error"
+      );
+
+      return;
     }
+
+    saveInProgress = true;
+    updateDirtyState();
 
     showStatus(aiStatus, "Saving file...");
 
     try {
       const response = await fetch(getSaveUrl(currentFileId), {
         method: "POST",
-
         headers: {
           "Content-Type": "application/json",
           "X-CSRFToken": csrfToken,
         },
-
         credentials: "same-origin",
-
         body: JSON.stringify({
           content: content,
+          collab_state: collabState,
         }),
       });
 
       const data = await readResponse(response);
 
-      lastSavedContent = content;
+      if (editor.getValue() === content) {
+        lastSavedContent = content;
+      }
 
-      updateDirtyState();
-
-      showStatus(aiStatus, data.message || "File saved.", "success");
+      showStatus(
+        aiStatus,
+        data.message || "File saved.",
+        "success"
+      );
     } catch (error) {
       showStatus(
         aiStatus,
         `Save failed: ${error.message}`,
         "error"
       );
-
+    } finally {
+      saveInProgress = false;
       updateDirtyState();
     }
   }
@@ -541,15 +611,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function setAIButtonsDisabled(disabled) {
     if (reviewButton) {
-      reviewButton.disabled = disabled;
+      reviewButton.disabled = disabled || !canEdit;
     }
 
     if (suggestButton) {
-      suggestButton.disabled = disabled;
+      suggestButton.disabled = disabled || !canEdit;
     }
 
     if (aiPrompt) {
-      aiPrompt.disabled = disabled;
+      aiPrompt.disabled = disabled || !canEdit;
     }
 
     requestInProgress = disabled;
@@ -558,6 +628,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // AI REQUEST
 
   async function requestAI(action) {
+    if (!canEdit) {
+      showStatus(aiStatus, "AI editing tools are unavailable in viewer mode.");
+      return;
+    }
+
     if (requestInProgress) return;
 
     if (!editor || !currentFileId) {
@@ -565,7 +640,6 @@ document.addEventListener("DOMContentLoaded", () => {
         aiStatus,
         "Select a file before using the AI assistant."
       );
-
       return;
     }
 
@@ -577,7 +651,6 @@ document.addEventListener("DOMContentLoaded", () => {
         aiStatus,
         "Write some code before requesting AI assistance."
       );
-
       return;
     }
 
@@ -599,7 +672,6 @@ document.addEventListener("DOMContentLoaded", () => {
         aiStatus,
         "Your instructions must be 2,000 characters or fewer."
       );
-
       return;
     }
 
@@ -608,7 +680,6 @@ document.addEventListener("DOMContentLoaded", () => {
         aiStatus,
         "This file is too large for the current AI request limit (20,000 characters)."
       );
-
       return;
     }
 
@@ -625,14 +696,11 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const response = await fetch(getAIUrl(currentFileId), {
         method: "POST",
-
         headers: {
           "Content-Type": "application/json",
           "X-CSRFToken": csrfToken,
         },
-
         credentials: "same-origin",
-
         body: JSON.stringify({
           action: action,
           code: code,
@@ -660,7 +728,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (importButton) {
-        importButton.disabled = !pendingSuggestion;
+        importButton.disabled = !pendingSuggestion || !canEdit;
       }
 
       const provider = data.provider || "AI provider";
@@ -703,12 +771,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (importButton) {
     importButton.addEventListener("click", () => {
+      if (!canEdit) return;
+
       if (!editor || !pendingSuggestion) {
         showStatus(
           aiStatus,
           "There is no code suggestion to import."
         );
-
         return;
       }
 
@@ -742,15 +811,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     event.preventDefault();
 
-    saveCurrentFile();
+    if (canEdit) {
+      saveCurrentFile();
+    }
   });
-
 
   // INITIALIZE
 
+  applyPermissions();
   clearAIResult();
-
   updateLanguageLabel();
-
   initializeMonaco();
 });

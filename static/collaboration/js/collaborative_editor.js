@@ -1411,13 +1411,13 @@ var init_iterator = __esm({
         }
       }
       Iterable2.filter = filter;
-      function* map2(iterable, fn) {
+      function* map3(iterable, fn) {
         let index = 0;
         for (const element2 of iterable) {
           yield fn(element2, index++);
         }
       }
-      Iterable2.map = map2;
+      Iterable2.map = map3;
       function* flatMap(iterable, fn) {
         let index = 0;
         for (const element2 of iterable) {
@@ -2078,10 +2078,10 @@ var init_event = __esm({
         return Event2.once(Event2.filter(event, condition));
       }
       Event2.onceIf = onceIf;
-      function map2(event, map3, disposable) {
-        return snapshot((listener, thisArgs = null, disposables) => event((i2) => listener.call(thisArgs, map3(i2)), null, disposables), disposable);
+      function map3(event, map4, disposable) {
+        return snapshot((listener, thisArgs = null, disposables) => event((i2) => listener.call(thisArgs, map4(i2)), null, disposables), disposable);
       }
-      Event2.map = map2;
+      Event2.map = map3;
       function forEach2(event, each, disposable) {
         return snapshot((listener, thisArgs = null, disposables) => event((i2) => {
           each(i2);
@@ -2106,7 +2106,7 @@ var init_event = __esm({
       Event2.any = any2;
       function reduce(event, merge, initial, disposable) {
         let output = initial;
-        return map2(event, (e) => {
+        return map3(event, (e) => {
           output = merge(output, e);
           return output;
         }, disposable);
@@ -2402,16 +2402,16 @@ var init_event = __esm({
           return value;
         }
       }
-      function fromNodeEventEmitter(emitter, eventName, map3 = (id2) => id2) {
-        const fn = (...args2) => result.fire(map3(...args2));
+      function fromNodeEventEmitter(emitter, eventName, map4 = (id2) => id2) {
+        const fn = (...args2) => result.fire(map4(...args2));
         const onFirstListenerAdd = () => emitter.on(eventName, fn);
         const onLastListenerRemove = () => emitter.removeListener(eventName, fn);
         const result = new Emitter({ onWillAddFirstListener: onFirstListenerAdd, onDidRemoveLastListener: onLastListenerRemove });
         return result.event;
       }
       Event2.fromNodeEventEmitter = fromNodeEventEmitter;
-      function fromDOMEventEmitter(emitter, eventName, map3 = (id2) => id2) {
-        const fn = (...args2) => result.fire(map3(...args2));
+      function fromDOMEventEmitter(emitter, eventName, map4 = (id2) => id2) {
+        const fn = (...args2) => result.fire(map4(...args2));
         const onFirstListenerAdd = () => emitter.addEventListener(eventName, fn);
         const onLastListenerRemove = () => emitter.removeEventListener(eventName, fn);
         const result = new Emitter({ onWillAddFirstListener: onFirstListenerAdd, onDidRemoveLastListener: onLastListenerRemove });
@@ -4756,12 +4756,12 @@ var init_strings = __esm({
       }
       let languageSpecificMap = void 0;
       for (const locale of filteredLocales) {
-        const map3 = arrayToMap(data[locale]);
-        languageSpecificMap = intersectMaps(languageSpecificMap, map3);
+        const map4 = arrayToMap(data[locale]);
+        languageSpecificMap = intersectMaps(languageSpecificMap, map4);
       }
       const commonMap = arrayToMap(data["_common"]);
-      const map2 = mergeMaps(commonMap, languageSpecificMap);
-      return new _AmbiguousCharacters(map2);
+      const map3 = mergeMaps(commonMap, languageSpecificMap);
+      return new _AmbiguousCharacters(map3);
     });
     _AmbiguousCharacters._locales = new Lazy(() => Object.keys(_AmbiguousCharacters.ambiguousCharacterData.value).filter((k) => !k.startsWith("_")));
     AmbiguousCharacters = _AmbiguousCharacters;
@@ -9102,14 +9102,14 @@ function derivedObservableWithCache(owner, computeFn) {
   });
   return observable;
 }
-function mapObservableArrayCached(owner, items, map2, keySelector) {
-  let m = new ArrayMap(map2, keySelector);
+function mapObservableArrayCached(owner, items, map3, keySelector) {
+  let m = new ArrayMap(map3, keySelector);
   const self2 = derivedOpts({
-    debugReferenceFn: map2,
+    debugReferenceFn: map3,
     owner,
     onLastObserverRemoved: () => {
       m.dispose();
-      m = new ArrayMap(map2);
+      m = new ArrayMap(map3);
     }
   }, (reader) => {
     const i2 = items.read(reader);
@@ -15237,9 +15237,9 @@ var init_actions2 = __esm({
         return this._commands.get(id2);
       }
       getCommands() {
-        const map2 = /* @__PURE__ */ new Map();
-        this._commands.forEach((value, key) => map2.set(key, value));
-        return map2;
+        const map3 = /* @__PURE__ */ new Map();
+        this._commands.forEach((value, key) => map3.set(key, value));
+        return map3;
       }
       appendMenuItem(id2, item) {
         let list2 = this._menuItems.get(id2);
@@ -15633,7 +15633,7 @@ var init_map = __esm({
         }
       }
       keys() {
-        const map2 = this;
+        const map3 = this;
         const state = this._state;
         let current = this._head;
         const iterator = {
@@ -15643,7 +15643,7 @@ var init_map = __esm({
           [Symbol.dispose]() {
           },
           next() {
-            if (map2._state !== state) {
+            if (map3._state !== state) {
               throw new Error(`LinkedMap got modified during iteration.`);
             }
             if (current) {
@@ -15658,7 +15658,7 @@ var init_map = __esm({
         return iterator;
       }
       values() {
-        const map2 = this;
+        const map3 = this;
         const state = this._state;
         let current = this._head;
         const iterator = {
@@ -15668,7 +15668,7 @@ var init_map = __esm({
           [Symbol.dispose]() {
           },
           next() {
-            if (map2._state !== state) {
+            if (map3._state !== state) {
               throw new Error(`LinkedMap got modified during iteration.`);
             }
             if (current) {
@@ -15683,7 +15683,7 @@ var init_map = __esm({
         return iterator;
       }
       entries() {
-        const map2 = this;
+        const map3 = this;
         const state = this._state;
         let current = this._head;
         const iterator = {
@@ -15693,7 +15693,7 @@ var init_map = __esm({
           [Symbol.dispose]() {
           },
           next() {
-            if (map2._state !== state) {
+            if (map3._state !== state) {
               throw new Error(`LinkedMap got modified during iteration.`);
             }
             if (current) {
@@ -16031,9 +16031,9 @@ var init_map = __esm({
        * Get a textual representation of the map for debugging purposes.
        */
       toString() {
-        const printMap = (map2, depth) => {
+        const printMap = (map3, depth) => {
           let result = "";
-          for (const [key, value] of map2) {
+          for (const [key, value] of map3) {
             result += `${"  ".repeat(depth)}${key}: `;
             if (value instanceof Map) {
               result += "\n" + printMap(value, depth + 1);
@@ -42758,12 +42758,12 @@ var init_editorOptions = __esm({
           allowedLocales: this.validateBooleanMap(input.allowedLocales, this.defaultValue.allowedLocales)
         };
       }
-      validateBooleanMap(map2, defaultValue) {
-        if (typeof map2 !== "object" || !map2) {
+      validateBooleanMap(map3, defaultValue) {
+        if (typeof map3 !== "object" || !map3) {
           return defaultValue;
         }
         const result = {};
-        for (const [key, value] of Object.entries(map2)) {
+        for (const [key, value] of Object.entries(map3)) {
           if (value === true) {
             result[key] = true;
           }
@@ -63603,11 +63603,11 @@ var init_textureAtlasShelfAllocator = __esm({
 });
 
 // node_modules/monaco-editor/esm/vs/editor/browser/gpu/atlas/textureAtlasSlabAllocator.js
-function addEntryToMapArray(map2, key, entry) {
-  let list2 = map2.get(key);
+function addEntryToMapArray(map3, key, entry) {
+  let list2 = map3.get(key);
   if (!list2) {
     list2 = [];
-    map2.set(key, list2);
+    map3.set(key, list2);
   }
   list2.push(entry);
 }
@@ -72545,12 +72545,12 @@ var init_brackets = __esm({
         function getId(bracketInfo) {
           return denseKeyProvider.getKey(`${bracketInfo.languageId}:::${bracketInfo.bracketText}`);
         }
-        const map2 = /* @__PURE__ */ new Map();
+        const map3 = /* @__PURE__ */ new Map();
         for (const openingBracket of configuration.bracketsNew.openingBrackets) {
           const length2 = toLength(0, openingBracket.bracketText.length);
           const openingTextId = getId(openingBracket);
           const bracketIds = SmallImmutableSet.getEmpty().add(openingTextId, identityKeyProvider);
-          map2.set(openingBracket.bracketText, new Token2(length2, 1, openingTextId, bracketIds, BracketAstNode.create(length2, openingBracket, bracketIds)));
+          map3.set(openingBracket.bracketText, new Token2(length2, 1, openingTextId, bracketIds, BracketAstNode.create(length2, openingBracket, bracketIds)));
         }
         for (const closingBracket of configuration.bracketsNew.closingBrackets) {
           const length2 = toLength(0, closingBracket.bracketText.length);
@@ -72559,12 +72559,12 @@ var init_brackets = __esm({
           for (const bracket of closingBrackets) {
             bracketIds = bracketIds.add(getId(bracket), identityKeyProvider);
           }
-          map2.set(closingBracket.bracketText, new Token2(length2, 2, getId(closingBrackets[0]), bracketIds, BracketAstNode.create(length2, closingBracket, bracketIds)));
+          map3.set(closingBracket.bracketText, new Token2(length2, 2, getId(closingBrackets[0]), bracketIds, BracketAstNode.create(length2, closingBracket, bracketIds)));
         }
-        return new _BracketTokens(map2);
+        return new _BracketTokens(map3);
       }
-      constructor(map2) {
-        this.map = map2;
+      constructor(map3) {
+        this.map = map3;
         this.hasRegExp = false;
         this._regExpGlobal = null;
       }
@@ -109358,8 +109358,8 @@ var init_point = __esm({
       scale(factor2) {
         return new _Point(this.x * factor2, this.y * factor2);
       }
-      mapComponents(map2) {
-        return new _Point(map2(this.x), map2(this.y));
+      mapComponents(map3) {
+        return new _Point(map3(this.x), map3(this.y));
       }
       isZero() {
         return this.x === 0 && this.y === 0;
@@ -110364,7 +110364,7 @@ var init_sash2 = __esm({
         this.orthogonalStartDragHandleDisposables.clear();
         this.orthogonalStartSashDisposables.clear();
         if (sash) {
-          const onChange = (state) => {
+          const onChange2 = (state) => {
             this.orthogonalStartDragHandleDisposables.clear();
             if (state !== 0) {
               this._orthogonalStartDragHandle = append(this.el, $(".orthogonal-drag-handle.start"));
@@ -110373,8 +110373,8 @@ var init_sash2 = __esm({
               this.orthogonalStartDragHandleDisposables.add(addDisposableListener(this._orthogonalStartDragHandle, "mouseleave", () => _Sash.onMouseLeave(sash)));
             }
           };
-          this.orthogonalStartSashDisposables.add(sash.onDidEnablementChange.event(onChange, this));
-          onChange(sash.state);
+          this.orthogonalStartSashDisposables.add(sash.onDidEnablementChange.event(onChange2, this));
+          onChange2(sash.state);
         }
         this._orthogonalStartSash = sash;
       }
@@ -110393,7 +110393,7 @@ var init_sash2 = __esm({
         this.orthogonalEndDragHandleDisposables.clear();
         this.orthogonalEndSashDisposables.clear();
         if (sash) {
-          const onChange = (state) => {
+          const onChange2 = (state) => {
             this.orthogonalEndDragHandleDisposables.clear();
             if (state !== 0) {
               this._orthogonalEndDragHandle = append(this.el, $(".orthogonal-drag-handle.end"));
@@ -110402,8 +110402,8 @@ var init_sash2 = __esm({
               this.orthogonalEndDragHandleDisposables.add(addDisposableListener(this._orthogonalEndDragHandle, "mouseleave", () => _Sash.onMouseLeave(sash)));
             }
           };
-          this.orthogonalEndSashDisposables.add(sash.onDidEnablementChange.event(onChange, this));
-          onChange(sash.state);
+          this.orthogonalEndSashDisposables.add(sash.onDidEnablementChange.event(onChange2, this));
+          onChange2(sash.state);
         }
         this._orthogonalEndSash = sash;
       }
@@ -138834,8 +138834,8 @@ var init_splitview2 = __esm({
             const sashEventMapper = this.orientation === 0 ? (e) => ({ sash, start: e.startY, current: e.currentY, alt: e.altKey }) : (e) => ({ sash, start: e.startX, current: e.currentX, alt: e.altKey });
             const onStart = Event.map(sash.onDidStart, sashEventMapper);
             const onStartDisposable = onStart(this.onSashStart, this);
-            const onChange = Event.map(sash.onDidChange, sashEventMapper);
-            const onChangeDisposable2 = onChange(this.onSashChange, this);
+            const onChange2 = Event.map(sash.onDidChange, sashEventMapper);
+            const onChangeDisposable2 = onChange2(this.onSashChange, this);
             const onEnd = Event.map(sash.onDidEnd, () => this.sashItems.findIndex((item2) => item2.sash === sash));
             const onEndDisposable = onEnd(this.onSashEnd, this);
             const onDidResetDisposable = sash.onDidReset(() => {
@@ -169621,12 +169621,12 @@ var init_suggestModel = __esm({
         if (ctx.leadingWord.word.length !== 0 && ctx.leadingWord.startColumn > this._context.leadingWord.startColumn) {
           const shouldAutoTrigger = LineContext2.shouldAutoTrigger(this._editor);
           if (shouldAutoTrigger && this._context) {
-            const map2 = this._completionModel.getItemsByProvider();
+            const map3 = this._completionModel.getItemsByProvider();
             this.trigger({
               auto: this._context.triggerOptions.auto,
               retrigger: true,
               clipboardText: this._completionModel.clipboardText,
-              completionOptions: { providerItemsToReuse: map2 }
+              completionOptions: { providerItemsToReuse: map3 }
             });
           }
           return;
@@ -192481,9 +192481,9 @@ function getOccurrencesAtPosition(registry, model, position, token, mergeProvide
     })).then((results) => {
       const result = coalesce(results);
       if (result.length > 0) {
-        const map2 = new ResourceMap();
-        map2.set(model.uri, mergeHighlights(result));
-        return map2;
+        const map3 = new ResourceMap();
+        map3.set(model.uri, mergeHighlights(result));
+        return map3;
       }
       return new ResourceMap();
     });
@@ -192492,9 +192492,9 @@ function getOccurrencesAtPosition(registry, model, position, token, mergeProvide
     return Promise.resolve(provider.provideDocumentHighlights(model, position, token)).then(void 0, onUnexpectedExternalError);
   }), (result) => result !== void 0 && result !== null).then((result) => {
     if (result) {
-      const map2 = new ResourceMap();
-      map2.set(model.uri, result);
-      return map2;
+      const map3 = new ResourceMap();
+      map3.set(model.uri, result);
+      return map3;
     }
     return new ResourceMap();
   });
@@ -192620,8 +192620,8 @@ var init_wordHighlighter = __esm({
     registerModelAndPositionCommand("_executeDocumentHighlights", async (accessor, model, position) => {
       const languageFeaturesService = accessor.get(ILanguageFeaturesService);
       const mergeProviders = accessor.get(IConfigurationService).getValue("editor.occurrencesHighlightFromAllProviders", { resource: model.uri, overrideIdentifier: model.getLanguageId() });
-      const map2 = await getOccurrencesAtPosition(languageFeaturesService.documentHighlightProvider, model, position, CancellationToken.None, mergeProviders);
-      return map2?.get(model.uri);
+      const map3 = await getOccurrencesAtPosition(languageFeaturesService.documentHighlightProvider, model, position, CancellationToken.None, mergeProviders);
+      return map3?.get(model.uri);
     });
     WordHighlighter = (_a83 = class {
       constructor(editor2, providers, multiProviders, contextKeyService, textModelService, codeEditorService, configurationService, logService) {
@@ -195781,11 +195781,11 @@ var init_standaloneGotoSymbolQuickAccess = __esm({
 
 // node_modules/monaco-editor/esm/vs/base/common/tfIdf.js
 function countMapFrom(values) {
-  const map2 = /* @__PURE__ */ new Map();
+  const map3 = /* @__PURE__ */ new Map();
   for (const value of values) {
-    map2.set(value, (map2.get(value) ?? 0) + 1);
+    map3.set(value, (map3.get(value) ?? 0) + 1);
   }
-  return map2;
+  return map3;
 }
 function normalizeTfIdfScores(scores) {
   const result = scores.slice(0);
@@ -206349,7 +206349,7 @@ var init_markerService = __esm({
         if (URI.isUri(key)) {
           return this._byResource.get(key)?.values() ?? Iterable.empty();
         }
-        return Iterable.map(Iterable.concat(...this._byOwner.values()), (map2) => map2[1]);
+        return Iterable.map(Iterable.concat(...this._byOwner.values()), (map3) => map3[1]);
       }
     };
     MarkerStats = class {
@@ -216898,13 +216898,13 @@ var init_multiDiffEditorWidgetImpl = __esm({
           }).recomputeInitiallyAndOnChange(renderedItemsStore);
           viewItemsInfo = derived(this, (reader) => {
             const items = adaptedItems.read(reader);
-            const map2 = new Map(items.map((item) => [item.viewModel, item]));
+            const map3 = new Map(items.map((item) => [item.viewModel, item]));
             const restoredDocStates = items.filter((item) => this._lastDocStates?.[item.getKey()] !== void 0).length;
             this._logger.log("view items updated", {
               items: items.length,
               restoredDocStates
             });
-            return { items, getItem: (d) => map2.get(d) };
+            return { items, getItem: (d) => map3.get(d) };
           });
           viewItems = viewItemsInfo.map(this, (items) => items.items);
           return derived(this, (reader) => [...viewItems.read(reader), paddingBottomItem.read(reader)]);
@@ -253280,9 +253280,9 @@ var StreamLogger = class {
       this.baseStream.setListener(void 0);
       return;
     }
-    this.baseStream.setListener((readMessage) => {
-      this.logger.log(this.baseStream, "incoming", readMessage);
-      listener(readMessage);
+    this.baseStream.setListener((readMessage2) => {
+      this.logger.log(this.baseStream, "incoming", readMessage2);
+      listener(readMessage2);
     });
   }
   send(message) {
@@ -253304,14 +253304,14 @@ var Channel = class Channel2 {
     __publicField2(this, "connect");
     this.connect = connect;
   }
-  mapContext(map2) {
-    return new Channel2((listener) => this.connect(listener ? mapRequestHandlerContext(listener, map2) : void 0));
+  mapContext(map3) {
+    return new Channel2((listener) => this.connect(listener ? mapRequestHandlerContext(listener, map3) : void 0));
   }
 };
-function mapRequestHandlerContext(messageHandler, map2) {
+function mapRequestHandlerContext(messageHandler, map3) {
   return {
-    handleNotification: (request, context) => messageHandler.handleNotification(request, map2(context)),
-    handleRequest: (request, requestId, context) => messageHandler.handleRequest(request, requestId, map2(context))
+    handleNotification: (request, context) => messageHandler.handleNotification(request, map3(context)),
+    handleRequest: (request, requestId, context) => messageHandler.handleRequest(request, requestId, map3(context))
   };
 }
 var StreamBasedChannel = class StreamBasedChannel2 {
@@ -255634,10 +255634,10 @@ var copy = (m) => {
   });
   return r;
 };
-var setIfUndefined = (map2, key, createT) => {
-  let set = map2.get(key);
+var setIfUndefined = (map3, key, createT) => {
+  let set = map3.get(key);
   if (set === void 0) {
-    map2.set(key, set = createT());
+    map3.set(key, set = createT());
   }
   return set;
 };
@@ -255662,6 +255662,11 @@ var create4 = () => /* @__PURE__ */ new Set();
 
 // node_modules/lib0/array.js
 var last = (arr) => arr[arr.length - 1];
+var appendTo = (dest, src) => {
+  for (let i2 = 0; i2 < src.length; i2++) {
+    dest.push(src[i2]);
+  }
+};
 var from = Array.from;
 var every = (arr, f) => {
   for (let i2 = 0; i2 < arr.length; i2++) {
@@ -255758,6 +255763,57 @@ var ObservableV2 = class {
     this._observers = create3();
   }
 };
+var Observable = class {
+  constructor() {
+    this._observers = create3();
+  }
+  /**
+   * @param {N} name
+   * @param {function} f
+   */
+  on(name, f) {
+    setIfUndefined(this._observers, name, create4).add(f);
+  }
+  /**
+   * @param {N} name
+   * @param {function} f
+   */
+  once(name, f) {
+    const _f = (...args2) => {
+      this.off(name, _f);
+      f(...args2);
+    };
+    this.on(name, _f);
+  }
+  /**
+   * @param {N} name
+   * @param {function} f
+   */
+  off(name, f) {
+    const observers = this._observers.get(name);
+    if (observers !== void 0) {
+      observers.delete(f);
+      if (observers.size === 0) {
+        this._observers.delete(name);
+      }
+    }
+  }
+  /**
+   * Emit a named event. All registered event listeners that listen to the
+   * specified name will receive the event.
+   *
+   * @todo This should catch exceptions
+   *
+   * @param {N} name The event name.
+   * @param {Array<any>} args The arguments that are applied to the event listener.
+   */
+  emit(name, args2) {
+    return from((this._observers.get(name) || create3()).values()).forEach((f) => f(...args2));
+  }
+  destroy() {
+    this._observers = create3();
+  }
+};
 
 // node_modules/lib0/math.js
 var floor = Math.floor;
@@ -255765,6 +255821,7 @@ var abs2 = Math.abs;
 var min = (a, b) => a < b ? a : b;
 var max = (a, b) => a > b ? a : b;
 var isNaN2 = Number.isNaN;
+var pow = Math.pow;
 var isNegativeZero = (n2) => n2 !== 0 ? n2 < 0 : 1 / n2 < 0;
 
 // node_modules/lib0/binary.js
@@ -256164,6 +256221,261 @@ var unexpectedCase = () => {
   throw create5("Unexpected case");
 };
 
+// node_modules/lib0/decoding.js
+var errorUnexpectedEndOfArray = create5("Unexpected end of array");
+var errorIntegerOutOfRange = create5("Integer out of Range");
+var subarray = (arr, begin, len) => {
+  if (begin < 0 || len < 0 || begin + len > arr.length) {
+    throw errorUnexpectedEndOfArray;
+  }
+  return new Uint8Array(arr.buffer, arr.byteOffset + begin, len);
+};
+var subdataview = (arr, begin, len) => {
+  if (begin < 0 || len < 0 || begin + len > arr.length) {
+    throw errorUnexpectedEndOfArray;
+  }
+  return new DataView(arr.buffer, arr.byteOffset + begin, len);
+};
+var Decoder = class {
+  /**
+   * @param {Uint8Array<Buf>} uint8Array Binary data to decode
+   */
+  constructor(uint8Array) {
+    this.arr = uint8Array;
+    this.pos = 0;
+  }
+};
+var createDecoder = (uint8Array) => new Decoder(uint8Array);
+var hasContent = (decoder) => decoder.pos !== decoder.arr.length;
+var readUint8Array = (decoder, len) => {
+  const view = subarray(decoder.arr, decoder.pos, len);
+  decoder.pos += len;
+  return view;
+};
+var readVarUint8Array = (decoder) => readUint8Array(decoder, readVarUint(decoder));
+var readUint8 = (decoder) => decoder.arr[decoder.pos++];
+var readVarUint = (decoder) => {
+  let num = 0;
+  let mult = 1;
+  const len = decoder.arr.length;
+  while (decoder.pos < len) {
+    const r = decoder.arr[decoder.pos++];
+    num = num + (r & BITS7) * mult;
+    mult *= 128;
+    if (r < BIT8) {
+      return num;
+    }
+    if (num > MAX_SAFE_INTEGER) {
+      throw errorIntegerOutOfRange;
+    }
+  }
+  throw errorUnexpectedEndOfArray;
+};
+var readVarInt = (decoder) => {
+  let r = decoder.arr[decoder.pos++];
+  let num = r & BITS6;
+  let mult = 64;
+  const sign = (r & BIT7) > 0 ? -1 : 1;
+  if ((r & BIT8) === 0) {
+    return sign * num;
+  }
+  const len = decoder.arr.length;
+  while (decoder.pos < len) {
+    r = decoder.arr[decoder.pos++];
+    num = num + (r & BITS7) * mult;
+    mult *= 128;
+    if (r < BIT8) {
+      return sign * num;
+    }
+    if (num > MAX_SAFE_INTEGER) {
+      throw errorIntegerOutOfRange;
+    }
+  }
+  throw errorUnexpectedEndOfArray;
+};
+var _readVarStringPolyfill = (decoder) => {
+  let remainingLen = readVarUint(decoder);
+  if (remainingLen === 0) {
+    return "";
+  } else {
+    let encodedString = String.fromCodePoint(readUint8(decoder));
+    if (--remainingLen < 100) {
+      while (remainingLen--) {
+        encodedString += String.fromCodePoint(readUint8(decoder));
+      }
+    } else {
+      while (remainingLen > 0) {
+        const nextLen = remainingLen < 1e4 ? remainingLen : 1e4;
+        const bytes = decoder.arr.subarray(decoder.pos, decoder.pos + nextLen);
+        decoder.pos += nextLen;
+        encodedString += String.fromCodePoint.apply(
+          null,
+          /** @type {any} */
+          bytes
+        );
+        remainingLen -= nextLen;
+      }
+    }
+    return decodeURIComponent(escape(encodedString));
+  }
+};
+var _readVarStringNative = (decoder) => (
+  /** @type any */
+  utf8TextDecoder.decode(readVarUint8Array(decoder))
+);
+var readVarString = utf8TextDecoder ? _readVarStringNative : _readVarStringPolyfill;
+var readFromDataView = (decoder, len) => {
+  const dv = subdataview(decoder.arr, decoder.pos, len);
+  decoder.pos += len;
+  return dv;
+};
+var readFloat32 = (decoder) => readFromDataView(decoder, 4).getFloat32(0, false);
+var readFloat64 = (decoder) => readFromDataView(decoder, 8).getFloat64(0, false);
+var readBigInt64 = (decoder) => (
+  /** @type {any} */
+  readFromDataView(decoder, 8).getBigInt64(0, false)
+);
+var readAnyLookupTable = [
+  (decoder) => void 0,
+  // CASE 127: undefined
+  (decoder) => null,
+  // CASE 126: null
+  readVarInt,
+  // CASE 125: integer
+  readFloat32,
+  // CASE 124: float32
+  readFloat64,
+  // CASE 123: float64
+  readBigInt64,
+  // CASE 122: bigint
+  (decoder) => false,
+  // CASE 121: boolean (false)
+  (decoder) => true,
+  // CASE 120: boolean (true)
+  readVarString,
+  // CASE 119: string
+  (decoder) => {
+    const len = readVarUint(decoder);
+    const obj = {};
+    for (let i2 = 0; i2 < len; i2++) {
+      const key = readVarString(decoder);
+      obj[key] = readAny(decoder);
+    }
+    return obj;
+  },
+  (decoder) => {
+    const len = readVarUint(decoder);
+    const arr = [];
+    for (let i2 = 0; i2 < len; i2++) {
+      arr.push(readAny(decoder));
+    }
+    return arr;
+  },
+  readVarUint8Array
+  // CASE 116: Uint8Array
+];
+var readAny = (decoder) => readAnyLookupTable[127 - readUint8(decoder)](decoder);
+var RleDecoder = class extends Decoder {
+  /**
+   * @param {Uint8Array} uint8Array
+   * @param {function(Decoder):T} reader
+   */
+  constructor(uint8Array, reader) {
+    super(uint8Array);
+    this.reader = reader;
+    this.s = null;
+    this.count = 0;
+  }
+  read() {
+    if (this.count === 0) {
+      this.s = this.reader(this);
+      if (hasContent(this)) {
+        this.count = readVarUint(this) + 1;
+      } else {
+        this.count = -1;
+      }
+    }
+    this.count--;
+    return (
+      /** @type {T} */
+      this.s
+    );
+  }
+};
+var UintOptRleDecoder = class extends Decoder {
+  /**
+   * @param {Uint8Array} uint8Array
+   */
+  constructor(uint8Array) {
+    super(uint8Array);
+    this.s = 0;
+    this.count = 0;
+  }
+  read() {
+    if (this.count === 0) {
+      this.s = readVarInt(this);
+      const isNegative = isNegativeZero(this.s);
+      this.count = 1;
+      if (isNegative) {
+        this.s = -this.s;
+        this.count = readVarUint(this) + 2;
+      }
+    }
+    this.count--;
+    return (
+      /** @type {number} */
+      this.s
+    );
+  }
+};
+var IntDiffOptRleDecoder = class extends Decoder {
+  /**
+   * @param {Uint8Array} uint8Array
+   */
+  constructor(uint8Array) {
+    super(uint8Array);
+    this.s = 0;
+    this.count = 0;
+    this.diff = 0;
+  }
+  /**
+   * @return {number}
+   */
+  read() {
+    if (this.count === 0) {
+      const diff = readVarInt(this);
+      const hasCount = diff & 1;
+      this.diff = floor(diff / 2);
+      this.count = 1;
+      if (hasCount) {
+        this.count = readVarUint(this) + 2;
+      }
+    }
+    this.s += this.diff;
+    this.count--;
+    return this.s;
+  }
+};
+var StringDecoder = class {
+  /**
+   * @param {Uint8Array} uint8Array
+   */
+  constructor(uint8Array) {
+    this.decoder = new UintOptRleDecoder(uint8Array);
+    this.str = readVarString(this.decoder);
+    this.spos = 0;
+  }
+  /**
+   * @return {string}
+   */
+  read() {
+    const end = this.spos + this.decoder.read();
+    const res = this.str.slice(this.spos, end);
+    this.spos = end;
+    return res;
+  }
+};
+
 // node_modules/lib0/webcrypto.js
 var subtle = crypto.subtle;
 var getRandomValues = crypto.getRandomValues.bind(crypto);
@@ -256219,6 +256531,16 @@ try {
 } catch (e) {
 }
 var varStorage = _localStorage;
+var onChange = (eventHandler) => usePolyfill || addEventListener(
+  "storage",
+  /** @type {any} */
+  eventHandler
+);
+var offChange = (eventHandler) => usePolyfill || removeEventListener(
+  "storage",
+  /** @type {any} */
+  eventHandler
+);
 
 // node_modules/lib0/trait/equality.js
 var EqualityTraitSymbol = /* @__PURE__ */ Symbol("Equality");
@@ -256232,6 +256554,13 @@ var forEach = (obj, f) => {
   for (const key in obj) {
     f(obj[key], key);
   }
+};
+var map2 = (obj, f) => {
+  const results = [];
+  for (const key in obj) {
+    results.push(f(obj[key], key));
+  }
+  return results;
 };
 var size2 = (obj) => keys(obj).length;
 var isEmpty = (obj) => {
@@ -256273,6 +256602,7 @@ var callAll = (fs, args2, i2 = 0) => {
     }
   }
 };
+var id = (a) => a;
 var equalityDeep = (a, b) => {
   if (a === b) {
     return true;
@@ -256351,6 +256681,7 @@ var isOneOf = (value, options) => options.includes(value);
 
 // node_modules/lib0/environment.js
 var isNode = typeof process !== "undefined" && process.release && /node|io\.js/.test(process.release.name) && Object.prototype.toString.call(typeof process !== "undefined" ? process : 0) === "[object process]";
+var isBrowser = typeof window !== "undefined" && typeof document !== "undefined" && !isNode;
 var isMac = typeof navigator !== "undefined" ? /Mac/.test(navigator.platform) : false;
 var params;
 var args = [];
@@ -256401,6 +256732,34 @@ var production = hasConf("production");
 var forceColor = isNode && isOneOf(process.env.FORCE_COLOR, ["true", "1", "2"]);
 var supportsColor = forceColor || !hasParam("--no-colors") && // @todo deprecate --no-colors
 !hasConf("no-color") && (!isNode || process.stdout.isTTY) && (!isNode || hasParam("--color") || getVariable("COLORTERM") !== null || (getVariable("TERM") || "").includes("color"));
+
+// node_modules/lib0/buffer.js
+var createUint8ArrayFromLen = (len) => new Uint8Array(len);
+var createUint8ArrayFromArrayBuffer = (buffer) => new Uint8Array(buffer);
+var toBase64Browser = (bytes) => {
+  let s = "";
+  for (let i2 = 0; i2 < bytes.byteLength; i2++) {
+    s += fromCharCode(bytes[i2]);
+  }
+  return btoa(s);
+};
+var toBase64Node = (bytes) => Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("base64");
+var fromBase64Browser = (s) => {
+  const a = atob(s);
+  const bytes = createUint8ArrayFromLen(a.length);
+  for (let i2 = 0; i2 < a.length; i2++) {
+    bytes[i2] = a.charCodeAt(i2);
+  }
+  return bytes;
+};
+var fromBase64Node = (s) => new Uint8Array(Buffer.from(s, "base64"));
+var toBase64 = isBrowser ? toBase64Browser : toBase64Node;
+var fromBase64 = isBrowser ? fromBase64Browser : fromBase64Node;
+var copyUint8Array = (uint8Array) => {
+  const newBuf = createUint8ArrayFromLen(uint8Array.byteLength);
+  newBuf.set(uint8Array);
+  return newBuf;
+};
 
 // node_modules/lib0/pair.js
 var Pair = class {
@@ -257398,6 +257757,22 @@ var sortAndMergeDeleteSet = (ds) => {
     dels.length = j;
   });
 };
+var mergeDeleteSets = (dss) => {
+  const merged = new DeleteSet();
+  for (let dssI = 0; dssI < dss.length; dssI++) {
+    dss[dssI].clients.forEach((delsLeft, client) => {
+      if (!merged.clients.has(client)) {
+        const dels = delsLeft.slice();
+        for (let i2 = dssI + 1; i2 < dss.length; i2++) {
+          appendTo(dels, dss[i2].clients.get(client) || []);
+        }
+        merged.clients.set(client, dels);
+      }
+    });
+  }
+  sortAndMergeDeleteSet(merged);
+  return merged;
+};
 var addToDeleteSet = (ds, client, clock, length2) => {
   setIfUndefined(ds.clients, client, () => (
     /** @type {Array<DeleteItem>} */
@@ -257405,6 +257780,29 @@ var addToDeleteSet = (ds, client, clock, length2) => {
   )).push(new DeleteItem(clock, length2));
 };
 var createDeleteSet = () => new DeleteSet();
+var createDeleteSetFromStructStore = (ss) => {
+  const ds = createDeleteSet();
+  ss.clients.forEach((structs, client) => {
+    const dsitems = [];
+    for (let i2 = 0; i2 < structs.length; i2++) {
+      const struct = structs[i2];
+      if (struct.deleted) {
+        const clock = struct.id.clock;
+        let len = struct.length;
+        if (i2 + 1 < structs.length) {
+          for (let next = structs[i2 + 1]; i2 + 1 < structs.length && next.deleted; next = structs[++i2 + 1]) {
+            len += next.length;
+          }
+        }
+        dsitems.push(new DeleteItem(clock, len));
+      }
+    }
+    if (dsitems.length > 0) {
+      ds.clients.set(client, dsitems);
+    }
+  });
+  return ds;
+};
 var writeDeleteSet = (encoder, ds) => {
   writeVarUint(encoder.restEncoder, ds.clients.size);
   from(ds.clients.entries()).sort((a, b) => b[0] - a[0]).forEach(([client, dsitems]) => {
@@ -257418,6 +257816,73 @@ var writeDeleteSet = (encoder, ds) => {
       encoder.writeDsLen(item.len);
     }
   });
+};
+var readDeleteSet = (decoder) => {
+  const ds = new DeleteSet();
+  const numClients = readVarUint(decoder.restDecoder);
+  for (let i2 = 0; i2 < numClients; i2++) {
+    decoder.resetDsCurVal();
+    const client = readVarUint(decoder.restDecoder);
+    const numberOfDeletes = readVarUint(decoder.restDecoder);
+    if (numberOfDeletes > 0) {
+      const dsField = setIfUndefined(ds.clients, client, () => (
+        /** @type {Array<DeleteItem>} */
+        []
+      ));
+      for (let i3 = 0; i3 < numberOfDeletes; i3++) {
+        dsField.push(new DeleteItem(decoder.readDsClock(), decoder.readDsLen()));
+      }
+    }
+  }
+  return ds;
+};
+var readAndApplyDeleteSet = (decoder, transaction2, store) => {
+  const unappliedDS = new DeleteSet();
+  const numClients = readVarUint(decoder.restDecoder);
+  for (let i2 = 0; i2 < numClients; i2++) {
+    decoder.resetDsCurVal();
+    const client = readVarUint(decoder.restDecoder);
+    const numberOfDeletes = readVarUint(decoder.restDecoder);
+    const structs = store.clients.get(client) || [];
+    const state = getState(store, client);
+    for (let i3 = 0; i3 < numberOfDeletes; i3++) {
+      const clock = decoder.readDsClock();
+      const clockEnd = clock + decoder.readDsLen();
+      if (clock < state) {
+        if (state < clockEnd) {
+          addToDeleteSet(unappliedDS, client, state, clockEnd - state);
+        }
+        let index = findIndexSS(structs, clock);
+        let struct = structs[index];
+        if (!struct.deleted && struct.id.clock < clock) {
+          structs.splice(index + 1, 0, splitItem(transaction2, struct, clock - struct.id.clock));
+          index++;
+        }
+        while (index < structs.length) {
+          struct = structs[index++];
+          if (struct.id.clock < clockEnd) {
+            if (!struct.deleted) {
+              if (clockEnd < struct.id.clock + struct.length) {
+                structs.splice(index, 0, splitItem(transaction2, struct, clockEnd - struct.id.clock));
+              }
+              struct.delete(transaction2);
+            }
+          } else {
+            break;
+          }
+        }
+      } else {
+        addToDeleteSet(unappliedDS, client, clock, clockEnd - clock);
+      }
+    }
+  }
+  if (unappliedDS.clients.size > 0) {
+    const ds = new UpdateEncoderV2();
+    writeVarUint(ds.restEncoder, 0);
+    writeDeleteSet(ds, unappliedDS);
+    return ds.toUint8Array();
+  }
+  return null;
 };
 var generateNewClientId = uint32;
 var Doc = class _Doc extends ObservableV2 {
@@ -257685,6 +258150,242 @@ var Doc = class _Doc extends ObservableV2 {
     this.emit("destroyed", [true]);
     this.emit("destroy", [this]);
     super.destroy();
+  }
+};
+var DSDecoderV1 = class {
+  /**
+   * @param {decoding.Decoder} decoder
+   */
+  constructor(decoder) {
+    this.restDecoder = decoder;
+  }
+  resetDsCurVal() {
+  }
+  /**
+   * @return {number}
+   */
+  readDsClock() {
+    return readVarUint(this.restDecoder);
+  }
+  /**
+   * @return {number}
+   */
+  readDsLen() {
+    return readVarUint(this.restDecoder);
+  }
+};
+var UpdateDecoderV1 = class extends DSDecoderV1 {
+  /**
+   * @return {ID}
+   */
+  readLeftID() {
+    return createID(readVarUint(this.restDecoder), readVarUint(this.restDecoder));
+  }
+  /**
+   * @return {ID}
+   */
+  readRightID() {
+    return createID(readVarUint(this.restDecoder), readVarUint(this.restDecoder));
+  }
+  /**
+   * Read the next client id.
+   * Use this in favor of readID whenever possible to reduce the number of objects created.
+   */
+  readClient() {
+    return readVarUint(this.restDecoder);
+  }
+  /**
+   * @return {number} info An unsigned 8-bit integer
+   */
+  readInfo() {
+    return readUint8(this.restDecoder);
+  }
+  /**
+   * @return {string}
+   */
+  readString() {
+    return readVarString(this.restDecoder);
+  }
+  /**
+   * @return {boolean} isKey
+   */
+  readParentInfo() {
+    return readVarUint(this.restDecoder) === 1;
+  }
+  /**
+   * @return {number} info An unsigned 8-bit integer
+   */
+  readTypeRef() {
+    return readVarUint(this.restDecoder);
+  }
+  /**
+   * Write len of a struct - well suited for Opt RLE encoder.
+   *
+   * @return {number} len
+   */
+  readLen() {
+    return readVarUint(this.restDecoder);
+  }
+  /**
+   * @return {any}
+   */
+  readAny() {
+    return readAny(this.restDecoder);
+  }
+  /**
+   * @return {Uint8Array}
+   */
+  readBuf() {
+    return copyUint8Array(readVarUint8Array(this.restDecoder));
+  }
+  /**
+   * Legacy implementation uses JSON parse. We use any-decoding in v2.
+   *
+   * @return {any}
+   */
+  readJSON() {
+    return JSON.parse(readVarString(this.restDecoder));
+  }
+  /**
+   * @return {string}
+   */
+  readKey() {
+    return readVarString(this.restDecoder);
+  }
+};
+var DSDecoderV2 = class {
+  /**
+   * @param {decoding.Decoder} decoder
+   */
+  constructor(decoder) {
+    this.dsCurrVal = 0;
+    this.restDecoder = decoder;
+  }
+  resetDsCurVal() {
+    this.dsCurrVal = 0;
+  }
+  /**
+   * @return {number}
+   */
+  readDsClock() {
+    this.dsCurrVal += readVarUint(this.restDecoder);
+    return this.dsCurrVal;
+  }
+  /**
+   * @return {number}
+   */
+  readDsLen() {
+    const diff = readVarUint(this.restDecoder) + 1;
+    this.dsCurrVal += diff;
+    return diff;
+  }
+};
+var UpdateDecoderV2 = class extends DSDecoderV2 {
+  /**
+   * @param {decoding.Decoder} decoder
+   */
+  constructor(decoder) {
+    super(decoder);
+    this.keys = [];
+    readVarUint(decoder);
+    this.keyClockDecoder = new IntDiffOptRleDecoder(readVarUint8Array(decoder));
+    this.clientDecoder = new UintOptRleDecoder(readVarUint8Array(decoder));
+    this.leftClockDecoder = new IntDiffOptRleDecoder(readVarUint8Array(decoder));
+    this.rightClockDecoder = new IntDiffOptRleDecoder(readVarUint8Array(decoder));
+    this.infoDecoder = new RleDecoder(readVarUint8Array(decoder), readUint8);
+    this.stringDecoder = new StringDecoder(readVarUint8Array(decoder));
+    this.parentInfoDecoder = new RleDecoder(readVarUint8Array(decoder), readUint8);
+    this.typeRefDecoder = new UintOptRleDecoder(readVarUint8Array(decoder));
+    this.lenDecoder = new UintOptRleDecoder(readVarUint8Array(decoder));
+  }
+  /**
+   * @return {ID}
+   */
+  readLeftID() {
+    return new ID(this.clientDecoder.read(), this.leftClockDecoder.read());
+  }
+  /**
+   * @return {ID}
+   */
+  readRightID() {
+    return new ID(this.clientDecoder.read(), this.rightClockDecoder.read());
+  }
+  /**
+   * Read the next client id.
+   * Use this in favor of readID whenever possible to reduce the number of objects created.
+   */
+  readClient() {
+    return this.clientDecoder.read();
+  }
+  /**
+   * @return {number} info An unsigned 8-bit integer
+   */
+  readInfo() {
+    return (
+      /** @type {number} */
+      this.infoDecoder.read()
+    );
+  }
+  /**
+   * @return {string}
+   */
+  readString() {
+    return this.stringDecoder.read();
+  }
+  /**
+   * @return {boolean}
+   */
+  readParentInfo() {
+    return this.parentInfoDecoder.read() === 1;
+  }
+  /**
+   * @return {number} An unsigned 8-bit integer
+   */
+  readTypeRef() {
+    return this.typeRefDecoder.read();
+  }
+  /**
+   * Write len of a struct - well suited for Opt RLE encoder.
+   *
+   * @return {number}
+   */
+  readLen() {
+    return this.lenDecoder.read();
+  }
+  /**
+   * @return {any}
+   */
+  readAny() {
+    return readAny(this.restDecoder);
+  }
+  /**
+   * @return {Uint8Array}
+   */
+  readBuf() {
+    return readVarUint8Array(this.restDecoder);
+  }
+  /**
+   * This is mainly here for legacy purposes.
+   *
+   * Initial we incoded objects using JSON. Now we use the much faster lib0/any-encoder. This method mainly exists for legacy purposes for the v1 encoder.
+   *
+   * @return {any}
+   */
+  readJSON() {
+    return readAny(this.restDecoder);
+  }
+  /**
+   * @return {string}
+   */
+  readKey() {
+    const keyClock = this.keyClockDecoder.read();
+    if (keyClock < this.keys.length) {
+      return this.keys[keyClock];
+    } else {
+      const key = this.stringDecoder.read();
+      this.keys.push(key);
+      return key;
+    }
   }
 };
 var DSEncoderV1 = class {
@@ -257975,7 +258676,284 @@ var writeClientsStructs = (encoder, store, _sm) => {
     );
   });
 };
+var readClientsStructRefs = (decoder, doc2) => {
+  const clientRefs = create3();
+  const numOfStateUpdates = readVarUint(decoder.restDecoder);
+  for (let i2 = 0; i2 < numOfStateUpdates; i2++) {
+    const numberOfStructs = readVarUint(decoder.restDecoder);
+    const refs = new Array(numberOfStructs);
+    const client = decoder.readClient();
+    let clock = readVarUint(decoder.restDecoder);
+    clientRefs.set(client, { i: 0, refs });
+    for (let i3 = 0; i3 < numberOfStructs; i3++) {
+      const info = decoder.readInfo();
+      switch (BITS5 & info) {
+        case 0: {
+          const len = decoder.readLen();
+          refs[i3] = new GC(createID(client, clock), len);
+          clock += len;
+          break;
+        }
+        case 10: {
+          const len = readVarUint(decoder.restDecoder);
+          refs[i3] = new Skip(createID(client, clock), len);
+          clock += len;
+          break;
+        }
+        default: {
+          const cantCopyParentInfo = (info & (BIT7 | BIT8)) === 0;
+          const struct = new Item(
+            createID(client, clock),
+            null,
+            // left
+            (info & BIT8) === BIT8 ? decoder.readLeftID() : null,
+            // origin
+            null,
+            // right
+            (info & BIT7) === BIT7 ? decoder.readRightID() : null,
+            // right origin
+            cantCopyParentInfo ? decoder.readParentInfo() ? doc2.get(decoder.readString()) : decoder.readLeftID() : null,
+            // parent
+            cantCopyParentInfo && (info & BIT6) === BIT6 ? decoder.readString() : null,
+            // parentSub
+            readItemContent(decoder, info)
+            // item content
+          );
+          refs[i3] = struct;
+          clock += struct.length;
+        }
+      }
+    }
+  }
+  return clientRefs;
+};
+var integrateStructs = (transaction2, store, clientsStructRefs) => {
+  const stack = [];
+  let clientsStructRefsIds = from(clientsStructRefs.keys()).sort((a, b) => a - b);
+  if (clientsStructRefsIds.length === 0) {
+    return null;
+  }
+  const getNextStructTarget = () => {
+    if (clientsStructRefsIds.length === 0) {
+      return null;
+    }
+    let nextStructsTarget = (
+      /** @type {{i:number,refs:Array<GC|Item>}} */
+      clientsStructRefs.get(clientsStructRefsIds[clientsStructRefsIds.length - 1])
+    );
+    while (nextStructsTarget.refs.length === nextStructsTarget.i) {
+      clientsStructRefsIds.pop();
+      if (clientsStructRefsIds.length > 0) {
+        nextStructsTarget = /** @type {{i:number,refs:Array<GC|Item>}} */
+        clientsStructRefs.get(clientsStructRefsIds[clientsStructRefsIds.length - 1]);
+      } else {
+        return null;
+      }
+    }
+    return nextStructsTarget;
+  };
+  let curStructsTarget = getNextStructTarget();
+  if (curStructsTarget === null) {
+    return null;
+  }
+  const restStructs = new StructStore();
+  const missingSV = /* @__PURE__ */ new Map();
+  const updateMissingSv = (client, clock) => {
+    const mclock = missingSV.get(client);
+    if (mclock == null || mclock > clock) {
+      missingSV.set(client, clock);
+    }
+  };
+  let stackHead = (
+    /** @type {any} */
+    curStructsTarget.refs[
+      /** @type {any} */
+      curStructsTarget.i++
+    ]
+  );
+  const state = /* @__PURE__ */ new Map();
+  const addStackToRestSS = () => {
+    for (const item of stack) {
+      const client = item.id.client;
+      const inapplicableItems = clientsStructRefs.get(client);
+      if (inapplicableItems) {
+        inapplicableItems.i--;
+        restStructs.clients.set(client, inapplicableItems.refs.slice(inapplicableItems.i));
+        clientsStructRefs.delete(client);
+        inapplicableItems.i = 0;
+        inapplicableItems.refs = [];
+      } else {
+        restStructs.clients.set(client, [item]);
+      }
+      clientsStructRefsIds = clientsStructRefsIds.filter((c) => c !== client);
+    }
+    stack.length = 0;
+  };
+  while (true) {
+    if (stackHead.constructor !== Skip) {
+      const localClock = setIfUndefined(state, stackHead.id.client, () => getState(store, stackHead.id.client));
+      const offset = localClock - stackHead.id.clock;
+      if (offset < 0) {
+        stack.push(stackHead);
+        updateMissingSv(stackHead.id.client, stackHead.id.clock - 1);
+        addStackToRestSS();
+      } else {
+        const missing = stackHead.getMissing(transaction2, store);
+        if (missing !== null) {
+          stack.push(stackHead);
+          const structRefs = clientsStructRefs.get(
+            /** @type {number} */
+            missing
+          ) || { refs: [], i: 0 };
+          if (structRefs.refs.length === structRefs.i) {
+            updateMissingSv(
+              /** @type {number} */
+              missing,
+              getState(store, missing)
+            );
+            addStackToRestSS();
+          } else {
+            stackHead = structRefs.refs[structRefs.i++];
+            continue;
+          }
+        } else if (offset === 0 || offset < stackHead.length) {
+          stackHead.integrate(transaction2, offset);
+          state.set(stackHead.id.client, stackHead.id.clock + stackHead.length);
+        }
+      }
+    }
+    if (stack.length > 0) {
+      stackHead = /** @type {GC|Item} */
+      stack.pop();
+    } else if (curStructsTarget !== null && curStructsTarget.i < curStructsTarget.refs.length) {
+      stackHead = /** @type {GC|Item} */
+      curStructsTarget.refs[curStructsTarget.i++];
+    } else {
+      curStructsTarget = getNextStructTarget();
+      if (curStructsTarget === null) {
+        break;
+      } else {
+        stackHead = /** @type {GC|Item} */
+        curStructsTarget.refs[curStructsTarget.i++];
+      }
+    }
+  }
+  if (restStructs.clients.size > 0) {
+    const encoder = new UpdateEncoderV2();
+    writeClientsStructs(encoder, restStructs, /* @__PURE__ */ new Map());
+    writeVarUint(encoder.restEncoder, 0);
+    return { missing: missingSV, update: encoder.toUint8Array() };
+  }
+  return null;
+};
 var writeStructsFromTransaction = (encoder, transaction2) => writeClientsStructs(encoder, transaction2.doc.store, transaction2.beforeState);
+var readUpdateV2 = (decoder, ydoc, transactionOrigin, structDecoder = new UpdateDecoderV2(decoder)) => transact(ydoc, (transaction2) => {
+  transaction2.local = false;
+  let retry = false;
+  const doc2 = transaction2.doc;
+  const store = doc2.store;
+  const ss = readClientsStructRefs(structDecoder, doc2);
+  const restStructs = integrateStructs(transaction2, store, ss);
+  const pending = store.pendingStructs;
+  if (pending) {
+    for (const [client, clock] of pending.missing) {
+      if (clock < getState(store, client)) {
+        retry = true;
+        break;
+      }
+    }
+    if (restStructs) {
+      for (const [client, clock] of restStructs.missing) {
+        const mclock = pending.missing.get(client);
+        if (mclock == null || mclock > clock) {
+          pending.missing.set(client, clock);
+        }
+      }
+      pending.update = mergeUpdatesV2([pending.update, restStructs.update]);
+    }
+  } else {
+    store.pendingStructs = restStructs;
+  }
+  const dsRest = readAndApplyDeleteSet(structDecoder, transaction2, store);
+  if (store.pendingDs) {
+    const pendingDSUpdate = new UpdateDecoderV2(createDecoder(store.pendingDs));
+    readVarUint(pendingDSUpdate.restDecoder);
+    const dsRest2 = readAndApplyDeleteSet(pendingDSUpdate, transaction2, store);
+    if (dsRest && dsRest2) {
+      store.pendingDs = mergeUpdatesV2([dsRest, dsRest2]);
+    } else {
+      store.pendingDs = dsRest || dsRest2;
+    }
+  } else {
+    store.pendingDs = dsRest;
+  }
+  if (retry) {
+    const update = (
+      /** @type {{update: Uint8Array}} */
+      store.pendingStructs.update
+    );
+    store.pendingStructs = null;
+    applyUpdateV2(transaction2.doc, update);
+  }
+}, transactionOrigin, false);
+var applyUpdateV2 = (ydoc, update, transactionOrigin, YDecoder = UpdateDecoderV2) => {
+  const decoder = createDecoder(update);
+  readUpdateV2(decoder, ydoc, transactionOrigin, new YDecoder(decoder));
+};
+var applyUpdate2 = (ydoc, update, transactionOrigin) => applyUpdateV2(ydoc, update, transactionOrigin, UpdateDecoderV1);
+var writeStateAsUpdate = (encoder, doc2, targetStateVector = /* @__PURE__ */ new Map()) => {
+  writeClientsStructs(encoder, doc2.store, targetStateVector);
+  writeDeleteSet(encoder, createDeleteSetFromStructStore(doc2.store));
+};
+var encodeStateAsUpdateV2 = (doc2, encodedTargetStateVector = new Uint8Array([0]), encoder = new UpdateEncoderV2()) => {
+  const targetStateVector = decodeStateVector(encodedTargetStateVector);
+  writeStateAsUpdate(encoder, doc2, targetStateVector);
+  const updates = [encoder.toUint8Array()];
+  if (doc2.store.pendingDs) {
+    updates.push(doc2.store.pendingDs);
+  }
+  if (doc2.store.pendingStructs) {
+    updates.push(diffUpdateV2(doc2.store.pendingStructs.update, encodedTargetStateVector));
+  }
+  if (updates.length > 1) {
+    if (encoder.constructor === UpdateEncoderV1) {
+      return mergeUpdates(updates.map((update, i2) => i2 === 0 ? update : convertUpdateFormatV2ToV1(update)));
+    } else if (encoder.constructor === UpdateEncoderV2) {
+      return mergeUpdatesV2(updates);
+    }
+  }
+  return updates[0];
+};
+var encodeStateAsUpdate = (doc2, encodedTargetStateVector) => encodeStateAsUpdateV2(doc2, encodedTargetStateVector, new UpdateEncoderV1());
+var readStateVector = (decoder) => {
+  const ss = /* @__PURE__ */ new Map();
+  const ssLength = readVarUint(decoder.restDecoder);
+  for (let i2 = 0; i2 < ssLength; i2++) {
+    const client = readVarUint(decoder.restDecoder);
+    const clock = readVarUint(decoder.restDecoder);
+    ss.set(client, clock);
+  }
+  return ss;
+};
+var decodeStateVector = (decodedState) => readStateVector(new DSDecoderV1(createDecoder(decodedState)));
+var writeStateVector = (encoder, sv) => {
+  writeVarUint(encoder.restEncoder, sv.size);
+  from(sv.entries()).sort((a, b) => b[0] - a[0]).forEach(([client, clock]) => {
+    writeVarUint(encoder.restEncoder, client);
+    writeVarUint(encoder.restEncoder, clock);
+  });
+  return encoder;
+};
+var writeDocumentStateVector = (encoder, doc2) => writeStateVector(encoder, getStateVector(doc2.store));
+var encodeStateVectorV2 = (doc2, encoder = new DSEncoderV2()) => {
+  if (doc2 instanceof Map) {
+    writeStateVector(encoder, doc2);
+  } else {
+    writeDocumentStateVector(encoder, doc2);
+  }
+  return encoder.toUint8Array();
+};
+var encodeStateVector = (doc2) => encodeStateVectorV2(doc2, new DSEncoderV1());
 var EventHandler = class {
   constructor() {
     this.l = [];
@@ -258458,15 +259436,15 @@ var cleanupTransactions = (transactionCleanups, i2) => {
       doc2.emit("afterTransactionCleanup", [transaction2, doc2]);
       if (doc2._observers.has("update")) {
         const encoder = new UpdateEncoderV1();
-        const hasContent = writeUpdateMessageFromTransaction(encoder, transaction2);
-        if (hasContent) {
+        const hasContent2 = writeUpdateMessageFromTransaction(encoder, transaction2);
+        if (hasContent2) {
           doc2.emit("update", [encoder.toUint8Array(), transaction2.origin, doc2, transaction2]);
         }
       }
       if (doc2._observers.has("updateV2")) {
         const encoder = new UpdateEncoderV2();
-        const hasContent = writeUpdateMessageFromTransaction(encoder, transaction2);
-        if (hasContent) {
+        const hasContent2 = writeUpdateMessageFromTransaction(encoder, transaction2);
+        if (hasContent2) {
           doc2.emit("updateV2", [encoder.toUint8Array(), transaction2.origin, doc2, transaction2]);
         }
       }
@@ -258518,6 +259496,287 @@ var transact = (doc2, f, origin = null, local = true) => {
   }
   return result;
 };
+function* lazyStructReaderGenerator(decoder) {
+  const numOfStateUpdates = readVarUint(decoder.restDecoder);
+  for (let i2 = 0; i2 < numOfStateUpdates; i2++) {
+    const numberOfStructs = readVarUint(decoder.restDecoder);
+    const client = decoder.readClient();
+    let clock = readVarUint(decoder.restDecoder);
+    for (let i3 = 0; i3 < numberOfStructs; i3++) {
+      const info = decoder.readInfo();
+      if (info === 10) {
+        const len = readVarUint(decoder.restDecoder);
+        yield new Skip(createID(client, clock), len);
+        clock += len;
+      } else if ((BITS5 & info) !== 0) {
+        const cantCopyParentInfo = (info & (BIT7 | BIT8)) === 0;
+        const struct = new Item(
+          createID(client, clock),
+          null,
+          // left
+          (info & BIT8) === BIT8 ? decoder.readLeftID() : null,
+          // origin
+          null,
+          // right
+          (info & BIT7) === BIT7 ? decoder.readRightID() : null,
+          // right origin
+          // @ts-ignore Force writing a string here.
+          cantCopyParentInfo ? decoder.readParentInfo() ? decoder.readString() : decoder.readLeftID() : null,
+          // parent
+          cantCopyParentInfo && (info & BIT6) === BIT6 ? decoder.readString() : null,
+          // parentSub
+          readItemContent(decoder, info)
+          // item content
+        );
+        yield struct;
+        clock += struct.length;
+      } else {
+        const len = decoder.readLen();
+        yield new GC(createID(client, clock), len);
+        clock += len;
+      }
+    }
+  }
+}
+var LazyStructReader = class {
+  /**
+   * @param {UpdateDecoderV1 | UpdateDecoderV2} decoder
+   * @param {boolean} filterSkips
+   */
+  constructor(decoder, filterSkips) {
+    this.gen = lazyStructReaderGenerator(decoder);
+    this.curr = null;
+    this.done = false;
+    this.filterSkips = filterSkips;
+    this.next();
+  }
+  /**
+   * @return {Item | GC | Skip |null}
+   */
+  next() {
+    do {
+      this.curr = this.gen.next().value || null;
+    } while (this.filterSkips && this.curr !== null && this.curr.constructor === Skip);
+    return this.curr;
+  }
+};
+var LazyStructWriter = class {
+  /**
+   * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
+   */
+  constructor(encoder) {
+    this.currClient = 0;
+    this.startClock = 0;
+    this.written = 0;
+    this.encoder = encoder;
+    this.clientStructs = [];
+  }
+};
+var mergeUpdates = (updates) => mergeUpdatesV2(updates, UpdateDecoderV1, UpdateEncoderV1);
+var sliceStruct = (left, diff) => {
+  if (left.constructor === GC) {
+    const { client, clock } = left.id;
+    return new GC(createID(client, clock + diff), left.length - diff);
+  } else if (left.constructor === Skip) {
+    const { client, clock } = left.id;
+    return new Skip(createID(client, clock + diff), left.length - diff);
+  } else {
+    const leftItem = (
+      /** @type {Item} */
+      left
+    );
+    const { client, clock } = leftItem.id;
+    return new Item(
+      createID(client, clock + diff),
+      null,
+      createID(client, clock + diff - 1),
+      null,
+      leftItem.rightOrigin,
+      leftItem.parent,
+      leftItem.parentSub,
+      leftItem.content.splice(diff)
+    );
+  }
+};
+var mergeUpdatesV2 = (updates, YDecoder = UpdateDecoderV2, YEncoder = UpdateEncoderV2) => {
+  if (updates.length === 1) {
+    return updates[0];
+  }
+  const updateDecoders = updates.map((update) => new YDecoder(createDecoder(update)));
+  let lazyStructDecoders = updateDecoders.map((decoder) => new LazyStructReader(decoder, true));
+  let currWrite = null;
+  const updateEncoder = new YEncoder();
+  const lazyStructEncoder = new LazyStructWriter(updateEncoder);
+  while (true) {
+    lazyStructDecoders = lazyStructDecoders.filter((dec) => dec.curr !== null);
+    lazyStructDecoders.sort(
+      /** @type {function(any,any):number} */
+      (dec1, dec2) => {
+        if (dec1.curr.id.client === dec2.curr.id.client) {
+          const clockDiff = dec1.curr.id.clock - dec2.curr.id.clock;
+          if (clockDiff === 0) {
+            return dec1.curr.constructor === dec2.curr.constructor ? 0 : dec1.curr.constructor === Skip ? 1 : -1;
+          } else {
+            return clockDiff;
+          }
+        } else {
+          return dec2.curr.id.client - dec1.curr.id.client;
+        }
+      }
+    );
+    if (lazyStructDecoders.length === 0) {
+      break;
+    }
+    const currDecoder = lazyStructDecoders[0];
+    const firstClient = (
+      /** @type {Item | GC} */
+      currDecoder.curr.id.client
+    );
+    if (currWrite !== null) {
+      let curr = (
+        /** @type {Item | GC | null} */
+        currDecoder.curr
+      );
+      let iterated = false;
+      while (curr !== null && curr.id.clock + curr.length <= currWrite.struct.id.clock + currWrite.struct.length && curr.id.client >= currWrite.struct.id.client) {
+        curr = currDecoder.next();
+        iterated = true;
+      }
+      if (curr === null || // current decoder is empty
+      curr.id.client !== firstClient || // check whether there is another decoder that has has updates from `firstClient`
+      iterated && curr.id.clock > currWrite.struct.id.clock + currWrite.struct.length) {
+        continue;
+      }
+      if (firstClient !== currWrite.struct.id.client) {
+        writeStructToLazyStructWriter(lazyStructEncoder, currWrite.struct, currWrite.offset);
+        currWrite = { struct: curr, offset: 0 };
+        currDecoder.next();
+      } else {
+        if (currWrite.struct.id.clock + currWrite.struct.length < curr.id.clock) {
+          if (currWrite.struct.constructor === Skip) {
+            currWrite.struct.length = curr.id.clock + curr.length - currWrite.struct.id.clock;
+          } else {
+            writeStructToLazyStructWriter(lazyStructEncoder, currWrite.struct, currWrite.offset);
+            const diff = curr.id.clock - currWrite.struct.id.clock - currWrite.struct.length;
+            const struct = new Skip(createID(firstClient, currWrite.struct.id.clock + currWrite.struct.length), diff);
+            currWrite = { struct, offset: 0 };
+          }
+        } else {
+          const diff = currWrite.struct.id.clock + currWrite.struct.length - curr.id.clock;
+          if (diff > 0) {
+            if (currWrite.struct.constructor === Skip) {
+              currWrite.struct.length -= diff;
+            } else {
+              curr = sliceStruct(curr, diff);
+            }
+          }
+          if (!currWrite.struct.mergeWith(
+            /** @type {any} */
+            curr
+          )) {
+            writeStructToLazyStructWriter(lazyStructEncoder, currWrite.struct, currWrite.offset);
+            currWrite = { struct: curr, offset: 0 };
+            currDecoder.next();
+          }
+        }
+      }
+    } else {
+      currWrite = { struct: (
+        /** @type {Item | GC} */
+        currDecoder.curr
+      ), offset: 0 };
+      currDecoder.next();
+    }
+    for (let next = currDecoder.curr; next !== null && next.id.client === firstClient && next.id.clock === currWrite.struct.id.clock + currWrite.struct.length && next.constructor !== Skip; next = currDecoder.next()) {
+      writeStructToLazyStructWriter(lazyStructEncoder, currWrite.struct, currWrite.offset);
+      currWrite = { struct: next, offset: 0 };
+    }
+  }
+  if (currWrite !== null) {
+    writeStructToLazyStructWriter(lazyStructEncoder, currWrite.struct, currWrite.offset);
+    currWrite = null;
+  }
+  finishLazyStructWriting(lazyStructEncoder);
+  const dss = updateDecoders.map((decoder) => readDeleteSet(decoder));
+  const ds = mergeDeleteSets(dss);
+  writeDeleteSet(updateEncoder, ds);
+  return updateEncoder.toUint8Array();
+};
+var diffUpdateV2 = (update, sv, YDecoder = UpdateDecoderV2, YEncoder = UpdateEncoderV2) => {
+  const state = decodeStateVector(sv);
+  const encoder = new YEncoder();
+  const lazyStructWriter = new LazyStructWriter(encoder);
+  const decoder = new YDecoder(createDecoder(update));
+  const reader = new LazyStructReader(decoder, false);
+  while (reader.curr) {
+    const curr = reader.curr;
+    const currClient = curr.id.client;
+    const svClock = state.get(currClient) || 0;
+    if (reader.curr.constructor === Skip) {
+      reader.next();
+      continue;
+    }
+    if (curr.id.clock + curr.length > svClock) {
+      writeStructToLazyStructWriter(lazyStructWriter, curr, max(svClock - curr.id.clock, 0));
+      reader.next();
+      while (reader.curr && reader.curr.id.client === currClient) {
+        writeStructToLazyStructWriter(lazyStructWriter, reader.curr, 0);
+        reader.next();
+      }
+    } else {
+      while (reader.curr && reader.curr.id.client === currClient && reader.curr.id.clock + reader.curr.length <= svClock) {
+        reader.next();
+      }
+    }
+  }
+  finishLazyStructWriting(lazyStructWriter);
+  const ds = readDeleteSet(decoder);
+  writeDeleteSet(encoder, ds);
+  return encoder.toUint8Array();
+};
+var flushLazyStructWriter = (lazyWriter) => {
+  if (lazyWriter.written > 0) {
+    lazyWriter.clientStructs.push({ written: lazyWriter.written, restEncoder: toUint8Array(lazyWriter.encoder.restEncoder) });
+    lazyWriter.encoder.restEncoder = createEncoder();
+    lazyWriter.written = 0;
+  }
+};
+var writeStructToLazyStructWriter = (lazyWriter, struct, offset) => {
+  if (lazyWriter.written > 0 && lazyWriter.currClient !== struct.id.client) {
+    flushLazyStructWriter(lazyWriter);
+  }
+  if (lazyWriter.written === 0) {
+    lazyWriter.currClient = struct.id.client;
+    lazyWriter.encoder.writeClient(struct.id.client);
+    writeVarUint(lazyWriter.encoder.restEncoder, struct.id.clock + offset);
+  }
+  struct.write(lazyWriter.encoder, offset);
+  lazyWriter.written++;
+};
+var finishLazyStructWriting = (lazyWriter) => {
+  flushLazyStructWriter(lazyWriter);
+  const restEncoder = lazyWriter.encoder.restEncoder;
+  writeVarUint(restEncoder, lazyWriter.clientStructs.length);
+  for (let i2 = 0; i2 < lazyWriter.clientStructs.length; i2++) {
+    const partStructs = lazyWriter.clientStructs[i2];
+    writeVarUint(restEncoder, partStructs.written);
+    writeUint8Array(restEncoder, partStructs.restEncoder);
+  }
+};
+var convertUpdateFormat = (update, blockTransformer, YDecoder, YEncoder) => {
+  const updateDecoder = new YDecoder(createDecoder(update));
+  const lazyDecoder = new LazyStructReader(updateDecoder, false);
+  const updateEncoder = new YEncoder();
+  const lazyWriter = new LazyStructWriter(updateEncoder);
+  for (let curr = lazyDecoder.curr; curr !== null; curr = lazyDecoder.next()) {
+    writeStructToLazyStructWriter(lazyWriter, blockTransformer(curr), 0);
+  }
+  finishLazyStructWriting(lazyWriter);
+  const ds = readDeleteSet(updateDecoder);
+  writeDeleteSet(updateEncoder, ds);
+  return updateEncoder.toUint8Array();
+};
+var convertUpdateFormatV2ToV1 = (update) => convertUpdateFormat(update, id, UpdateDecoderV2, UpdateEncoderV1);
 var errorComputeChanges = "You must not compute changes after the event-handler fired.";
 var YEvent = class {
   /**
@@ -259545,6 +260804,7 @@ var YArray = class _YArray extends AbstractType {
     encoder.writeTypeRef(YArrayRefID);
   }
 };
+var readYArray = (_decoder) => new YArray();
 var YMapEvent = class extends YEvent {
   /**
    * @param {YMap<T>} ymap The YArray that changed.
@@ -259601,14 +260861,14 @@ var YMap = class _YMap extends AbstractType {
    * @return {YMap<MapType>}
    */
   clone() {
-    const map2 = new _YMap();
+    const map3 = new _YMap();
     this.forEach((value, key) => {
-      map2.set(key, value instanceof AbstractType ? (
+      map3.set(key, value instanceof AbstractType ? (
         /** @type {typeof value} */
         value.clone()
       ) : value);
     });
-    return map2;
+    return map3;
   }
   /**
    * Creates YMapEvent and calls observers.
@@ -259626,14 +260886,14 @@ var YMap = class _YMap extends AbstractType {
    */
   toJSON() {
     this.doc ?? warnPrematureAccess();
-    const map2 = {};
+    const map3 = {};
     this._map.forEach((item, key) => {
       if (!item.deleted) {
         const v = item.content.getContent()[item.length - 1];
-        map2[key] = v instanceof AbstractType ? v.toJSON() : v;
+        map3[key] = v instanceof AbstractType ? v.toJSON() : v;
       }
     });
-    return map2;
+    return map3;
   }
   /**
    * Returns the size of the YMap (count of key/value pairs)
@@ -259768,8 +261028,8 @@ var YMap = class _YMap extends AbstractType {
   clear() {
     if (this.doc !== null) {
       transact(this.doc, (transaction2) => {
-        this.forEach(function(_value, key, map2) {
-          typeMapDelete(transaction2, map2, key);
+        this.forEach(function(_value, key, map3) {
+          typeMapDelete(transaction2, map3, key);
         });
       });
     } else {
@@ -259783,6 +261043,7 @@ var YMap = class _YMap extends AbstractType {
     encoder.writeTypeRef(YMapRefID);
   }
 };
+var readYMap = (_decoder) => new YMap();
 var equalAttrs = (a, b) => a === b || typeof a === "object" && typeof b === "object" && a && b && equalFlat(a, b);
 var ItemTextListPosition = class {
   /**
@@ -260831,6 +262092,7 @@ var YText = class _YText extends AbstractType {
     encoder.writeTypeRef(YTextRefID);
   }
 };
+var readYText = (_decoder) => new YText();
 var YXmlTreeWalker = class {
   /**
    * @param {YXmlFragment | YXmlElement} root
@@ -261178,6 +262440,7 @@ var YXmlFragment = class _YXmlFragment extends AbstractType {
     encoder.writeTypeRef(YXmlFragmentRefID);
   }
 };
+var readYXmlFragment = (_decoder) => new YXmlFragment();
 var YXmlElement = class _YXmlElement extends YXmlFragment {
   constructor(nodeName = "UNDEFINED") {
     super();
@@ -261403,6 +262666,7 @@ var YXmlElement = class _YXmlElement extends YXmlFragment {
     encoder.writeKey(this.nodeName);
   }
 };
+var readYXmlElement = (decoder) => new YXmlElement(decoder.readKey());
 var YXmlEvent = class extends YEvent {
   /**
    * @param {YXmlElement|YXmlText|YXmlFragment} target The target on which the event is created.
@@ -261424,6 +262688,180 @@ var YXmlEvent = class extends YEvent {
     });
   }
 };
+var YXmlHook = class _YXmlHook extends YMap {
+  /**
+   * @param {string} hookName nodeName of the Dom Node.
+   */
+  constructor(hookName) {
+    super();
+    this.hookName = hookName;
+  }
+  /**
+   * Creates an Item with the same effect as this Item (without position effect)
+   */
+  _copy() {
+    return new _YXmlHook(this.hookName);
+  }
+  /**
+   * Makes a copy of this data type that can be included somewhere else.
+   *
+   * Note that the content is only readable _after_ it has been included somewhere in the Ydoc.
+   *
+   * @return {YXmlHook}
+   */
+  clone() {
+    const el = new _YXmlHook(this.hookName);
+    this.forEach((value, key) => {
+      el.set(key, value);
+    });
+    return el;
+  }
+  /**
+   * Creates a Dom Element that mirrors this YXmlElement.
+   *
+   * @param {Document} [_document=document] The document object (you must define
+   *                                        this when calling this method in
+   *                                        nodejs)
+   * @param {Object.<string, any>} [hooks] Optional property to customize how hooks
+   *                                             are presented in the DOM
+   * @param {any} [binding] You should not set this property. This is
+   *                               used if DomBinding wants to create a
+   *                               association to the created DOM type
+   * @return {Element} The {@link https://developer.mozilla.org/en-US/docs/Web/API/Element|Dom Element}
+   *
+   * @public
+   */
+  toDOM(_document = document, hooks = {}, binding) {
+    const hook = hooks[this.hookName];
+    let dom;
+    if (hook !== void 0) {
+      dom = hook.createDom(this);
+    } else {
+      dom = document.createElement(this.hookName);
+    }
+    dom.setAttribute("data-yjs-hook", this.hookName);
+    if (binding !== void 0) {
+      binding._createAssociation(dom, this);
+    }
+    return dom;
+  }
+  /**
+   * Transform the properties of this type to binary and write it to an
+   * BinaryEncoder.
+   *
+   * This is called when this Item is sent to a remote peer.
+   *
+   * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder The encoder to write data to.
+   */
+  _write(encoder) {
+    encoder.writeTypeRef(YXmlHookRefID);
+    encoder.writeKey(this.hookName);
+  }
+};
+var readYXmlHook = (decoder) => new YXmlHook(decoder.readKey());
+var YXmlText = class _YXmlText extends YText {
+  /**
+   * @type {YXmlElement|YXmlText|null}
+   */
+  get nextSibling() {
+    const n2 = this._item ? this._item.next : null;
+    return n2 ? (
+      /** @type {YXmlElement|YXmlText} */
+      /** @type {ContentType} */
+      n2.content.type
+    ) : null;
+  }
+  /**
+   * @type {YXmlElement|YXmlText|null}
+   */
+  get prevSibling() {
+    const n2 = this._item ? this._item.prev : null;
+    return n2 ? (
+      /** @type {YXmlElement|YXmlText} */
+      /** @type {ContentType} */
+      n2.content.type
+    ) : null;
+  }
+  _copy() {
+    return new _YXmlText();
+  }
+  /**
+   * Makes a copy of this data type that can be included somewhere else.
+   *
+   * Note that the content is only readable _after_ it has been included somewhere in the Ydoc.
+   *
+   * @return {YXmlText}
+   */
+  clone() {
+    const text3 = new _YXmlText();
+    text3.applyDelta(this.toDelta());
+    return text3;
+  }
+  /**
+   * Creates a Dom Element that mirrors this YXmlText.
+   *
+   * @param {Document} [_document=document] The document object (you must define
+   *                                        this when calling this method in
+   *                                        nodejs)
+   * @param {Object<string, any>} [hooks] Optional property to customize how hooks
+   *                                             are presented in the DOM
+   * @param {any} [binding] You should not set this property. This is
+   *                               used if DomBinding wants to create a
+   *                               association to the created DOM type.
+   * @return {Text} The {@link https://developer.mozilla.org/en-US/docs/Web/API/Element|Dom Element}
+   *
+   * @public
+   */
+  toDOM(_document = document, hooks, binding) {
+    const dom = _document.createTextNode(this.toString());
+    if (binding !== void 0) {
+      binding._createAssociation(dom, this);
+    }
+    return dom;
+  }
+  toString() {
+    return this.toDelta().map((delta) => {
+      const nestedNodes = [];
+      for (const nodeName in delta.attributes) {
+        const attrs = [];
+        for (const key in delta.attributes[nodeName]) {
+          attrs.push({ key, value: delta.attributes[nodeName][key] });
+        }
+        attrs.sort((a, b) => a.key < b.key ? -1 : 1);
+        nestedNodes.push({ nodeName, attrs });
+      }
+      nestedNodes.sort((a, b) => a.nodeName < b.nodeName ? -1 : 1);
+      let str = "";
+      for (let i2 = 0; i2 < nestedNodes.length; i2++) {
+        const node = nestedNodes[i2];
+        str += `<${node.nodeName}`;
+        for (let j = 0; j < node.attrs.length; j++) {
+          const attr = node.attrs[j];
+          str += ` ${attr.key}="${attr.value}"`;
+        }
+        str += ">";
+      }
+      str += delta.insert;
+      for (let i2 = nestedNodes.length - 1; i2 >= 0; i2--) {
+        str += `</${nestedNodes[i2].nodeName}>`;
+      }
+      return str;
+    }).join("");
+  }
+  /**
+   * @return {string}
+   */
+  toJSON() {
+    return this.toString();
+  }
+  /**
+   * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
+   */
+  _write(encoder) {
+    encoder.writeTypeRef(YXmlTextRefID);
+  }
+};
+var readYXmlText = (decoder) => new YXmlText();
 var AbstractStruct = class {
   /**
    * @param {ID} id
@@ -261586,6 +263024,7 @@ var ContentBinary = class _ContentBinary {
     return 3;
   }
 };
+var readContentBinary = (decoder) => new ContentBinary(decoder.readBuf());
 var ContentDeleted = class _ContentDeleted {
   /**
    * @param {number} len
@@ -261666,6 +263105,7 @@ var ContentDeleted = class _ContentDeleted {
     return 1;
   }
 };
+var readContentDeleted = (decoder) => new ContentDeleted(decoder.readLen());
 var createDocFromOpts = (guid, opts) => new Doc({ guid, ...opts, shouldLoad: opts.shouldLoad || opts.autoLoad || false });
 var ContentDoc = class _ContentDoc {
   /**
@@ -261767,6 +263207,7 @@ var ContentDoc = class _ContentDoc {
     return 9;
   }
 };
+var readContentDoc = (decoder) => new ContentDoc(createDocFromOpts(decoder.readString(), decoder.readAny()));
 var ContentEmbed = class _ContentEmbed {
   /**
    * @param {Object} embed
@@ -261842,6 +263283,7 @@ var ContentEmbed = class _ContentEmbed {
     return 5;
   }
 };
+var readContentEmbed = (decoder) => new ContentEmbed(decoder.readJSON());
 var ContentFormat = class _ContentFormat {
   /**
    * @param {string} key
@@ -261925,6 +263367,103 @@ var ContentFormat = class _ContentFormat {
   getRef() {
     return 6;
   }
+};
+var readContentFormat = (decoder) => new ContentFormat(decoder.readKey(), decoder.readJSON());
+var ContentJSON = class _ContentJSON {
+  /**
+   * @param {Array<any>} arr
+   */
+  constructor(arr) {
+    this.arr = arr;
+  }
+  /**
+   * @return {number}
+   */
+  getLength() {
+    return this.arr.length;
+  }
+  /**
+   * @return {Array<any>}
+   */
+  getContent() {
+    return this.arr;
+  }
+  /**
+   * @return {boolean}
+   */
+  isCountable() {
+    return true;
+  }
+  /**
+   * @return {ContentJSON}
+   */
+  copy() {
+    return new _ContentJSON(this.arr);
+  }
+  /**
+   * @param {number} offset
+   * @return {ContentJSON}
+   */
+  splice(offset) {
+    const right = new _ContentJSON(this.arr.slice(offset));
+    this.arr = this.arr.slice(0, offset);
+    return right;
+  }
+  /**
+   * @param {ContentJSON} right
+   * @return {boolean}
+   */
+  mergeWith(right) {
+    this.arr = this.arr.concat(right.arr);
+    return true;
+  }
+  /**
+   * @param {Transaction} transaction
+   * @param {Item} item
+   */
+  integrate(transaction2, item) {
+  }
+  /**
+   * @param {Transaction} transaction
+   */
+  delete(transaction2) {
+  }
+  /**
+   * @param {StructStore} store
+   */
+  gc(store) {
+  }
+  /**
+   * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
+   * @param {number} offset
+   */
+  write(encoder, offset) {
+    const len = this.arr.length;
+    encoder.writeLen(len - offset);
+    for (let i2 = offset; i2 < len; i2++) {
+      const c = this.arr[i2];
+      encoder.writeString(c === void 0 ? "undefined" : JSON.stringify(c));
+    }
+  }
+  /**
+   * @return {number}
+   */
+  getRef() {
+    return 2;
+  }
+};
+var readContentJSON = (decoder) => {
+  const len = decoder.readLen();
+  const cs = [];
+  for (let i2 = 0; i2 < len; i2++) {
+    const c = decoder.readString();
+    if (c === "undefined") {
+      cs.push(void 0);
+    } else {
+      cs.push(JSON.parse(c));
+    }
+  }
+  return new ContentJSON(cs);
 };
 var isDevMode = getVariable("node_env") === "development";
 var ContentAny = class _ContentAny {
@@ -262011,6 +263550,14 @@ var ContentAny = class _ContentAny {
     return 8;
   }
 };
+var readContentAny = (decoder) => {
+  const len = decoder.readLen();
+  const cs = [];
+  for (let i2 = 0; i2 < len; i2++) {
+    cs.push(decoder.readAny());
+  }
+  return new ContentAny(cs);
+};
 var ContentString = class _ContentString {
   /**
    * @param {string} str
@@ -262094,11 +263641,23 @@ var ContentString = class _ContentString {
     return 4;
   }
 };
+var readContentString = (decoder) => new ContentString(decoder.readString());
+var typeRefs = [
+  readYArray,
+  readYMap,
+  readYText,
+  readYXmlElement,
+  readYXmlFragment,
+  readYXmlHook,
+  readYXmlText
+];
 var YArrayRefID = 0;
 var YMapRefID = 1;
 var YTextRefID = 2;
 var YXmlElementRefID = 3;
 var YXmlFragmentRefID = 4;
+var YXmlHookRefID = 5;
+var YXmlTextRefID = 6;
 var ContentType = class _ContentType {
   /**
    * @param {AbstractType<any>} type
@@ -262208,6 +263767,7 @@ var ContentType = class _ContentType {
     return 7;
   }
 };
+var readContentType = (decoder) => new ContentType(typeRefs[decoder.readTypeRef()](decoder));
 var followRedone = (store, id2) => {
   let nextID = id2;
   let diff = 0;
@@ -262618,6 +264178,77 @@ var Item = class _Item extends AbstractStruct {
     this.content.write(encoder, offset);
   }
 };
+var readItemContent = (decoder, info) => contentRefs[info & BITS5](decoder);
+var contentRefs = [
+  () => {
+    unexpectedCase();
+  },
+  // GC is not ItemContent
+  readContentDeleted,
+  // 1
+  readContentJSON,
+  // 2
+  readContentBinary,
+  // 3
+  readContentString,
+  // 4
+  readContentEmbed,
+  // 5
+  readContentFormat,
+  // 6
+  readContentType,
+  // 7
+  readContentAny,
+  // 8
+  readContentDoc,
+  // 9
+  () => {
+    unexpectedCase();
+  }
+  // 10 - Skip is not ItemContent
+];
+var structSkipRefNumber = 10;
+var Skip = class extends AbstractStruct {
+  get deleted() {
+    return true;
+  }
+  delete() {
+  }
+  /**
+   * @param {Skip} right
+   * @return {boolean}
+   */
+  mergeWith(right) {
+    if (this.constructor !== right.constructor) {
+      return false;
+    }
+    this.length += right.length;
+    return true;
+  }
+  /**
+   * @param {Transaction} transaction
+   * @param {number} offset
+   */
+  integrate(transaction2, offset) {
+    unexpectedCase();
+  }
+  /**
+   * @param {UpdateEncoderV1 | UpdateEncoderV2} encoder
+   * @param {number} offset
+   */
+  write(encoder, offset) {
+    encoder.writeInfo(structSkipRefNumber);
+    writeVarUint(encoder.restEncoder, this.length - offset);
+  }
+  /**
+   * @param {Transaction} transaction
+   * @param {StructStore} store
+   * @return {null | number}
+   */
+  getMissing(transaction2, store) {
+    return null;
+  }
+};
 var glo = (
   /** @type {any} */
   typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {}
@@ -262643,6 +264274,208 @@ var createMutex = () => {
       g();
     }
   };
+};
+
+// node_modules/y-protocols/awareness.js
+var outdatedTimeout = 3e4;
+var Awareness = class extends Observable {
+  /**
+   * @param {Y.Doc} doc
+   */
+  constructor(doc2) {
+    super();
+    this.doc = doc2;
+    this.clientID = doc2.clientID;
+    this.states = /* @__PURE__ */ new Map();
+    this.meta = /* @__PURE__ */ new Map();
+    this._checkInterval = /** @type {any} */
+    setInterval(() => {
+      const now = getUnixTime();
+      if (this.getLocalState() !== null && outdatedTimeout / 2 <= now - /** @type {{lastUpdated:number}} */
+      this.meta.get(this.clientID).lastUpdated) {
+        this.setLocalState(this.getLocalState());
+      }
+      const remove = [];
+      this.meta.forEach((meta, clientid) => {
+        if (clientid !== this.clientID && outdatedTimeout <= now - meta.lastUpdated && this.states.has(clientid)) {
+          remove.push(clientid);
+        }
+      });
+      if (remove.length > 0) {
+        removeAwarenessStates(this, remove, "timeout");
+      }
+    }, floor(outdatedTimeout / 10));
+    doc2.on("destroy", () => {
+      this.destroy();
+    });
+    this.setLocalState({});
+  }
+  destroy() {
+    this.emit("destroy", [this]);
+    this.setLocalState(null);
+    super.destroy();
+    clearInterval(this._checkInterval);
+  }
+  /**
+   * @return {Object<string,any>|null}
+   */
+  getLocalState() {
+    return this.states.get(this.clientID) || null;
+  }
+  /**
+   * @param {Object<string,any>|null} state
+   */
+  setLocalState(state) {
+    const clientID = this.clientID;
+    const currLocalMeta = this.meta.get(clientID);
+    const clock = currLocalMeta === void 0 ? 0 : currLocalMeta.clock + 1;
+    const prevState = this.states.get(clientID);
+    if (state === null) {
+      this.states.delete(clientID);
+    } else {
+      this.states.set(clientID, state);
+    }
+    this.meta.set(clientID, {
+      clock,
+      lastUpdated: getUnixTime()
+    });
+    const added = [];
+    const updated = [];
+    const filteredUpdated = [];
+    const removed = [];
+    if (state === null) {
+      removed.push(clientID);
+    } else if (prevState == null) {
+      if (state != null) {
+        added.push(clientID);
+      }
+    } else {
+      updated.push(clientID);
+      if (!equalityDeep(prevState, state)) {
+        filteredUpdated.push(clientID);
+      }
+    }
+    if (added.length > 0 || filteredUpdated.length > 0 || removed.length > 0) {
+      this.emit("change", [{ added, updated: filteredUpdated, removed }, "local"]);
+    }
+    this.emit("update", [{ added, updated, removed }, "local"]);
+  }
+  /**
+   * @param {string} field
+   * @param {any} value
+   */
+  setLocalStateField(field, value) {
+    const state = this.getLocalState();
+    if (state !== null) {
+      this.setLocalState({
+        ...state,
+        [field]: value
+      });
+    }
+  }
+  /**
+   * @return {Map<number,Object<string,any>>}
+   */
+  getStates() {
+    return this.states;
+  }
+};
+var removeAwarenessStates = (awareness, clients, origin) => {
+  const removed = [];
+  for (let i2 = 0; i2 < clients.length; i2++) {
+    const clientID = clients[i2];
+    if (awareness.states.has(clientID)) {
+      awareness.states.delete(clientID);
+      if (clientID === awareness.clientID) {
+        const curMeta = (
+          /** @type {MetaClientState} */
+          awareness.meta.get(clientID)
+        );
+        awareness.meta.set(clientID, {
+          clock: curMeta.clock + 1,
+          lastUpdated: getUnixTime()
+        });
+      }
+      removed.push(clientID);
+    }
+  }
+  if (removed.length > 0) {
+    awareness.emit("change", [{ added: [], updated: [], removed }, origin]);
+    awareness.emit("update", [{ added: [], updated: [], removed }, origin]);
+  }
+};
+var encodeAwarenessUpdate = (awareness, clients, states = awareness.states) => {
+  const len = clients.length;
+  const encoder = createEncoder();
+  writeVarUint(encoder, len);
+  for (let i2 = 0; i2 < len; i2++) {
+    const clientID = clients[i2];
+    const state = states.get(clientID) || null;
+    const clock = (
+      /** @type {MetaClientState} */
+      awareness.meta.get(clientID).clock
+    );
+    writeVarUint(encoder, clientID);
+    writeVarUint(encoder, clock);
+    writeVarString(encoder, JSON.stringify(state));
+  }
+  return toUint8Array(encoder);
+};
+var applyAwarenessUpdate = (awareness, update, origin) => {
+  const decoder = createDecoder(update);
+  const timestamp = getUnixTime();
+  const added = [];
+  const updated = [];
+  const filteredUpdated = [];
+  const removed = [];
+  const len = readVarUint(decoder);
+  for (let i2 = 0; i2 < len; i2++) {
+    const clientID = readVarUint(decoder);
+    let clock = readVarUint(decoder);
+    const state = JSON.parse(readVarString(decoder));
+    const clientMeta = awareness.meta.get(clientID);
+    const prevState = awareness.states.get(clientID);
+    const currClock = clientMeta === void 0 ? 0 : clientMeta.clock;
+    if (currClock < clock || currClock === clock && state === null && awareness.states.has(clientID)) {
+      if (state === null) {
+        if (clientID === awareness.clientID && awareness.getLocalState() != null) {
+          clock++;
+        } else {
+          awareness.states.delete(clientID);
+        }
+      } else {
+        awareness.states.set(clientID, state);
+      }
+      awareness.meta.set(clientID, {
+        clock,
+        lastUpdated: timestamp
+      });
+      if (clientMeta === void 0 && state !== null) {
+        added.push(clientID);
+      } else if (clientMeta !== void 0 && state === null) {
+        removed.push(clientID);
+      } else if (state !== null) {
+        if (!equalityDeep(state, prevState)) {
+          filteredUpdated.push(clientID);
+        }
+        updated.push(clientID);
+      }
+    }
+  }
+  if (added.length > 0 || filteredUpdated.length > 0 || removed.length > 0) {
+    awareness.emit("change", [{
+      added,
+      updated: filteredUpdated,
+      removed
+    }, origin]);
+  }
+  if (added.length > 0 || updated.length > 0 || removed.length > 0) {
+    awareness.emit("update", [{
+      added,
+      updated,
+      removed
+    }, origin]);
+  }
 };
 
 // node_modules/y-monaco/src/y-monaco.js
@@ -262842,38 +264675,539 @@ var MonacoBinding = class {
   }
 };
 
+// node_modules/lib0/broadcastchannel.js
+var channels = /* @__PURE__ */ new Map();
+var LocalStoragePolyfill = class {
+  /**
+   * @param {string} room
+   */
+  constructor(room) {
+    this.room = room;
+    this.onmessage = null;
+    this._onChange = (e) => e.key === room && this.onmessage !== null && this.onmessage({ data: fromBase64(e.newValue || "") });
+    onChange(this._onChange);
+  }
+  /**
+   * @param {ArrayBuffer} buf
+   */
+  postMessage(buf) {
+    varStorage.setItem(this.room, toBase64(createUint8ArrayFromArrayBuffer(buf)));
+  }
+  close() {
+    offChange(this._onChange);
+  }
+};
+var BC = typeof BroadcastChannel === "undefined" ? LocalStoragePolyfill : BroadcastChannel;
+var getChannel = (room) => setIfUndefined(channels, room, () => {
+  const subs = create4();
+  const bc = new BC(room);
+  bc.onmessage = (e) => subs.forEach((sub) => sub(e.data, "broadcastchannel"));
+  return {
+    bc,
+    subs
+  };
+});
+var subscribe = (room, f) => {
+  getChannel(room).subs.add(f);
+  return f;
+};
+var unsubscribe = (room, f) => {
+  const channel = getChannel(room);
+  const unsubscribed = channel.subs.delete(f);
+  if (unsubscribed && channel.subs.size === 0) {
+    channel.bc.close();
+    channels.delete(room);
+  }
+  return unsubscribed;
+};
+var publish = (room, data, origin = null) => {
+  const c = getChannel(room);
+  c.bc.postMessage(data);
+  c.subs.forEach((sub) => sub(data, origin));
+};
+
+// node_modules/y-protocols/sync.js
+var messageYjsSyncStep1 = 0;
+var messageYjsSyncStep2 = 1;
+var messageYjsUpdate = 2;
+var writeSyncStep1 = (encoder, doc2) => {
+  writeVarUint(encoder, messageYjsSyncStep1);
+  const sv = encodeStateVector(doc2);
+  writeVarUint8Array(encoder, sv);
+};
+var writeSyncStep2 = (encoder, doc2, encodedStateVector) => {
+  writeVarUint(encoder, messageYjsSyncStep2);
+  writeVarUint8Array(encoder, encodeStateAsUpdate(doc2, encodedStateVector));
+};
+var readSyncStep1 = (decoder, encoder, doc2) => writeSyncStep2(encoder, doc2, readVarUint8Array(decoder));
+var readSyncStep2 = (decoder, doc2, transactionOrigin, errorHandler2) => {
+  try {
+    applyUpdate2(doc2, readVarUint8Array(decoder), transactionOrigin);
+  } catch (error) {
+    if (errorHandler2 != null) errorHandler2(
+      /** @type {Error} */
+      error
+    );
+    console.error("Caught error while handling a Yjs update", error);
+  }
+};
+var writeUpdate = (encoder, update) => {
+  writeVarUint(encoder, messageYjsUpdate);
+  writeVarUint8Array(encoder, update);
+};
+var readUpdate = readSyncStep2;
+var readSyncMessage = (decoder, encoder, doc2, transactionOrigin, errorHandler2) => {
+  const messageType = readVarUint(decoder);
+  switch (messageType) {
+    case messageYjsSyncStep1:
+      readSyncStep1(decoder, encoder, doc2);
+      break;
+    case messageYjsSyncStep2:
+      readSyncStep2(decoder, doc2, transactionOrigin, errorHandler2);
+      break;
+    case messageYjsUpdate:
+      readUpdate(decoder, doc2, transactionOrigin, errorHandler2);
+      break;
+    default:
+      throw new Error("Unknown message type");
+  }
+  return messageType;
+};
+
+// node_modules/y-protocols/auth.js
+var messagePermissionDenied = 0;
+var readAuthMessage = (decoder, y, permissionDeniedHandler2) => {
+  switch (readVarUint(decoder)) {
+    case messagePermissionDenied:
+      permissionDeniedHandler2(y, readVarString(decoder));
+  }
+};
+
+// node_modules/lib0/url.js
+var encodeQueryParams = (params2) => map2(params2, (val, key) => `${encodeURIComponent(key)}=${encodeURIComponent(val)}`).join("&");
+
+// node_modules/y-websocket/src/y-websocket.js
+var messageSync = 0;
+var messageQueryAwareness = 3;
+var messageAwareness = 1;
+var messageAuth = 2;
+var messageHandlers = [];
+messageHandlers[messageSync] = (encoder, decoder, provider, emitSynced, _messageType) => {
+  writeVarUint(encoder, messageSync);
+  const syncMessageType = readSyncMessage(
+    decoder,
+    encoder,
+    provider.doc,
+    provider
+  );
+  if (emitSynced && syncMessageType === messageYjsSyncStep2 && !provider.synced) {
+    provider.synced = true;
+  }
+};
+messageHandlers[messageQueryAwareness] = (encoder, _decoder, provider, _emitSynced, _messageType) => {
+  writeVarUint(encoder, messageAwareness);
+  writeVarUint8Array(
+    encoder,
+    encodeAwarenessUpdate(
+      provider.awareness,
+      Array.from(provider.awareness.getStates().keys())
+    )
+  );
+};
+messageHandlers[messageAwareness] = (_encoder, decoder, provider, _emitSynced, _messageType) => {
+  applyAwarenessUpdate(
+    provider.awareness,
+    readVarUint8Array(decoder),
+    provider
+  );
+};
+messageHandlers[messageAuth] = (_encoder, decoder, provider, _emitSynced, _messageType) => {
+  readAuthMessage(
+    decoder,
+    provider.doc,
+    (_ydoc, reason) => permissionDeniedHandler(provider, reason)
+  );
+};
+var messageReconnectTimeout = 3e4;
+var permissionDeniedHandler = (provider, reason) => console.warn(`Permission denied to access ${provider.url}.
+${reason}`);
+var readMessage = (provider, buf, emitSynced) => {
+  const decoder = createDecoder(buf);
+  const encoder = createEncoder();
+  const messageType = readVarUint(decoder);
+  const messageHandler = provider.messageHandlers[messageType];
+  if (
+    /** @type {any} */
+    messageHandler
+  ) {
+    messageHandler(encoder, decoder, provider, emitSynced, messageType);
+  } else {
+    console.error("Unable to compute message");
+  }
+  return encoder;
+};
+var defaultShouldReconnect = (event) => !(event.code >= 4400 && event.code < 4500);
+var closeWebsocketConnection = (provider, ws2, event) => {
+  if (ws2 !== null && ws2 === provider.ws) {
+    provider.emit("connection-close", [event, provider]);
+    provider.ws = null;
+    ws2.onmessage = null;
+    ws2.onopen = null;
+    ws2.onclose = null;
+    ws2.onerror = () => {
+    };
+    ws2.close();
+    provider.wsconnecting = false;
+    if (provider.wsconnected) {
+      provider.wsconnected = false;
+      provider.synced = false;
+      removeAwarenessStates(
+        provider.awareness,
+        Array.from(provider.awareness.getStates().keys()).filter(
+          (client) => client !== provider.doc.clientID
+        ),
+        provider
+      );
+      provider.emit("status", [{
+        status: "disconnected"
+      }]);
+    }
+    provider.wsUnsuccessfulReconnects++;
+    let terminalClose = null;
+    if (event != null && !provider.shouldReconnect(event, provider)) {
+      provider.shouldConnect = false;
+      terminalClose = { code: event.code, reason: event.reason };
+    }
+    setTimeout(
+      setupWS,
+      min(
+        pow(2, provider.wsUnsuccessfulReconnects) * 100,
+        provider.maxBackoffTime
+      ),
+      provider
+    );
+    if (terminalClose !== null) {
+      provider.emit("closed", [terminalClose, provider]);
+    }
+  }
+};
+var setupWS = (provider) => {
+  if (provider.shouldConnect && provider.ws === null) {
+    const websocket = new provider._WS(provider.url, provider.protocols);
+    websocket.binaryType = "arraybuffer";
+    provider.ws = websocket;
+    provider.wsconnecting = true;
+    provider.wsconnected = false;
+    provider.synced = false;
+    websocket.onmessage = (event) => {
+      if (provider.ws !== websocket) return;
+      provider.wsLastMessageReceived = getUnixTime();
+      const encoder = readMessage(provider, new Uint8Array(event.data), true);
+      if (length(encoder) > 1) {
+        websocket.send(toUint8Array(encoder));
+      }
+    };
+    websocket.onerror = (event) => {
+      if (provider.ws !== websocket) return;
+      provider.emit("connection-error", [event, provider]);
+    };
+    websocket.onclose = (event) => {
+      closeWebsocketConnection(provider, websocket, event);
+    };
+    websocket.onopen = () => {
+      if (provider.ws !== websocket) return;
+      provider.wsLastMessageReceived = getUnixTime();
+      provider.wsconnecting = false;
+      provider.wsconnected = true;
+      provider.emit("status", [{
+        status: "connected"
+      }]);
+      const encoder = createEncoder();
+      writeVarUint(encoder, messageSync);
+      writeSyncStep1(encoder, provider.doc);
+      websocket.send(toUint8Array(encoder));
+      if (provider.awareness.getLocalState() !== null) {
+        const encoderAwarenessState = createEncoder();
+        writeVarUint(encoderAwarenessState, messageAwareness);
+        writeVarUint8Array(
+          encoderAwarenessState,
+          encodeAwarenessUpdate(provider.awareness, [
+            provider.doc.clientID
+          ])
+        );
+        websocket.send(toUint8Array(encoderAwarenessState));
+      }
+    };
+    provider.emit("status", [{
+      status: "connecting"
+    }]);
+  }
+};
+var broadcastMessage = (provider, buf) => {
+  const ws2 = provider.ws;
+  if (provider.wsconnected && ws2 && ws2.readyState === ws2.OPEN) {
+    ws2.send(buf);
+  }
+  if (provider.bcconnected) {
+    publish(provider.bcChannel, buf, provider);
+  }
+};
+var WebsocketProvider = class extends ObservableV2 {
+  /**
+   * @param {string} serverUrl
+   * @param {string} roomname
+   * @param {Y.Doc} doc
+   * @param {object} opts
+   * @param {boolean} [opts.connect]
+   * @param {awarenessProtocol.Awareness} [opts.awareness]
+   * @param {Object<string,string>} [opts.params] specify url parameters
+   * @param {Array<string>} [opts.protocols] specify websocket protocols
+   * @param {typeof WebSocket} [opts.WebSocketPolyfill] Optionall provide a WebSocket polyfill
+   * @param {number} [opts.resyncInterval] Request server state every `resyncInterval` milliseconds
+   * @param {number} [opts.maxBackoffTime] Maximum amount of time to wait before trying to reconnect (we try to reconnect using exponential backoff)
+   * @param {boolean} [opts.disableBc] Disable cross-tab BroadcastChannel communication
+   * @param {(event: CloseEvent, provider: WebsocketProvider) => boolean} [opts.shouldReconnect] Decide whether to reconnect after the server closed the connection. By default, close codes in the 4400-4499 range are permanent - we stop reconnecting and emit a `closed` event. This is never called for connections that were closed locally (e.g. via `provider.disconnect()`).
+   */
+  constructor(serverUrl, roomname, doc2, {
+    connect = true,
+    awareness = new Awareness(doc2),
+    params: params2 = {},
+    protocols = [],
+    WebSocketPolyfill = WebSocket,
+    resyncInterval = -1,
+    maxBackoffTime = 2500,
+    disableBc = false,
+    shouldReconnect = defaultShouldReconnect
+  } = {}) {
+    super();
+    while (serverUrl[serverUrl.length - 1] === "/") {
+      serverUrl = serverUrl.slice(0, serverUrl.length - 1);
+    }
+    this.serverUrl = serverUrl;
+    this.bcChannel = serverUrl + "/" + roomname;
+    this.maxBackoffTime = maxBackoffTime;
+    this.shouldReconnect = shouldReconnect;
+    this.params = params2;
+    this.protocols = protocols;
+    this.roomname = roomname;
+    this.doc = doc2;
+    this._WS = WebSocketPolyfill;
+    this.awareness = awareness;
+    this.wsconnected = false;
+    this.wsconnecting = false;
+    this.bcconnected = false;
+    this.disableBc = disableBc;
+    this.wsUnsuccessfulReconnects = 0;
+    this.messageHandlers = messageHandlers.slice();
+    this._synced = false;
+    this.ws = null;
+    this.wsLastMessageReceived = 0;
+    this.shouldConnect = connect;
+    this._resyncInterval = 0;
+    if (resyncInterval > 0) {
+      this._resyncInterval = /** @type {any} */
+      setInterval(() => {
+        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+          const encoder = createEncoder();
+          writeVarUint(encoder, messageSync);
+          writeSyncStep1(encoder, doc2);
+          this.ws.send(toUint8Array(encoder));
+        }
+      }, resyncInterval);
+    }
+    this._bcSubscriber = (data, origin) => {
+      if (origin !== this) {
+        const encoder = readMessage(this, new Uint8Array(data), false);
+        if (length(encoder) > 1) {
+          publish(this.bcChannel, toUint8Array(encoder), this);
+        }
+      }
+    };
+    this._updateHandler = (update, origin) => {
+      if (origin !== this) {
+        const encoder = createEncoder();
+        writeVarUint(encoder, messageSync);
+        writeUpdate(encoder, update);
+        broadcastMessage(this, toUint8Array(encoder));
+      }
+    };
+    this.doc.on("update", this._updateHandler);
+    this._awarenessUpdateHandler = ({ added, updated, removed }, _origin) => {
+      const changedClients = added.concat(updated).concat(removed);
+      const encoder = createEncoder();
+      writeVarUint(encoder, messageAwareness);
+      writeVarUint8Array(
+        encoder,
+        encodeAwarenessUpdate(awareness, changedClients)
+      );
+      broadcastMessage(this, toUint8Array(encoder));
+    };
+    this._exitHandler = () => {
+      removeAwarenessStates(
+        this.awareness,
+        [doc2.clientID],
+        "app closed"
+      );
+    };
+    if (isNode && typeof process !== "undefined") {
+      process.on("exit", this._exitHandler);
+    }
+    awareness.on("update", this._awarenessUpdateHandler);
+    this._checkInterval = /** @type {any} */
+    setInterval(() => {
+      if (this.wsconnected && messageReconnectTimeout < getUnixTime() - this.wsLastMessageReceived) {
+        closeWebsocketConnection(
+          this,
+          /** @type {WebSocket} */
+          this.ws,
+          null
+        );
+      }
+    }, messageReconnectTimeout / 10);
+    if (connect) {
+      this.connect();
+    }
+  }
+  get url() {
+    const encodedParams = encodeQueryParams(this.params);
+    return this.serverUrl + "/" + this.roomname + (encodedParams.length === 0 ? "" : "?" + encodedParams);
+  }
+  /**
+   * @type {boolean}
+   */
+  get synced() {
+    return this._synced;
+  }
+  set synced(state) {
+    if (this._synced !== state) {
+      this._synced = state;
+      if (state) {
+        this.wsUnsuccessfulReconnects = 0;
+      }
+      this.emit("synced", [state]);
+      this.emit("sync", [state]);
+    }
+  }
+  destroy() {
+    if (this._resyncInterval !== 0) {
+      clearInterval(this._resyncInterval);
+    }
+    clearInterval(this._checkInterval);
+    this.disconnect();
+    if (isNode && typeof process !== "undefined") {
+      process.off("exit", this._exitHandler);
+    }
+    this.awareness.off("update", this._awarenessUpdateHandler);
+    this.doc.off("update", this._updateHandler);
+    super.destroy();
+  }
+  connectBc() {
+    if (this.disableBc) {
+      return;
+    }
+    if (!this.bcconnected) {
+      subscribe(this.bcChannel, this._bcSubscriber);
+      this.bcconnected = true;
+    }
+    const encoderSync = createEncoder();
+    writeVarUint(encoderSync, messageSync);
+    writeSyncStep1(encoderSync, this.doc);
+    publish(this.bcChannel, toUint8Array(encoderSync), this);
+    const encoderState = createEncoder();
+    writeVarUint(encoderState, messageSync);
+    writeSyncStep2(encoderState, this.doc);
+    publish(this.bcChannel, toUint8Array(encoderState), this);
+    const encoderAwarenessQuery = createEncoder();
+    writeVarUint(encoderAwarenessQuery, messageQueryAwareness);
+    publish(
+      this.bcChannel,
+      toUint8Array(encoderAwarenessQuery),
+      this
+    );
+    const encoderAwarenessState = createEncoder();
+    writeVarUint(encoderAwarenessState, messageAwareness);
+    writeVarUint8Array(
+      encoderAwarenessState,
+      encodeAwarenessUpdate(this.awareness, [
+        this.doc.clientID
+      ])
+    );
+    publish(
+      this.bcChannel,
+      toUint8Array(encoderAwarenessState),
+      this
+    );
+  }
+  disconnectBc() {
+    const encoder = createEncoder();
+    writeVarUint(encoder, messageAwareness);
+    writeVarUint8Array(
+      encoder,
+      encodeAwarenessUpdate(this.awareness, [
+        this.doc.clientID
+      ], /* @__PURE__ */ new Map())
+    );
+    broadcastMessage(this, toUint8Array(encoder));
+    if (this.bcconnected) {
+      unsubscribe(this.bcChannel, this._bcSubscriber);
+      this.bcconnected = false;
+    }
+  }
+  disconnect() {
+    this.shouldConnect = false;
+    this.disconnectBc();
+    if (this.ws !== null) {
+      closeWebsocketConnection(this, this.ws, null);
+    }
+  }
+  connect() {
+    this.shouldConnect = true;
+    if (!this.wsconnected && this.ws === null) {
+      setupWS(this);
+      this.connectBc();
+    }
+  }
+};
+
 // frontend_src/collaboration/collaborative_editor.js
 globalThis.MonacoEnvironment = {
   getWorker(_workerId, _label) {
     return new Worker(
       new URL("./editor.worker.js", import.meta.url),
-      {
-        type: "module"
-      }
+      { type: "module" }
     );
   }
 };
 function createCollaborativeEditor({
   container,
-  initialContent = "",
-  language: language82 = "plaintext"
+  language: language82 = "plaintext",
+  fileId = 1,
+  readOnly = false
 }) {
   if (!container) {
-    throw new Error("A Monaco editor container is required.");
+    throw new Error("Monaco editor container was not found.");
   }
   const ydoc = new Doc();
   const ytext = ydoc.getText("monaco");
-  if (initialContent && ytext.length === 0) {
-    ytext.insert(0, initialContent);
-  }
-  const model = editor.createModel(
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  const websocketUrl = `${protocol}//${window.location.host}/ws/collaboration/files/${fileId}/`;
+  const provider = new WebsocketProvider(
+    websocketUrl,
     "",
-    language82
+    ydoc,
+    {
+      connect: true,
+      maxBackoffTime: 1e4
+    }
   );
+  const model = editor.createModel("", language82);
   const editor2 = editor.create(container, {
     model,
     theme: "vs-dark",
     automaticLayout: true,
+    // Permission control
+    readOnly,
+    domReadOnly: readOnly,
     minimap: {
       enabled: false
     },
@@ -262894,19 +265228,52 @@ function createCollaborativeEditor({
     model,
     /* @__PURE__ */ new Set([editor2])
   );
-  console.log("Collaborative editor initialized.");
-  console.log("Yjs document ID:", ydoc.clientID);
+  let synced = false;
+  provider.on("status", (event) => {
+    console.log(
+      `[DEVTRACE] Collaboration connection: ${event.status}`
+    );
+  });
+  provider.on("sync", (isSynced) => {
+    synced = isSynced;
+    console.log(
+      `[DEVTRACE] Collaboration sync: ${synced ? "complete" : "pending"}`
+    );
+  });
+  provider.on("connection-error", (event) => {
+    console.error(
+      "[DEVTRACE] Collaboration connection error:",
+      event
+    );
+  });
+  provider.on("connection-close", (event) => {
+    synced = false;
+    console.warn(
+      "[DEVTRACE] Collaboration connection closed:",
+      event
+    );
+  });
   return {
     editor: editor2,
     model,
     ydoc,
     ytext,
+    provider,
+    getContent() {
+      return ytext.toString();
+    },
+    getStateAsUpdate() {
+      return encodeStateAsUpdate(ydoc);
+    },
+    isSynced() {
+      return synced;
+    },
     destroy() {
+      provider.destroy();
       binding.destroy();
       editor2.dispose();
       model.dispose();
       ydoc.destroy();
-      console.log("Collaborative editor destroyed.");
     }
   };
 }

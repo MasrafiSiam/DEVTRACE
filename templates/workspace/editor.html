@@ -9,13 +9,13 @@
     <title>{{ project.name }} | DEVTRACE</title>
 
     <link rel="stylesheet" href="{% static 'workspace/css/editor.css' %}">
+    <link rel="stylesheet" href="{% static 'collaboration/js/collaborative_editor.css' %}">
 </head>
 
 <body>
 
     <!-- TOP NAVIGATION -->
     <header class="topbar">
-
         <div class="brand">
             <span class="brand-mark">&lt;/&gt;</span>
 
@@ -29,7 +29,6 @@
             <span class="status-dot"></span>
             <span id="save-status">Ready</span>
         </div>
-
     </header>
 
 
@@ -40,11 +39,11 @@
         data-create-url="{% url 'workspace:create_file' project.id %}"
         data-save-url-template="{% url 'workspace:save_file' project.id 0 %}"
         data-ai-url-template="{% url 'workspace:ai_assistant' project.id 0 %}"
-        data-delete-url-template="{%url 'workspace:delete_file' project.id 0 %}"
+        data-delete-url-template="{% url 'workspace:delete_file' project.id 0 %}"
         data-project-id="{{ project.id }}"
         data-chat-user="{{ request.user.username }}"
+        data-can-edit="{{ can_edit|yesno:'true,false' }}"
     >
-
 
         <!-- LEFT: FILE EXPLORER -->
         <aside class="panel explorer-panel">
@@ -52,14 +51,16 @@
             <div class="panel-heading">
                 <h2>EXPLORER</h2>
 
-                <button
-                    id="new-file-button"
-                    class="icon-button"
-                    type="button"
-                    title="Create new file"
-                >
-                    +
-                </button>
+                {% if can_edit %}
+                    <button
+                        id="new-file-button"
+                        class="icon-button"
+                        type="button"
+                        title="Create new file"
+                    >
+                        +
+                    </button>
+                {% endif %}
             </div>
 
 
@@ -69,35 +70,36 @@
             </div>
 
 
-            <!-- NEW FILE FORM -->
-            <form
-                id="new-file-form"
-                class="new-file-form"
-                hidden
-            >
-                {% csrf_token %}
-
-                <input
-                    id="new-file-path"
-                    type="text"
-                    placeholder="example.py"
-                    maxlength="255"
-                    autocomplete="off"
-                    required
+            <!-- NEW FILE FORM: EDITORS ONLY -->
+            {% if can_edit %}
+                <form
+                    id="new-file-form"
+                    class="new-file-form"
+                    hidden
                 >
+                    {% csrf_token %}
 
-                <div class="form-actions">
-                    <button type="submit">Create</button>
-
-                    <button
-                        id="cancel-new-file"
-                        type="button"
+                    <input
+                        id="new-file-path"
+                        type="text"
+                        placeholder="example.py"
+                        maxlength="255"
+                        autocomplete="off"
+                        required
                     >
-                        Cancel
-                    </button>
-                </div>
 
-            </form>
+                    <div class="form-actions">
+                        <button type="submit">Create</button>
+
+                        <button
+                            id="cancel-new-file"
+                            type="button"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            {% endif %}
 
 
             <!-- FILE LIST -->
@@ -107,33 +109,29 @@
 
                     <div class="file-item-row">
 
-                        <!-- OPEN FILE BUTTON -->
                         <button
                             class="file-item{% if selected_file.id == file.id %} active{% endif %}"
                             type="button"
                             data-file-id="{{ file.id }}"
                             data-file-path="{{ file.path }}"
-                            data-file-url="{% url 'workspace:editor' project.id%}?file={{ file.id }}"
+                            data-file-url="{% url 'workspace:editor' project.id %}?file={{ file.id }}"
                         >
-
                             <span class="file-icon">{ }</span>
-
                             <span>{{ file.path }}</span>
-
                         </button>
 
-
-                        <!-- DELETE FILE BUTTON -->
-                        <button
-                            class="delete-file-button"
-                            type="button"
-                            data-file-id="{{ file.id }}"
-                            data-file-path="{{ file.path }}"
-                            title="Delete file"
-                            aria-label="Delete {{ file.path }}"
-                        >
-                            &times;
-                        </button>
+                        {% if can_edit %}
+                            <button
+                                class="delete-file-button"
+                                type="button"
+                                data-file-id="{{ file.id }}"
+                                data-file-path="{{ file.path }}"
+                                title="Delete file"
+                                aria-label="Delete {{ file.path }}"
+                            >
+                                &times;
+                            </button>
+                        {% endif %}
 
                     </div>
 
@@ -155,14 +153,12 @@
         </aside>
 
 
-
         <!-- CENTER: CODE EDITOR -->
         <section class="panel editor-panel">
 
             <div class="editor-toolbar">
 
                 <div class="file-tab">
-
                     <span class="file-icon">{ }</span>
 
                     <span id="current-file-name">
@@ -180,7 +176,6 @@
                     >
                         ●
                     </span>
-
                 </div>
 
 
@@ -188,7 +183,7 @@
                     id="save-button"
                     class="primary-button"
                     type="button"
-                    {% if not selected_file %}disabled{% endif %}
+                    {% if not selected_file or not can_edit %}disabled{% endif %}
                 >
                     Save file
                 </button>
@@ -196,7 +191,7 @@
             </div>
 
 
-            <!-- MONACO EDITOR -->
+            <!-- COLLABORATIVE MONACO EDITOR -->
             {% if selected_file %}
 
                 <div id="monaco-editor"></div>
@@ -231,12 +226,11 @@
         </section>
 
 
-
-        <!-- RIGHT: AI ASSISTANT -->
         <!-- RIGHT: AI ASSISTANT + TEAM CHAT -->
         <aside class="panel ai-panel right-panel">
 
             <div class="right-tabs" role="tablist">
+
                 <button
                     class="right-tab active"
                     type="button"
@@ -257,6 +251,7 @@
                     &#128172; Chat
                     <span id="chat-badge" class="chat-badge" hidden></span>
                 </button>
+
             </div>
 
 
@@ -266,14 +261,12 @@
                 <div class="panel-heading ai-heading">
 
                     <div class="ai-title">
-
                         <span class="ai-symbol">🌐︎</span>
 
                         <div>
                             <h2>AI ASSISTANT</h2>
                             <p>Code review &amp; suggestions</p>
                         </div>
-
                     </div>
 
                     <span class="ai-provider-label">
@@ -293,6 +286,7 @@
                         id="ai-prompt"
                         placeholder="Explain this code, find a bug, or add a feature..."
                         rows="4"
+                        {% if not can_edit %}disabled{% endif %}
                     ></textarea>
 
 
@@ -302,7 +296,7 @@
                             id="review-button"
                             class="secondary-button"
                             type="button"
-                            {% if not selected_file %}disabled{% endif %}
+                            {% if not selected_file or not can_edit %}disabled{% endif %}
                         >
                             Review code
                         </button>
@@ -311,7 +305,7 @@
                             id="suggest-button"
                             class="primary-button"
                             type="button"
-                            {% if not selected_file %}disabled{% endif %}
+                            {% if not selected_file or not can_edit %}disabled{% endif %}
                         >
                             Suggest code
                         </button>
@@ -324,7 +318,11 @@
                         class="ai-status"
                         role="status"
                     >
-                        Select a file to begin.
+                        {% if not can_edit %}
+                            Viewer access: editing is disabled.
+                        {% else %}
+                            Select a file to begin.
+                        {% endif %}
                     </div>
 
 
@@ -394,9 +392,11 @@
 
 
                 <div id="chat-list" class="chat-list" aria-live="polite">
+
                     <p id="chat-empty" class="chat-empty">
                         No messages yet. Say hi to your team.
                     </p>
+
                 </div>
 
 
@@ -423,7 +423,6 @@
     </main>
 
 
-
     <!-- INITIAL DATA FROM DJANGO -->
 
     {{ selected_file.content|default:""|json_script:"initial-code" }}
@@ -433,18 +432,16 @@
     {{ selected_file.id|default:""|json_script:"initial-file-id" }}
 
 
-    
     <script>
         window.editorCSRFToken = "{{ csrf_token }}";
     </script>
 
 
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
-
-
-    
-    <script src="{% static 'workspace/js/editor.js' %}"></script>
+    <!-- WORKSPACE ENTRY POINT -->
+    <script
+        type="module"
+        src="{% static 'workspace/js/editor.js' %}"
+    ></script>
 
 </body>
 </html>

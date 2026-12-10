@@ -1,0 +1,1 @@
+from collaboration.consumers import ProjectFileConsumer
