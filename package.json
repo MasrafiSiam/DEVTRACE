@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/MasrafiSiam/DEVTRACE#readme",
   "dependencies": {
+    "esbuild": "^0.28.2",
     "monaco-editor": "^0.58.0",
     "y-monaco": "^0.1.6",
     "y-protocols": "^1.0.7",

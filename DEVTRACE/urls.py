@@ -20,6 +20,9 @@ from accounts import views as account_views
 from django.conf import settings
 from django.conf.urls.static import static
 
+#temp
+from collaboration import views as cv
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("accounts/", include("accounts.urls")),
@@ -27,6 +30,7 @@ urlpatterns = [
     path("workspace/", include("workspace.urls")),
     path("projects/", include("projects.urls")),
     path("messaging/", include("messaging.urls")),
+    path("collaboration-test/", cv.test_collaborative_editor, name="collaboration-test",)
 ]
 
 if settings.DEBUG:
