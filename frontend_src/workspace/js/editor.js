@@ -1,6 +1,15 @@
+
 import "./team_chat.js";
 import { readResponse } from "./utils.js";
 
+import {
+    createCollaborativeEditor,
+    createDiffViewer,
+} from "../../collaboration/collaborative_editor.js";
+
+import {
+  initializeSidebar,
+} from "./sidebar/index.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   // DOM ELEMENTS
@@ -9,15 +18,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!workspaceLayout) return;
 
+  const canEdit = workspaceLayout.dataset.canEdit === "true";
+
+  const currentUser = {
+    id: workspaceLayout.dataset.userId,
+    name: workspaceLayout.dataset.username || "Anonymous",
+    role: workspaceLayout.dataset.userRole || "viewer",
+  };
+
   const fileList = document.getElementById("file-list");
   const newFileButton = document.getElementById("new-file-button");
   const newFileForm = document.getElementById("new-file-form");
   const newFilePath = document.getElementById("new-file-path");
   const cancelNewFile = document.getElementById("cancel-new-file");
 
-  const currentFileName = document.getElementById("current-file-name");
   const dirtyIndicator = document.getElementById("dirty-indicator");
-  const saveButton = document.getElementById("save-button");
 
   const aiPrompt = document.getElementById("ai-prompt");
   const reviewButton = document.getElementById("review-button");
@@ -42,15 +57,17 @@ document.addEventListener("DOMContentLoaded", () => {
     ? JSON.parse(initialPathElement.textContent)
     : "";
 
-  const initialFileId = initialIdElement
+  const initialId = initialIdElement
     ? JSON.parse(initialIdElement.textContent)
     : null;
 
-  let currentFileId = initialFileId || null;
+  let currentFileId = initialId || null;
   let currentFilePath = initialPath || "";
-  let lastSavedContent = initialCode || "";
+  let lastCommittedContent = initialCode || "";
 
   let editor = null;
+  let collaborativeEditor = null;
+
   let pendingSuggestion = "";
   let requestInProgress = false;
 
@@ -58,7 +75,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const editorUrl = workspaceLayout.dataset.editorUrl;
   const createFileUrl = workspaceLayout.dataset.createUrl;
-  const saveUrlTemplate = workspaceLayout.dataset.saveUrlTemplate;
+  const commitUrlTemplate = workspaceLayout.dataset.commitUrlTemplate;
+  const historyUrlTemplate = workspaceLayout.dataset.historyUrlTemplate;
+  const versionUrlTemplate = workspaceLayout.dataset.versionUrlTemplate;
   const aiUrlTemplate = workspaceLayout.dataset.aiUrlTemplate;
   const deleteUrlTemplate = workspaceLayout.dataset.deleteUrlTemplate;
 
@@ -77,8 +96,19 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  function getSaveUrl(fileId) {
-    return buildFileUrl(saveUrlTemplate, fileId);
+  function getCommitUrl(fileId) {
+    return buildFileUrl(commitUrlTemplate, fileId);
+  }
+
+  function getHistoryUrl(fileId) {
+    return buildFileUrl(historyUrlTemplate, fileId);
+  }
+
+  function getVersionUrl(fileId, versionId) {
+    return buildFileUrl(versionUrlTemplate, fileId).replace(
+      "/versions/0/",
+      `/versions/${encodeURIComponent(versionId)}/`
+    );
   }
 
   function getAIUrl(fileId) {
@@ -146,100 +176,310 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // PERMISSION-BASED UI
+
+  function applyPermissions() {
+    if (canEdit) return;
+
+    if (newFileButton) {
+      newFileButton.disabled = true;
+      newFileButton.hidden = true;
+    }
+
+    if (newFileForm) {
+      newFileForm.hidden = true;
+    }
+
+    if (newFilePath) {
+      newFilePath.disabled = true;
+    }
+
+    const commitMessage = document.getElementById("commit-message");
+    const commitButton = document.getElementById("commit-button");
+    const discardButton = document.getElementById("discard-button");
+
+    if (commitMessage) commitMessage.disabled = true;
+    if (commitButton) commitButton.disabled = true;
+    if (discardButton) discardButton.disabled = true;
+
+    if (reviewButton) reviewButton.disabled = true;
+    if (suggestButton) suggestButton.disabled = true;
+    if (aiPrompt) aiPrompt.disabled = true;
+    if (importButton) importButton.disabled = true;
+
+    if (fileList) {
+      fileList.querySelectorAll(".delete-file-button").forEach((button) => {
+        button.disabled = true;
+        button.hidden = true;
+      });
+    }
+
+    showStatus(aiStatus, "Viewer access: editing is disabled.");
+  }
+
   // EDITOR DIRTY STATE
 
   function isEditorDirty() {
-    return Boolean(editor && editor.getValue() !== lastSavedContent);
+    return Boolean(
+      editor && editor.getValue() !== lastCommittedContent
+    );
   }
+
+  let sidebar = null;
 
   function updateDirtyState() {
     const dirty = isEditorDirty();
 
     if (dirtyIndicator) {
       dirtyIndicator.hidden = !dirty;
-      dirtyIndicator.textContent = dirty ? "● Unsaved" : "";
+      dirtyIndicator.textContent = dirty ? "● Uncommitted" : "";
       dirtyIndicator.dataset.state = dirty ? "dirty" : "saved";
     }
 
-    if (saveButton) {
-      saveButton.disabled = !currentFileId || !dirty;
+    if (sidebar) {
+      sidebar.sourceControl.updateCommitUi();
     }
   }
 
-  // MONACO EDITOR
+  // COLLABORATION TOASTS
+
+  function showCollabToast(message, color) {
+    const host = document.querySelector(".editor-panel");
+
+    if (!host) return;
+
+    let stack = document.getElementById("collab-toasts");
+
+    if (!stack) {
+      stack = document.createElement("div");
+      stack.id = "collab-toasts";
+      stack.className = "collab-toasts";
+      stack.setAttribute("aria-live", "polite");
+      host.appendChild(stack);
+    }
+
+    const toast = document.createElement("div");
+
+    toast.className = "collab-toast";
+    toast.style.setProperty("--user-color", color || "#38BDF8");
+    toast.textContent = message;
+
+    stack.appendChild(toast);
+
+    while (stack.children.length > 3) {
+      stack.firstElementChild.remove();
+    }
+
+    setTimeout(() => {
+      toast.classList.add("leaving");
+      setTimeout(() => toast.remove(), 300);
+    }, 4000);
+  }
+
+  // COLLABORATIVE MONACO EDITOR
 
   function initializeMonaco() {
-    if (!window.require) {
-      showStatus(
-        document.getElementById("ai-status"),
-        "Monaco Editor could not load. Check your internet connection and refresh."
-      );
+    const editorContainer = document.getElementById("monaco-editor");
 
+    if (!editorContainer || !currentFileId) {
       return;
     }
 
-    window.require.config({
-      paths: {
-        vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs",
-      },
-    });
+    try {
+      collaborativeEditor = createCollaborativeEditor({
+        container: editorContainer,
+        language: getLanguageFromPath(currentFilePath),
+        fileId: currentFileId,
+        readOnly: !canEdit,
+        user: currentUser,
+      });
 
-    window.require(
-      ["vs/editor/editor.main"],
+      editor = collaborativeEditor.editor;
 
-      () => {
-        const editorContainer = document.getElementById("monaco-editor");
+      // Initialize sidebar after the collaborative editor exists.
+      sidebar = initializeSidebar({
+        workspaceLayout,
+        canEdit,
 
-        if (!editorContainer) return;
+        fileList,
+        newFileButton,
+        newFileForm,
+        newFilePath,
+        cancelNewFile,
 
-        editor = monaco.editor.create(editorContainer, {
-          value: initialCode || "",
-          language: getLanguageFromPath(currentFilePath),
-          theme: "vs-dark",
-          automaticLayout: true,
+        createFileUrl,
+        deleteUrlTemplate,
+        editorUrl,
+        csrfToken,
+        getDeleteUrl,
 
-          minimap: {
-            enabled: false,
-          },
+        currentFileId,
+        currentFilePath,
 
-          fontSize: 14,
-          fontFamily: "Consolas, 'Courier New', monospace",
-          tabSize: 4,
-          insertSpaces: true,
-          wordWrap: "on",
-          scrollBeyondLastLine: false,
-          renderLineHighlight: "all",
+        commitUrlTemplate,
+        historyUrlTemplate,
+        versionUrlTemplate,
+        getCommitUrl,
+        getHistoryUrl,
+        getVersionUrl,
 
-          padding: {
-            top: 12,
-            bottom: 12,
-          },
-        });
+        editor,
+        collaborativeEditor,
 
-        editor.onDidChangeModelContent(() => {
-          updateDirtyState();
-          updateCursorPosition();
-        });
+        getLanguageFromPath,
 
-        editor.onDidChangeCursorPosition(() => {
-          updateCursorPosition();
-        });
+        getLastCommittedContent: () => lastCommittedContent,
+        setLastCommittedContent: (content) => {
+          lastCommittedContent = content;
+        },
 
-        updateLanguageLabel();
+        isEditorDirty,
+        updateDirtyState,
+        showStatus,
+        aiStatus,
+        showCollabToast,
+      });
+
+      // COLLABORATION EVENTS
+
+      collaborativeEditor.on(
+        "presence",
+        (collaborators) => {
+          sidebar.people.renderPresence(collaborators);
+        }
+      );
+
+      collaborativeEditor.on("connection", (state) => {
+        const saveStatus = document.getElementById("save-status");
+        const topbarStatus = document.querySelector(".topbar-status");
+
+        const connectionText = {
+          connected: "Live",
+          connecting: "Connecting…",
+          disconnected: "Offline — reconnecting…",
+        };
+
+        const key = connectionText[state.status]
+          ? state.status
+          : "connecting";
+
+        let text = connectionText[key];
+
+        if (key === "connected" && !state.synced) {
+          text = "Syncing…";
+        }
+
+        if (saveStatus) {
+          saveStatus.textContent = text;
+        }
+
+        if (topbarStatus) {
+          topbarStatus.dataset.state =
+            key === "connected" && state.synced
+              ? "live"
+              : key;
+        }
+
+        const presencePanel = document.getElementById(
+          "collaborator-presence"
+        );
+
+        if (presencePanel) {
+          presencePanel.dataset.connection = key;
+        }
+      });
+
+      collaborativeEditor.on("peer", ({ type, user }) => {
+        showCollabToast(
+          type === "join"
+            ? `${user.name} joined`
+            : `${user.name} left`,
+          user.color
+        );
+      });
+
+      collaborativeEditor.on(
+        "committed",
+        ({ user, hash, fresh, message }) => {
+          if (!editor) return;
+
+          const current = editor.getValue();
+
+          if (collaborativeEditor.hashContent(current) === hash) {
+            lastCommittedContent = current;
+            updateDirtyState();
+          }
+
+          if (fresh) {
+            showCollabToast(
+              message
+                ? `${user.name} committed: ${message}`
+                : `${user.name} committed this file`,
+              user.color
+            );
+
+            sidebar.loadHistory();
+          }
+        }
+      );
+
+      // Initial collaborator state.
+      sidebar.people.renderPresence(
+        collaborativeEditor.getCollaborators()
+      );
+
+      // Initial connection state.
+      const state = collaborativeEditor.getConnectionState();
+
+      const saveStatus = document.getElementById("save-status");
+
+      if (saveStatus) {
+        saveStatus.textContent =
+          state.status === "connected"
+            ? state.synced
+              ? "Live"
+              : "Syncing…"
+            : state.status === "disconnected"
+              ? "Offline — reconnecting…"
+              : "Connecting…";
+      }
+
+      // EDITOR EVENTS
+
+      editor.onDidChangeModelContent(() => {
         updateDirtyState();
         updateCursorPosition();
-      },
+      });
 
-      (error) => {
-        console.error("Monaco failed to load:", error);
+      editor.onDidChangeCursorPosition(() => {
+        updateCursorPosition();
+      });
 
-        showStatus(
-          document.getElementById("ai-status"),
-          "Unable to load Monaco Editor. Refresh the page and try again."
-        );
-      }
-    );
+      updateLanguageLabel();
+      updateDirtyState();
+      updateCursorPosition();
+
+      console.log(
+        `[DEVTRACE] Collaborative editor initialized. Mode: ${
+          canEdit ? "Editor" : "Viewer"
+        }`
+      );
+
+    } catch (error) {
+      console.error(
+        "[DEVTRACE] Collaborative editor initialization failed:",
+        error
+      );
+
+      showStatus(
+        aiStatus,
+        "Unable to initialize the collaborative editor. Check the browser console.",
+        "error"
+      );
+    }
   }
+
+  // CURSOR POSITION
 
   function updateCursorPosition() {
     if (!editor) return;
@@ -250,271 +490,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const position = editor.getPosition();
 
-    if (position) {
-      cursorPosition.textContent =
+    if (!position) return;
+
+    cursorPosition.textContent =
+      `Ln ${position.lineNumber}, Col ${position.column}`;
+
+    const selfCursor = document.querySelector(
+      ".person-card.is-self .person-cursor"
+    );
+
+    if (selfCursor) {
+      selfCursor.textContent =
         `Ln ${position.lineNumber}, Col ${position.column}`;
     }
-  }
-
-  // FILE CREATION
-
-  if (newFileButton && newFileForm) {
-    newFileButton.addEventListener("click", () => {
-      const isHidden = newFileForm.hidden;
-
-      newFileForm.hidden = !isHidden;
-
-      if (isHidden && newFilePath) {
-        newFilePath.focus();
-      }
-    });
-  }
-
-  // CANCEL NEW FILE FORM
-
-  if (cancelNewFile && newFileForm) {
-    cancelNewFile.addEventListener("click", () => {
-      newFileForm.hidden = true;
-
-      if (newFilePath) {
-        newFilePath.value = "";
-      }
-    });
-  }
-
-  // CREATE NEW FILE
-
-  if (newFileForm) {
-    newFileForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      if (!newFilePath || !createFileUrl) return;
-
-      const path = newFilePath.value.trim();
-
-      if (!path) {
-        showStatus(aiStatus, "Enter a file path first.");
-        newFilePath.focus();
-        return;
-      }
-
-      const formData = new FormData();
-
-      formData.append("path", path);
-
-      const submitButton = newFileForm.querySelector(
-        'button[type="submit"]'
-      );
-
-      if (submitButton) {
-        submitButton.disabled = true;
-      }
-
-      try {
-        const response = await fetch(createFileUrl, {
-          method: "POST",
-
-          headers: {
-            "X-CSRFToken": csrfToken,
-          },
-
-          body: formData,
-          credentials: "same-origin",
-        });
-
-        const data = await readResponse(response);
-
-        if (data.url) {
-          window.location.assign(data.url);
-          return;
-        }
-
-        throw new Error("The server did not return the new file URL.");
-      } catch (error) {
-        showStatus(aiStatus, error.message);
-      } finally {
-        if (submitButton) {
-          submitButton.disabled = false;
-        }
-      }
-    });
-  }
-
-  // FILE SWITCHING
-
-  function openFile(fileId) {
-    if (editor && isEditorDirty()) {
-      const shouldDiscard = window.confirm(
-        "You have unsaved changes. Switch files and discard them?"
-      );
-
-      if (!shouldDiscard) return;
-    }
-
-    window.location.assign(
-      `${editorUrl}?file=${encodeURIComponent(fileId)}`
-    );
-  }
-
-  // FILE DELETION
-
-  async function deleteFile(fileId, filePath) {
-    if (!fileId || !deleteUrlTemplate) return;
-
-    const isCurrentFile = String(fileId) === String(currentFileId);
-
-    let message = `Are you sure you want to delete "${filePath}"?`;
-
-    if (isCurrentFile && isEditorDirty()) {
-      message += "\n\nThis file has unsaved changes. They will be lost.";
-    }
-
-    const shouldDelete = window.confirm(message);
-
-    if (!shouldDelete) return;
-
-    const deleteButton = fileList.querySelector(
-      `.delete-file-button[data-file-id="${fileId}"]`
-    );
-
-    if (deleteButton) {
-      deleteButton.disabled = true;
-    }
-
-    try {
-      const response = await fetch(getDeleteUrl(fileId), {
-        method: "POST",
-
-        headers: {
-          "X-CSRFToken": csrfToken,
-        },
-
-        credentials: "same-origin",
-      });
-
-      const data = await readResponse(response);
-
-      if (isCurrentFile) {
-        window.location.assign(editorUrl);
-        return;
-      }
-
-      const fileRow = deleteButton
-        ? deleteButton.closest(".file-item-row")
-        : null;
-
-      if (fileRow) {
-        fileRow.remove();
-      }
-
-      if (fileList && !fileList.querySelector(".file-item-row")) {
-        const emptyMessage = document.createElement("p");
-
-        emptyMessage.className = "empty-state";
-        emptyMessage.textContent = "No files yet.";
-
-        fileList.appendChild(emptyMessage);
-      }
-
-      showStatus(
-        aiStatus,
-        data.message || "File deleted successfully.",
-        "success"
-      );
-    } catch (error) {
-      showStatus(
-        aiStatus,
-        `Delete failed: ${error.message}`,
-        "error"
-      );
-
-      if (deleteButton) {
-        deleteButton.disabled = false;
-      }
-    }
-  }
-
-  // FILE LIST CLICK HANDLING
-
-  if (fileList) {
-    fileList.addEventListener("click", (event) => {
-      const deleteButton = event.target.closest(".delete-file-button");
-
-      if (deleteButton) {
-        const fileId = deleteButton.dataset.fileId;
-        const filePath = deleteButton.dataset.filePath;
-
-        deleteFile(fileId, filePath);
-
-        return;
-      }
-
-      const button = event.target.closest(".file-item");
-
-      if (!button) return;
-
-      const fileId = button.dataset.fileId;
-
-      if (!fileId || String(fileId) === String(currentFileId)) {
-        return;
-      }
-
-      openFile(fileId);
-    });
-  }
-
-  // SAVE FILE
-
-  async function saveCurrentFile() {
-    if (!editor || !currentFileId) {
-      showStatus(aiStatus, "Select a file before saving.");
-      return;
-    }
-
-    const content = editor.getValue();
-
-    if (saveButton) {
-      saveButton.disabled = true;
-    }
-
-    showStatus(aiStatus, "Saving file...");
-
-    try {
-      const response = await fetch(getSaveUrl(currentFileId), {
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRFToken": csrfToken,
-        },
-
-        credentials: "same-origin",
-
-        body: JSON.stringify({
-          content: content,
-        }),
-      });
-
-      const data = await readResponse(response);
-
-      lastSavedContent = content;
-
-      updateDirtyState();
-
-      showStatus(aiStatus, data.message || "File saved.", "success");
-    } catch (error) {
-      showStatus(
-        aiStatus,
-        `Save failed: ${error.message}`,
-        "error"
-      );
-
-      updateDirtyState();
-    }
-  }
-
-  if (saveButton) {
-    saveButton.addEventListener("click", saveCurrentFile);
   }
 
   // AI ASSISTANT
@@ -541,23 +529,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function setAIButtonsDisabled(disabled) {
     if (reviewButton) {
-      reviewButton.disabled = disabled;
+      reviewButton.disabled = disabled || !canEdit;
     }
 
     if (suggestButton) {
-      suggestButton.disabled = disabled;
+      suggestButton.disabled = disabled || !canEdit;
     }
 
     if (aiPrompt) {
-      aiPrompt.disabled = disabled;
+      aiPrompt.disabled = disabled || !canEdit;
     }
 
     requestInProgress = disabled;
   }
 
-  // AI REQUEST
-
   async function requestAI(action) {
+    if (!canEdit) {
+      showStatus(
+        aiStatus,
+        "AI editing tools are unavailable in viewer mode."
+      );
+      return;
+    }
+
     if (requestInProgress) return;
 
     if (!editor || !currentFileId) {
@@ -565,7 +559,6 @@ document.addEventListener("DOMContentLoaded", () => {
         aiStatus,
         "Select a file before using the AI assistant."
       );
-
       return;
     }
 
@@ -577,7 +570,6 @@ document.addEventListener("DOMContentLoaded", () => {
         aiStatus,
         "Write some code before requesting AI assistance."
       );
-
       return;
     }
 
@@ -587,9 +579,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "Describe what code you want the AI to write or change."
       );
 
-      if (aiPrompt) {
-        aiPrompt.focus();
-      }
+      if (aiPrompt) aiPrompt.focus();
 
       return;
     }
@@ -599,7 +589,6 @@ document.addEventListener("DOMContentLoaded", () => {
         aiStatus,
         "Your instructions must be 2,000 characters or fewer."
       );
-
       return;
     }
 
@@ -608,7 +597,6 @@ document.addEventListener("DOMContentLoaded", () => {
         aiStatus,
         "This file is too large for the current AI request limit (20,000 characters)."
       );
-
       return;
     }
 
@@ -625,25 +613,23 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const response = await fetch(getAIUrl(currentFileId), {
         method: "POST",
-
         headers: {
           "Content-Type": "application/json",
           "X-CSRFToken": csrfToken,
         },
-
         credentials: "same-origin",
-
         body: JSON.stringify({
-          action: action,
-          code: code,
-          prompt: prompt,
+          action,
+          code,
+          prompt,
         }),
       });
 
       const data = await readResponse(response);
 
       if (aiReview) {
-        aiReview.textContent = data.review || "No review was returned.";
+        aiReview.textContent =
+          data.review || "No review was returned.";
       }
 
       pendingSuggestion =
@@ -660,7 +646,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (importButton) {
-        importButton.disabled = !pendingSuggestion;
+        importButton.disabled = !pendingSuggestion || !canEdit;
       }
 
       const provider = data.provider || "AI provider";
@@ -672,12 +658,14 @@ document.addEventListener("DOMContentLoaded", () => {
         `AI response received (${details}). Review it before importing.`,
         "success"
       );
+
     } catch (error) {
       showStatus(
         aiStatus,
         `AI request failed: ${error.message}`,
         "error"
       );
+
     } finally {
       setAIButtonsDisabled(false);
     }
@@ -703,29 +691,85 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (importButton) {
     importButton.addEventListener("click", () => {
+      if (!canEdit) return;
+
       if (!editor || !pendingSuggestion) {
         showStatus(
           aiStatus,
           "There is no code suggestion to import."
         );
-
         return;
       }
 
-      const shouldImport = window.confirm(
-        "Import this suggestion into the editor? Your current editor contents will be replaced. You can review the changes before saving."
+      const model = editor.getModel();
+      const selection = editor.getSelection();
+      const cursor = editor.getPosition();
+
+      if (!model || !cursor) return;
+
+      const start = selection
+        ? selection.getStartPosition()
+        : cursor;
+
+      const range = selection || {
+        startLineNumber: cursor.lineNumber,
+        startColumn: cursor.column,
+        endLineNumber: cursor.lineNumber,
+        endColumn: cursor.column,
+      };
+
+      const lineText = model.getLineContent(start.lineNumber);
+      const leading = (lineText.match(/^[\t ]*/) || [""])[0];
+      const indent = leading.slice(
+        0,
+        Math.max(start.column - 1, 0)
       );
 
-      if (!shouldImport) return;
+      const text = pendingSuggestion
+        .replace(/\r\n/g, "\n")
+        .replace(/\n+$/, "")
+        .split("\n")
+        .map((line, index) =>
+          index === 0 || line === ""
+            ? line
+            : indent + line
+        )
+        .join("\n");
 
-      editor.setValue(pendingSuggestion);
       editor.focus();
+      editor.pushUndoStop();
+
+      const applied = editor.executeEdits("ai-import", [
+        {
+          range,
+          text,
+          forceMoveMarkers: true,
+        },
+      ]);
+
+      editor.pushUndoStop();
+
+      if (!applied) {
+        showStatus(
+          aiStatus,
+          "The editor is still loading. Try again in a moment.",
+          "error"
+        );
+        return;
+      }
+
+      editor.revealPositionInCenterIfOutsideViewport(
+        editor.getPosition(),
+        0
+      );
 
       updateDirtyState();
 
       showStatus(
         aiStatus,
-        "Suggestion imported into the editor. Click Save to save it.",
+        selection && !selection.isEmpty()
+          ? "Suggestion replaced your selection. Ctrl+Z undoes it; commit to save."
+          : "Suggestion inserted at your cursor. Ctrl+Z undoes it; commit to save.",
         "success"
       );
     });
@@ -742,15 +786,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     event.preventDefault();
 
-    saveCurrentFile();
+    if (canEdit && sidebar) {
+      sidebar.openCommitView();
+    }
   });
-
 
   // INITIALIZE
 
+  applyPermissions();
   clearAIResult();
-
   updateLanguageLabel();
-
   initializeMonaco();
 });
