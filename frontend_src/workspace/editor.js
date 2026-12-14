@@ -1,0 +1,756 @@
+import "./team_chat.js";
+import { readResponse } from "./utils.js";
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  // DOM ELEMENTS
+
+  const workspaceLayout = document.querySelector(".workspace-layout");
+
+  if (!workspaceLayout) return;
+
+  const fileList = document.getElementById("file-list");
+  const newFileButton = document.getElementById("new-file-button");
+  const newFileForm = document.getElementById("new-file-form");
+  const newFilePath = document.getElementById("new-file-path");
+  const cancelNewFile = document.getElementById("cancel-new-file");
+
+  const currentFileName = document.getElementById("current-file-name");
+  const dirtyIndicator = document.getElementById("dirty-indicator");
+  const saveButton = document.getElementById("save-button");
+
+  const aiPrompt = document.getElementById("ai-prompt");
+  const reviewButton = document.getElementById("review-button");
+  const suggestButton = document.getElementById("suggest-button");
+  const aiStatus = document.getElementById("ai-status");
+  const aiResult = document.getElementById("ai-result");
+  const aiReview = document.getElementById("ai-review");
+  const suggestedCode = document.getElementById("suggested-code");
+  const importButton = document.getElementById("import-button");
+
+  // INITIAL DATA FROM DJANGO
+
+  const initialCodeElement = document.getElementById("initial-code");
+  const initialPathElement = document.getElementById("initial-file-path");
+  const initialIdElement = document.getElementById("initial-file-id");
+
+  const initialCode = initialCodeElement
+    ? JSON.parse(initialCodeElement.textContent)
+    : "";
+
+  const initialPath = initialPathElement
+    ? JSON.parse(initialPathElement.textContent)
+    : "";
+
+  const initialFileId = initialIdElement
+    ? JSON.parse(initialIdElement.textContent)
+    : null;
+
+  let currentFileId = initialFileId || null;
+  let currentFilePath = initialPath || "";
+  let lastSavedContent = initialCode || "";
+
+  let editor = null;
+  let pendingSuggestion = "";
+  let requestInProgress = false;
+
+  // URLS AND CSRF
+
+  const editorUrl = workspaceLayout.dataset.editorUrl;
+  const createFileUrl = workspaceLayout.dataset.createUrl;
+  const saveUrlTemplate = workspaceLayout.dataset.saveUrlTemplate;
+  const aiUrlTemplate = workspaceLayout.dataset.aiUrlTemplate;
+  const deleteUrlTemplate = workspaceLayout.dataset.deleteUrlTemplate;
+
+  const csrfInput = document.querySelector(
+    'input[name="csrfmiddlewaretoken"]'
+  );
+
+  const csrfToken = csrfInput
+    ? csrfInput.value
+    : window.editorCSRFToken || "";
+
+  function buildFileUrl(template, fileId) {
+    return template.replace(
+      "/files/0/",
+      `/files/${encodeURIComponent(fileId)}/`
+    );
+  }
+
+  function getSaveUrl(fileId) {
+    return buildFileUrl(saveUrlTemplate, fileId);
+  }
+
+  function getAIUrl(fileId) {
+    return buildFileUrl(aiUrlTemplate, fileId);
+  }
+
+  function getDeleteUrl(fileId) {
+    return buildFileUrl(deleteUrlTemplate, fileId);
+  }
+
+  function showStatus(element, message, type = "") {
+    if (!element) return;
+
+    element.textContent = message;
+    element.dataset.state = type;
+  }
+
+  // FILE LANGUAGE DETECTION
+
+  function getLanguageFromPath(path) {
+    const extension = path.split(".").pop().toLowerCase();
+
+    const languages = {
+      py: "python",
+      js: "javascript",
+      jsx: "javascript",
+      ts: "typescript",
+      tsx: "typescript",
+      html: "html",
+      htm: "html",
+      css: "css",
+      scss: "scss",
+      json: "json",
+      md: "markdown",
+      markdown: "markdown",
+      xml: "xml",
+      sql: "sql",
+      java: "java",
+      c: "c",
+      h: "c",
+      cpp: "cpp",
+      cc: "cpp",
+      hpp: "cpp",
+      cs: "csharp",
+      php: "php",
+      rb: "ruby",
+      go: "go",
+      rs: "rust",
+      sh: "shell",
+      bash: "shell",
+      yml: "yaml",
+      yaml: "yaml",
+    };
+
+    return languages[extension] || "plaintext";
+  }
+
+  function updateLanguageLabel() {
+    const languageLabel = document.getElementById("language-label");
+
+    if (languageLabel) {
+      languageLabel.textContent = currentFilePath
+        ? getLanguageFromPath(currentFilePath)
+        : "plaintext";
+    }
+  }
+
+  // EDITOR DIRTY STATE
+
+  function isEditorDirty() {
+    return Boolean(editor && editor.getValue() !== lastSavedContent);
+  }
+
+  function updateDirtyState() {
+    const dirty = isEditorDirty();
+
+    if (dirtyIndicator) {
+      dirtyIndicator.hidden = !dirty;
+      dirtyIndicator.textContent = dirty ? "● Unsaved" : "";
+      dirtyIndicator.dataset.state = dirty ? "dirty" : "saved";
+    }
+
+    if (saveButton) {
+      saveButton.disabled = !currentFileId || !dirty;
+    }
+  }
+
+  // MONACO EDITOR
+
+  function initializeMonaco() {
+    if (!window.require) {
+      showStatus(
+        document.getElementById("ai-status"),
+        "Monaco Editor could not load. Check your internet connection and refresh."
+      );
+
+      return;
+    }
+
+    window.require.config({
+      paths: {
+        vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs",
+      },
+    });
+
+    window.require(
+      ["vs/editor/editor.main"],
+
+      () => {
+        const editorContainer = document.getElementById("monaco-editor");
+
+        if (!editorContainer) return;
+
+        editor = monaco.editor.create(editorContainer, {
+          value: initialCode || "",
+          language: getLanguageFromPath(currentFilePath),
+          theme: "vs-dark",
+          automaticLayout: true,
+
+          minimap: {
+            enabled: false,
+          },
+
+          fontSize: 14,
+          fontFamily: "Consolas, 'Courier New', monospace",
+          tabSize: 4,
+          insertSpaces: true,
+          wordWrap: "on",
+          scrollBeyondLastLine: false,
+          renderLineHighlight: "all",
+
+          padding: {
+            top: 12,
+            bottom: 12,
+          },
+        });
+
+        editor.onDidChangeModelContent(() => {
+          updateDirtyState();
+          updateCursorPosition();
+        });
+
+        editor.onDidChangeCursorPosition(() => {
+          updateCursorPosition();
+        });
+
+        updateLanguageLabel();
+        updateDirtyState();
+        updateCursorPosition();
+      },
+
+      (error) => {
+        console.error("Monaco failed to load:", error);
+
+        showStatus(
+          document.getElementById("ai-status"),
+          "Unable to load Monaco Editor. Refresh the page and try again."
+        );
+      }
+    );
+  }
+
+  function updateCursorPosition() {
+    if (!editor) return;
+
+    const cursorPosition = document.getElementById("cursor-position");
+
+    if (!cursorPosition) return;
+
+    const position = editor.getPosition();
+
+    if (position) {
+      cursorPosition.textContent =
+        `Ln ${position.lineNumber}, Col ${position.column}`;
+    }
+  }
+
+  // FILE CREATION
+
+  if (newFileButton && newFileForm) {
+    newFileButton.addEventListener("click", () => {
+      const isHidden = newFileForm.hidden;
+
+      newFileForm.hidden = !isHidden;
+
+      if (isHidden && newFilePath) {
+        newFilePath.focus();
+      }
+    });
+  }
+
+  // CANCEL NEW FILE FORM
+
+  if (cancelNewFile && newFileForm) {
+    cancelNewFile.addEventListener("click", () => {
+      newFileForm.hidden = true;
+
+      if (newFilePath) {
+        newFilePath.value = "";
+      }
+    });
+  }
+
+  // CREATE NEW FILE
+
+  if (newFileForm) {
+    newFileForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!newFilePath || !createFileUrl) return;
+
+      const path = newFilePath.value.trim();
+
+      if (!path) {
+        showStatus(aiStatus, "Enter a file path first.");
+        newFilePath.focus();
+        return;
+      }
+
+      const formData = new FormData();
+
+      formData.append("path", path);
+
+      const submitButton = newFileForm.querySelector(
+        'button[type="submit"]'
+      );
+
+      if (submitButton) {
+        submitButton.disabled = true;
+      }
+
+      try {
+        const response = await fetch(createFileUrl, {
+          method: "POST",
+
+          headers: {
+            "X-CSRFToken": csrfToken,
+          },
+
+          body: formData,
+          credentials: "same-origin",
+        });
+
+        const data = await readResponse(response);
+
+        if (data.url) {
+          window.location.assign(data.url);
+          return;
+        }
+
+        throw new Error("The server did not return the new file URL.");
+      } catch (error) {
+        showStatus(aiStatus, error.message);
+      } finally {
+        if (submitButton) {
+          submitButton.disabled = false;
+        }
+      }
+    });
+  }
+
+  // FILE SWITCHING
+
+  function openFile(fileId) {
+    if (editor && isEditorDirty()) {
+      const shouldDiscard = window.confirm(
+        "You have unsaved changes. Switch files and discard them?"
+      );
+
+      if (!shouldDiscard) return;
+    }
+
+    window.location.assign(
+      `${editorUrl}?file=${encodeURIComponent(fileId)}`
+    );
+  }
+
+  // FILE DELETION
+
+  async function deleteFile(fileId, filePath) {
+    if (!fileId || !deleteUrlTemplate) return;
+
+    const isCurrentFile = String(fileId) === String(currentFileId);
+
+    let message = `Are you sure you want to delete "${filePath}"?`;
+
+    if (isCurrentFile && isEditorDirty()) {
+      message += "\n\nThis file has unsaved changes. They will be lost.";
+    }
+
+    const shouldDelete = window.confirm(message);
+
+    if (!shouldDelete) return;
+
+    const deleteButton = fileList.querySelector(
+      `.delete-file-button[data-file-id="${fileId}"]`
+    );
+
+    if (deleteButton) {
+      deleteButton.disabled = true;
+    }
+
+    try {
+      const response = await fetch(getDeleteUrl(fileId), {
+        method: "POST",
+
+        headers: {
+          "X-CSRFToken": csrfToken,
+        },
+
+        credentials: "same-origin",
+      });
+
+      const data = await readResponse(response);
+
+      if (isCurrentFile) {
+        window.location.assign(editorUrl);
+        return;
+      }
+
+      const fileRow = deleteButton
+        ? deleteButton.closest(".file-item-row")
+        : null;
+
+      if (fileRow) {
+        fileRow.remove();
+      }
+
+      if (fileList && !fileList.querySelector(".file-item-row")) {
+        const emptyMessage = document.createElement("p");
+
+        emptyMessage.className = "empty-state";
+        emptyMessage.textContent = "No files yet.";
+
+        fileList.appendChild(emptyMessage);
+      }
+
+      showStatus(
+        aiStatus,
+        data.message || "File deleted successfully.",
+        "success"
+      );
+    } catch (error) {
+      showStatus(
+        aiStatus,
+        `Delete failed: ${error.message}`,
+        "error"
+      );
+
+      if (deleteButton) {
+        deleteButton.disabled = false;
+      }
+    }
+  }
+
+  // FILE LIST CLICK HANDLING
+
+  if (fileList) {
+    fileList.addEventListener("click", (event) => {
+      const deleteButton = event.target.closest(".delete-file-button");
+
+      if (deleteButton) {
+        const fileId = deleteButton.dataset.fileId;
+        const filePath = deleteButton.dataset.filePath;
+
+        deleteFile(fileId, filePath);
+
+        return;
+      }
+
+      const button = event.target.closest(".file-item");
+
+      if (!button) return;
+
+      const fileId = button.dataset.fileId;
+
+      if (!fileId || String(fileId) === String(currentFileId)) {
+        return;
+      }
+
+      openFile(fileId);
+    });
+  }
+
+  // SAVE FILE
+
+  async function saveCurrentFile() {
+    if (!editor || !currentFileId) {
+      showStatus(aiStatus, "Select a file before saving.");
+      return;
+    }
+
+    const content = editor.getValue();
+
+    if (saveButton) {
+      saveButton.disabled = true;
+    }
+
+    showStatus(aiStatus, "Saving file...");
+
+    try {
+      const response = await fetch(getSaveUrl(currentFileId), {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrfToken,
+        },
+
+        credentials: "same-origin",
+
+        body: JSON.stringify({
+          content: content,
+        }),
+      });
+
+      const data = await readResponse(response);
+
+      lastSavedContent = content;
+
+      updateDirtyState();
+
+      showStatus(aiStatus, data.message || "File saved.", "success");
+    } catch (error) {
+      showStatus(
+        aiStatus,
+        `Save failed: ${error.message}`,
+        "error"
+      );
+
+      updateDirtyState();
+    }
+  }
+
+  if (saveButton) {
+    saveButton.addEventListener("click", saveCurrentFile);
+  }
+
+  // AI ASSISTANT
+
+  function clearAIResult() {
+    pendingSuggestion = "";
+
+    if (aiReview) {
+      aiReview.textContent = "";
+    }
+
+    if (suggestedCode) {
+      suggestedCode.textContent = "";
+    }
+
+    if (aiResult) {
+      aiResult.hidden = true;
+    }
+
+    if (importButton) {
+      importButton.disabled = true;
+    }
+  }
+
+  function setAIButtonsDisabled(disabled) {
+    if (reviewButton) {
+      reviewButton.disabled = disabled;
+    }
+
+    if (suggestButton) {
+      suggestButton.disabled = disabled;
+    }
+
+    if (aiPrompt) {
+      aiPrompt.disabled = disabled;
+    }
+
+    requestInProgress = disabled;
+  }
+
+  // AI REQUEST
+
+  async function requestAI(action) {
+    if (requestInProgress) return;
+
+    if (!editor || !currentFileId) {
+      showStatus(
+        aiStatus,
+        "Select a file before using the AI assistant."
+      );
+
+      return;
+    }
+
+    const prompt = aiPrompt ? aiPrompt.value.trim() : "";
+    const code = editor.getValue();
+
+    if (!code.trim()) {
+      showStatus(
+        aiStatus,
+        "Write some code before requesting AI assistance."
+      );
+
+      return;
+    }
+
+    if (action === "suggest" && !prompt) {
+      showStatus(
+        aiStatus,
+        "Describe what code you want the AI to write or change."
+      );
+
+      if (aiPrompt) {
+        aiPrompt.focus();
+      }
+
+      return;
+    }
+
+    if (prompt.length > 2000) {
+      showStatus(
+        aiStatus,
+        "Your instructions must be 2,000 characters or fewer."
+      );
+
+      return;
+    }
+
+    if (code.length > 20000) {
+      showStatus(
+        aiStatus,
+        "This file is too large for the current AI request limit (20,000 characters)."
+      );
+
+      return;
+    }
+
+    clearAIResult();
+    setAIButtonsDisabled(true);
+
+    showStatus(
+      aiStatus,
+      action === "review"
+        ? "AI is reviewing your code..."
+        : "AI is preparing a code suggestion..."
+    );
+
+    try {
+      const response = await fetch(getAIUrl(currentFileId), {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrfToken,
+        },
+
+        credentials: "same-origin",
+
+        body: JSON.stringify({
+          action: action,
+          code: code,
+          prompt: prompt,
+        }),
+      });
+
+      const data = await readResponse(response);
+
+      if (aiReview) {
+        aiReview.textContent = data.review || "No review was returned.";
+      }
+
+      pendingSuggestion =
+        typeof data.suggested_code === "string"
+          ? data.suggested_code
+          : "";
+
+      if (suggestedCode) {
+        suggestedCode.textContent = pendingSuggestion;
+      }
+
+      if (aiResult) {
+        aiResult.hidden = false;
+      }
+
+      if (importButton) {
+        importButton.disabled = !pendingSuggestion;
+      }
+
+      const provider = data.provider || "AI provider";
+      const model = data.model || "";
+      const details = model ? `${provider} · ${model}` : provider;
+
+      showStatus(
+        aiStatus,
+        `AI response received (${details}). Review it before importing.`,
+        "success"
+      );
+    } catch (error) {
+      showStatus(
+        aiStatus,
+        `AI request failed: ${error.message}`,
+        "error"
+      );
+    } finally {
+      setAIButtonsDisabled(false);
+    }
+  }
+
+  // REVIEW CODE
+
+  if (reviewButton) {
+    reviewButton.addEventListener("click", () => {
+      requestAI("review");
+    });
+  }
+
+  // SUGGEST CODE
+
+  if (suggestButton) {
+    suggestButton.addEventListener("click", () => {
+      requestAI("suggest");
+    });
+  }
+
+  // IMPORT AI SUGGESTION
+
+  if (importButton) {
+    importButton.addEventListener("click", () => {
+      if (!editor || !pendingSuggestion) {
+        showStatus(
+          aiStatus,
+          "There is no code suggestion to import."
+        );
+
+        return;
+      }
+
+      const shouldImport = window.confirm(
+        "Import this suggestion into the editor? Your current editor contents will be replaced. You can review the changes before saving."
+      );
+
+      if (!shouldImport) return;
+
+      editor.setValue(pendingSuggestion);
+      editor.focus();
+
+      updateDirtyState();
+
+      showStatus(
+        aiStatus,
+        "Suggestion imported into the editor. Click Save to save it.",
+        "success"
+      );
+    });
+  }
+
+  // KEYBOARD SHORTCUT: CTRL+S / CMD+S
+
+  document.addEventListener("keydown", (event) => {
+    const isSaveShortcut =
+      (event.ctrlKey || event.metaKey) &&
+      event.key.toLowerCase() === "s";
+
+    if (!isSaveShortcut) return;
+
+    event.preventDefault();
+
+    saveCurrentFile();
+  });
+
+
+  // INITIALIZE
+
+  clearAIResult();
+
+  updateLanguageLabel();
+
+  initializeMonaco();
+});

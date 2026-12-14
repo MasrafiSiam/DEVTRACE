@@ -112,7 +112,7 @@
                     Create New Project
                 </a>
 
-                <a href="#" class="show-project-list-btn">
+                <a href="{% url 'projects:list' %}" class="show-project-list-btn">
                     <span class="list-icon">&rarr;</span>
                     Show All Projects
                 </a>
@@ -170,7 +170,7 @@
 
             {% if project_memberships|length > 4 %}
                 <div class="profile-projects-footer">
-                    <a href="#" class="view-more-projects">
+                    <a href="{% url 'projects:list' %}" class="view-more-projects">
                         View all projects <span>&rarr;</span>
                     </a>
                 </div>
