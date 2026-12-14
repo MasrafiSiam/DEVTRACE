@@ -1,4 +1,3 @@
-
 import "./team_chat.js";
 import { readResponse } from "./utils.js";
 
@@ -276,12 +275,69 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 4000);
   }
 
+  // SIDEBAR
+  // Must run even when there is no file / no Monaco editor, otherwise
+  // the explorer "+" button, activity bar and panels never get wired up.
+
+  function mountSidebar() {
+    if (sidebar) return;
+
+    try {
+    sidebar = initializeSidebar({
+      workspaceLayout,
+      canEdit,
+
+      fileList,
+      newFileButton,
+      newFileForm,
+      newFilePath,
+      cancelNewFile,
+
+      createFileUrl,
+      deleteUrlTemplate,
+      editorUrl,
+      csrfToken,
+      getDeleteUrl,
+
+      currentFileId,
+      currentFilePath,
+
+      commitUrlTemplate,
+      historyUrlTemplate,
+      versionUrlTemplate,
+      getCommitUrl,
+      getHistoryUrl,
+      getVersionUrl,
+
+      editor,
+      collaborativeEditor,
+
+      getLanguageFromPath,
+
+      getLastCommittedContent: () => lastCommittedContent,
+      setLastCommittedContent: (content) => {
+        lastCommittedContent = content;
+      },
+
+      isEditorDirty,
+      updateDirtyState,
+      showStatus,
+      aiStatus,
+      showCollabToast,
+    });
+
+    } catch (error) {
+      console.error("[DEVTRACE] Sidebar initialization failed:", error);
+    }
+  }
+
   // COLLABORATIVE MONACO EDITOR
 
   function initializeMonaco() {
     const editorContainer = document.getElementById("monaco-editor");
 
     if (!editorContainer || !currentFileId) {
+      mountSidebar();
       return;
     }
 
@@ -297,55 +353,14 @@ document.addEventListener("DOMContentLoaded", () => {
       editor = collaborativeEditor.editor;
 
       // Initialize sidebar after the collaborative editor exists.
-      sidebar = initializeSidebar({
-        workspaceLayout,
-        canEdit,
-
-        fileList,
-        newFileButton,
-        newFileForm,
-        newFilePath,
-        cancelNewFile,
-
-        createFileUrl,
-        deleteUrlTemplate,
-        editorUrl,
-        csrfToken,
-        getDeleteUrl,
-
-        currentFileId,
-        currentFilePath,
-
-        commitUrlTemplate,
-        historyUrlTemplate,
-        versionUrlTemplate,
-        getCommitUrl,
-        getHistoryUrl,
-        getVersionUrl,
-
-        editor,
-        collaborativeEditor,
-
-        getLanguageFromPath,
-
-        getLastCommittedContent: () => lastCommittedContent,
-        setLastCommittedContent: (content) => {
-          lastCommittedContent = content;
-        },
-
-        isEditorDirty,
-        updateDirtyState,
-        showStatus,
-        aiStatus,
-        showCollabToast,
-      });
+      mountSidebar();
 
       // COLLABORATION EVENTS
 
       collaborativeEditor.on(
         "presence",
         (collaborators) => {
-          sidebar.people.renderPresence(collaborators);
+          if (sidebar) sidebar.people.renderPresence(collaborators);
         }
       );
 
@@ -418,7 +433,7 @@ document.addEventListener("DOMContentLoaded", () => {
               user.color
             );
 
-            sidebar.loadHistory();
+            if (sidebar) sidebar.loadHistory();
           }
         }
       );
@@ -476,6 +491,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "Unable to initialize the collaborative editor. Check the browser console.",
         "error"
       );
+
+      mountSidebar();
     }
   }
 

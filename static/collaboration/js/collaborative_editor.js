@@ -265332,8 +265332,6 @@ function createCollaborativeEditor({
     wordWrap: "on",
     scrollBeyondLastLine: false,
     renderLineHighlight: "all",
-    // Extra top room so a collaborator's name tag is never clipped
-    // when their cursor is on the first line.
     padding: { top: 24, bottom: 12 }
   });
   let hasSyncedOnce = false;

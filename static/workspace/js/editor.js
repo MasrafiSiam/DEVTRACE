@@ -266384,8 +266384,6 @@ function createCollaborativeEditor({
     wordWrap: "on",
     scrollBeyondLastLine: false,
     renderLineHighlight: "all",
-    // Extra top room so a collaborator's name tag is never clipped
-    // when their cursor is on the first line.
     padding: { top: 24, bottom: 12 }
   });
   let hasSyncedOnce = false;
@@ -268225,20 +268223,9 @@ var require_editor = __commonJS({
           setTimeout(() => toast.remove(), 300);
         }, 4e3);
       }
-      function initializeMonaco() {
-        const editorContainer = document.getElementById("monaco-editor");
-        if (!editorContainer || !currentFileId) {
-          return;
-        }
+      function mountSidebar() {
+        if (sidebar) return;
         try {
-          collaborativeEditor = createCollaborativeEditor({
-            container: editorContainer,
-            language: getLanguageFromPath(currentFilePath),
-            fileId: currentFileId,
-            readOnly: !canEdit,
-            user: currentUser
-          });
-          editor2 = collaborativeEditor.editor;
           sidebar = initializeSidebar({
             workspaceLayout,
             canEdit,
@@ -268273,10 +268260,30 @@ var require_editor = __commonJS({
             aiStatus,
             showCollabToast
           });
+        } catch (error) {
+          console.error("[DEVTRACE] Sidebar initialization failed:", error);
+        }
+      }
+      function initializeMonaco() {
+        const editorContainer = document.getElementById("monaco-editor");
+        if (!editorContainer || !currentFileId) {
+          mountSidebar();
+          return;
+        }
+        try {
+          collaborativeEditor = createCollaborativeEditor({
+            container: editorContainer,
+            language: getLanguageFromPath(currentFilePath),
+            fileId: currentFileId,
+            readOnly: !canEdit,
+            user: currentUser
+          });
+          editor2 = collaborativeEditor.editor;
+          mountSidebar();
           collaborativeEditor.on(
             "presence",
             (collaborators) => {
-              sidebar.people.renderPresence(collaborators);
+              if (sidebar) sidebar.people.renderPresence(collaborators);
             }
           );
           collaborativeEditor.on("connection", (state2) => {
@@ -268325,7 +268332,7 @@ var require_editor = __commonJS({
                   message ? `${user.name} committed: ${message}` : `${user.name} committed this file`,
                   user.color
                 );
-                sidebar.loadHistory();
+                if (sidebar) sidebar.loadHistory();
               }
             }
           );
@@ -268360,6 +268367,7 @@ var require_editor = __commonJS({
             "Unable to initialize the collaborative editor. Check the browser console.",
             "error"
           );
+          mountSidebar();
         }
       }
       function updateCursorPosition() {
