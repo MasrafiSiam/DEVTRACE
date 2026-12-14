@@ -9,13 +9,13 @@
     <title>{{ project.name }} | DEVTRACE</title>
 
     <link rel="stylesheet" href="{% static 'workspace/css/editor.css' %}">
+    <link rel="stylesheet" href="{% static 'collaboration/js/collaborative_editor.css' %}">
 </head>
 
 <body>
 
     <!-- TOP NAVIGATION -->
     <header class="topbar">
-
         <div class="brand">
             <span class="brand-mark">&lt;/&gt;</span>
 
@@ -25,11 +25,20 @@
             </div>
         </div>
 
-        <div class="topbar-status">
-            <span class="status-dot"></span>
-            <span id="save-status">Ready</span>
-        </div>
+        <div class="topbar-right">
+            <!-- Who is in this file right now -->
+            <div
+                id="topbar-presence"
+                class="topbar-presence"
+                aria-label="Collaborators active in this file"
+                hidden
+            ></div>
 
+            <div class="topbar-status" data-state="connecting">
+                <span class="status-dot"></span>
+                <span id="save-status">Connecting&hellip;</span>
+            </div>
+        </div>
     </header>
 
 
@@ -38,28 +47,95 @@
         class="workspace-layout"
         data-editor-url="{% url 'workspace:editor' project.id %}"
         data-create-url="{% url 'workspace:create_file' project.id %}"
-        data-save-url-template="{% url 'workspace:save_file' project.id 0 %}"
+        data-commit-url-template="{% url 'workspace:commit_file' project.id 0 %}"
+        data-history-url-template="{% url 'workspace:file_history' project.id 0 %}"
+        data-version-url-template="{% url 'workspace:version_detail' project.id 0 0 %}"
         data-ai-url-template="{% url 'workspace:ai_assistant' project.id 0 %}"
-        data-delete-url-template="{%url 'workspace:delete_file' project.id 0 %}"
+        data-delete-url-template="{% url 'workspace:delete_file' project.id 0 %}"
         data-project-id="{{ project.id }}"
         data-chat-user="{{ request.user.username }}"
+        data-user-id="{{ request.user.id }}"
+        data-username="{{ request.user.username }}"
+        data-can-edit="{{ can_edit|yesno:'true,false' }}"
+        data-user-role="{{ user_role }}"
     >
 
+        <!-- LEFT: ACTIVITY BAR (explorer / commit / people) -->
+        <nav class="activity-bar" aria-label="Sidebar views">
 
-        <!-- LEFT: FILE EXPLORER -->
-        <aside class="panel explorer-panel">
+            <button
+                class="activity-button active"
+                type="button"
+                data-view="explorer"
+                title="Explorer"
+                aria-label="Explorer"
+                aria-pressed="true"
+            >
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+                    <path d="M14 3v5h5"/>
+                    <path d="M9 13h6M9 17h4"/>
+                </svg>
+            </button>
+
+            <button
+                class="activity-button"
+                type="button"
+                data-view="commit"
+                title="Commit &amp; history"
+                aria-label="Commit and history"
+                aria-pressed="false"
+            >
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="6" cy="6" r="2.2"/>
+                    <circle cx="6" cy="18" r="2.2"/>
+                    <circle cx="18" cy="8" r="2.2"/>
+                    <path d="M6 8.2v7.6"/>
+                    <path d="M18 10.2c0 4-6 3-11 6.2"/>
+                </svg>
+                <span id="commit-badge" class="activity-badge" hidden></span>
+            </button>
+
+            <button
+                class="activity-button"
+                type="button"
+                data-view="people"
+                title="Active collaborators"
+                aria-label="Active collaborators"
+                aria-pressed="false"
+            >
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="8" r="3.2"/>
+                    <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+                    <path d="M16 5.2a3.2 3.2 0 0 1 0 5.6"/>
+                    <path d="M18 14.3c1.8.8 3 2.6 3 4.7"/>
+                </svg>
+                <span id="people-badge" class="activity-badge" hidden></span>
+            </button>
+
+        </nav>
+
+
+        <!-- LEFT: SIDE PANEL -->
+        <aside class="panel explorer-panel sidebar-panel">
+
+            <!-- VIEW 1: FILE EXPLORER -->
+            <section id="view-explorer" class="side-view" data-view="explorer">
+
 
             <div class="panel-heading">
                 <h2>EXPLORER</h2>
 
-                <button
-                    id="new-file-button"
-                    class="icon-button"
-                    type="button"
-                    title="Create new file"
-                >
-                    +
-                </button>
+                {% if can_edit %}
+                    <button
+                        id="new-file-button"
+                        class="icon-button"
+                        type="button"
+                        title="Create new file"
+                    >
+                        +
+                    </button>
+                {% endif %}
             </div>
 
 
@@ -69,35 +145,36 @@
             </div>
 
 
-            <!-- NEW FILE FORM -->
-            <form
-                id="new-file-form"
-                class="new-file-form"
-                hidden
-            >
-                {% csrf_token %}
-
-                <input
-                    id="new-file-path"
-                    type="text"
-                    placeholder="example.py"
-                    maxlength="255"
-                    autocomplete="off"
-                    required
+            <!-- NEW FILE FORM: EDITORS ONLY -->
+            {% if can_edit %}
+                <form
+                    id="new-file-form"
+                    class="new-file-form"
+                    hidden
                 >
+                    {% csrf_token %}
 
-                <div class="form-actions">
-                    <button type="submit">Create</button>
-
-                    <button
-                        id="cancel-new-file"
-                        type="button"
+                    <input
+                        id="new-file-path"
+                        type="text"
+                        placeholder="example.py"
+                        maxlength="255"
+                        autocomplete="off"
+                        required
                     >
-                        Cancel
-                    </button>
-                </div>
 
-            </form>
+                    <div class="form-actions">
+                        <button type="submit">Create</button>
+
+                        <button
+                            id="cancel-new-file"
+                            type="button"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            {% endif %}
 
 
             <!-- FILE LIST -->
@@ -107,33 +184,29 @@
 
                     <div class="file-item-row">
 
-                        <!-- OPEN FILE BUTTON -->
                         <button
                             class="file-item{% if selected_file.id == file.id %} active{% endif %}"
                             type="button"
                             data-file-id="{{ file.id }}"
                             data-file-path="{{ file.path }}"
-                            data-file-url="{% url 'workspace:editor' project.id%}?file={{ file.id }}"
+                            data-file-url="{% url 'workspace:editor' project.id %}?file={{ file.id }}"
                         >
-
                             <span class="file-icon">{ }</span>
-
                             <span>{{ file.path }}</span>
-
                         </button>
 
-
-                        <!-- DELETE FILE BUTTON -->
-                        <button
-                            class="delete-file-button"
-                            type="button"
-                            data-file-id="{{ file.id }}"
-                            data-file-path="{{ file.path }}"
-                            title="Delete file"
-                            aria-label="Delete {{ file.path }}"
-                        >
-                            &times;
-                        </button>
+                        {% if can_edit %}
+                            <button
+                                class="delete-file-button"
+                                type="button"
+                                data-file-id="{{ file.id }}"
+                                data-file-path="{{ file.path }}"
+                                title="Delete file"
+                                aria-label="Delete {{ file.path }}"
+                            >
+                                &times;
+                            </button>
+                        {% endif %}
 
                     </div>
 
@@ -152,8 +225,134 @@
                 PROJECT FILES
             </div>
 
-        </aside>
+            </section>
 
+
+            <!-- VIEW 2: COMMIT + HISTORY -->
+            <section id="view-commit" class="side-view" data-view="commit" hidden>
+
+                <div class="panel-heading">
+                    <h2>COMMIT</h2>
+
+                    <button
+                        id="refresh-history-button"
+                        class="icon-button"
+                        type="button"
+                        title="Refresh history"
+                        aria-label="Refresh history"
+                    >
+                        &#8635;
+                    </button>
+                </div>
+
+                <div class="scm-scroll">
+
+                    {% if selected_file %}
+
+                        <div class="scm-file">
+                            <span class="file-icon">{ }</span>
+                            <span id="scm-file-name" class="scm-file-name">{{ selected_file.path }}</span>
+                            <span id="scm-change-count" class="scm-count"></span>
+                        </div>
+
+                        <form id="commit-form" class="commit-form" autocomplete="off">
+
+                            <textarea
+                                id="commit-message"
+                                rows="3"
+                                maxlength="255"
+                                placeholder="Commit message (Ctrl+Enter to commit)"
+                                {% if not can_edit %}disabled{% endif %}
+                            ></textarea>
+
+                            <div class="commit-actions">
+                                <button
+                                    id="commit-button"
+                                    class="primary-button"
+                                    type="submit"
+                                    disabled
+                                >
+                                    &#10003; Commit
+                                </button>
+
+                                <button
+                                    id="view-changes-button"
+                                    class="secondary-button"
+                                    type="button"
+                                    disabled
+                                >
+                                    View changes
+                                </button>
+
+                                <button
+                                    id="discard-button"
+                                    class="secondary-button danger-button"
+                                    type="button"
+                                    disabled
+                                >
+                                    Discard
+                                </button>
+                            </div>
+
+                            <p
+                                id="commit-status"
+                                class="commit-status"
+                                role="status"
+                            ></p>
+
+                            {% if not can_edit %}
+                                <p class="commit-note">
+                                    Viewer access: you can browse history but not commit.
+                                </p>
+                            {% endif %}
+
+                        </form>
+
+                        <div class="history-heading">
+                            <span>HISTORY</span>
+                            <span id="history-count" class="scm-count"></span>
+                        </div>
+
+                        <ol id="history-list" class="history-list">
+                            <li class="history-empty">Loading&hellip;</li>
+                        </ol>
+
+                    {% else %}
+
+                        <p class="empty-state">
+                            Select a file to commit it or see its history.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="explorer-footer">
+                    ONLY COMMITS ARE SAVED
+                </div>
+
+            </section>
+
+
+            <!-- VIEW 3: ACTIVE COLLABORATORS -->
+            <section id="view-people" class="side-view" data-view="people" hidden>
+
+                <div class="panel-heading">
+                    <h2>COLLABORATORS</h2>
+                    <span id="people-count" class="scm-count"></span>
+                </div>
+
+                <div id="people-list" class="people-list">
+                    <p class="empty-state">Connecting&hellip;</p>
+                </div>
+
+                <div class="explorer-footer">
+                    ACTIVE IN THIS FILE
+                </div>
+
+            </section>
+
+        </aside>
 
 
         <!-- CENTER: CODE EDITOR -->
@@ -162,7 +361,6 @@
             <div class="editor-toolbar">
 
                 <div class="file-tab">
-
                     <span class="file-icon">{ }</span>
 
                     <span id="current-file-name">
@@ -180,23 +378,39 @@
                     >
                         ●
                     </span>
-
                 </div>
 
 
                 <button
-                    id="save-button"
-                    class="primary-button"
+                    id="run-button"
+                    class="primary-button run-button"
                     type="button"
+                    title="Code execution is coming soon"
                     {% if not selected_file %}disabled{% endif %}
                 >
-                    Save file
+                    <span class="run-icon" aria-hidden="true">&#9654;</span>
+                    Run
                 </button>
 
             </div>
 
 
-            <!-- MONACO EDITOR -->
+            <!-- COLLABORATOR PRESENCE -->
+            {% if selected_file %}
+                <div
+                    id="collaborator-presence"
+                    class="collaborator-presence"
+                    aria-label="Online collaborators"
+                >
+                    <span class="presence-heading">ONLINE</span>
+                    <span class="presence-empty">
+                        Connecting...
+                    </span>
+                </div>
+            {% endif %}
+
+
+            <!-- COLLABORATIVE MONACO EDITOR -->
             {% if selected_file %}
 
                 <div id="monaco-editor"></div>
@@ -216,6 +430,13 @@
             <!-- EDITOR STATUS BAR -->
             <div class="editor-statusbar">
 
+                <span
+                    id="activity-status"
+                    class="activity-status"
+                    aria-live="polite"
+                    hidden
+                ></span>
+
                 <span id="language-label">
                     Plain Text
                 </span>
@@ -231,12 +452,11 @@
         </section>
 
 
-
-        <!-- RIGHT: AI ASSISTANT -->
         <!-- RIGHT: AI ASSISTANT + TEAM CHAT -->
         <aside class="panel ai-panel right-panel">
 
             <div class="right-tabs" role="tablist">
+
                 <button
                     class="right-tab active"
                     type="button"
@@ -257,6 +477,7 @@
                     &#128172; Chat
                     <span id="chat-badge" class="chat-badge" hidden></span>
                 </button>
+
             </div>
 
 
@@ -266,14 +487,12 @@
                 <div class="panel-heading ai-heading">
 
                     <div class="ai-title">
-
                         <span class="ai-symbol">🌐︎</span>
 
                         <div>
                             <h2>AI ASSISTANT</h2>
                             <p>Code review &amp; suggestions</p>
                         </div>
-
                     </div>
 
                     <span class="ai-provider-label">
@@ -293,6 +512,7 @@
                         id="ai-prompt"
                         placeholder="Explain this code, find a bug, or add a feature..."
                         rows="4"
+                        {% if not can_edit %}disabled{% endif %}
                     ></textarea>
 
 
@@ -302,7 +522,7 @@
                             id="review-button"
                             class="secondary-button"
                             type="button"
-                            {% if not selected_file %}disabled{% endif %}
+                            {% if not selected_file or not can_edit %}disabled{% endif %}
                         >
                             Review code
                         </button>
@@ -311,7 +531,7 @@
                             id="suggest-button"
                             class="primary-button"
                             type="button"
-                            {% if not selected_file %}disabled{% endif %}
+                            {% if not selected_file or not can_edit %}disabled{% endif %}
                         >
                             Suggest code
                         </button>
@@ -324,7 +544,11 @@
                         class="ai-status"
                         role="status"
                     >
-                        Select a file to begin.
+                        {% if not can_edit %}
+                            Viewer access: editing is disabled.
+                        {% else %}
+                            Select a file to begin.
+                        {% endif %}
                     </div>
 
 
@@ -360,7 +584,7 @@
                             type="button"
                             disabled
                         >
-                            Import into editor
+                            Insert at cursor
                         </button>
 
                     </section>
@@ -394,9 +618,11 @@
 
 
                 <div id="chat-list" class="chat-list" aria-live="polite">
+
                     <p id="chat-empty" class="chat-empty">
                         No messages yet. Say hi to your team.
                     </p>
+
                 </div>
 
 
@@ -423,6 +649,54 @@
     </main>
 
 
+    <!-- VERSION COMPARISON -->
+    <div
+        id="diff-modal"
+        class="diff-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="diff-title"
+        hidden
+    >
+        <div class="diff-dialog">
+
+            <header class="diff-header">
+                <div>
+                    <strong id="diff-title"></strong>
+                    <span id="diff-subtitle"></span>
+                </div>
+
+                <button
+                    id="diff-close"
+                    class="icon-button"
+                    type="button"
+                    aria-label="Close"
+                >
+                    &times;
+                </button>
+            </header>
+
+            <div class="diff-legend">
+                <span id="diff-left-label"></span>
+                <span id="diff-right-label"></span>
+            </div>
+
+            <div id="diff-container" class="diff-container"></div>
+
+            <footer class="diff-footer">
+                <button
+                    id="diff-restore"
+                    class="primary-button"
+                    type="button"
+                    hidden
+                >
+                    Restore this version
+                </button>
+            </footer>
+
+        </div>
+    </div>
+
 
     <!-- INITIAL DATA FROM DJANGO -->
 
@@ -433,18 +707,16 @@
     {{ selected_file.id|default:""|json_script:"initial-file-id" }}
 
 
-    
     <script>
         window.editorCSRFToken = "{{ csrf_token }}";
     </script>
 
 
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
-
-
-    
-    <script src="{% static 'workspace/js/editor.js' %}"></script>
+    <!-- WORKSPACE ENTRY POINT -->
+    <script
+        type="module"
+        src="{% static 'workspace/js/editor.js' %}"
+    ></script>
 
 </body>
 </html>
