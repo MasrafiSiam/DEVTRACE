@@ -50433,16 +50433,16 @@ var init_verticalScrollbar = __esm({
 // node_modules/monaco-editor/esm/vs/base/common/scrollable.js
 function createEaseOutCubic(from2, to) {
   const delta = to - from2;
-  return function(completion) {
-    return from2 + delta * easeOutCubic(completion);
+  return function(completion2) {
+    return from2 + delta * easeOutCubic(completion2);
   };
 }
 function createComposed(a, b, cut) {
-  return function(completion) {
-    if (completion < cut) {
-      return a(completion / cut);
+  return function(completion2) {
+    if (completion2 < cut) {
+      return a(completion2 / cut);
     }
-    return b((completion - cut) / (1 - cut));
+    return b((completion2 - cut) / (1 - cut));
   };
 }
 function easeInCubic(t) {
@@ -50708,10 +50708,10 @@ var init_scrollable = __esm({
         return this._tick(Date.now());
       }
       _tick(now) {
-        const completion = (now - this.startTime) / this.duration;
-        if (completion < 1) {
-          const newScrollLeft = this.scrollLeft(completion);
-          const newScrollTop = this.scrollTop(completion);
+        const completion2 = (now - this.startTime) / this.duration;
+        if (completion2 < 1) {
+          const newScrollLeft = this.scrollLeft(completion2);
+          const newScrollTop = this.scrollTop(completion2);
           return new SmoothScrollingUpdate(newScrollLeft, newScrollTop, false);
         }
         return new SmoothScrollingUpdate(this.to.scrollLeft, this.to.scrollTop, true);
@@ -100651,10 +100651,10 @@ function completeBlockquotePattern(blockquote2, links) {
   if (!completedToken) {
     return void 0;
   }
-  const completion = completedToken.raw.slice(lastToken.raw.trimEnd().length);
+  const completion2 = completedToken.raw.slice(lastToken.raw.trimEnd().length);
   const trailingQuoteOnlyLines = blockquote2.raw.match(/(?:\n[ \t]*>[ \t]*(?=\n|$))+\n?$/)?.[0] ?? "";
   const insertionIndex = blockquote2.raw.length - trailingQuoteOnlyLines.length;
-  const completedRaw = blockquote2.raw.slice(0, insertionIndex) + completion + trailingQuoteOnlyLines;
+  const completedRaw = blockquote2.raw.slice(0, insertionIndex) + completion2 + trailingQuoteOnlyLines;
   const lexer2 = new _Lexer();
   lexer2.tokens.links = links;
   const completedBlockquote = lexer2.lex(completedRaw)[0];
@@ -158247,30 +158247,30 @@ var init_suggest = __esm({
     };
     suggestWidgetStatusbarMenu = new MenuId("suggestWidgetStatusBar");
     CompletionItem = class {
-      constructor(position, completion, container, provider) {
+      constructor(position, completion2, container, provider) {
         this.position = position;
-        this.completion = completion;
+        this.completion = completion2;
         this.container = container;
         this.provider = provider;
         this.isInvalid = false;
         this.score = FuzzyScore.Default;
         this.distance = 0;
-        this.textLabel = typeof completion.label === "string" ? completion.label : completion.label?.label;
+        this.textLabel = typeof completion2.label === "string" ? completion2.label : completion2.label?.label;
         this.labelLow = this.textLabel.toLowerCase();
         this.isInvalid = !this.textLabel;
-        this.sortTextLow = completion.sortText && completion.sortText.toLowerCase();
-        this.filterTextLow = completion.filterText && completion.filterText.toLowerCase();
-        this.extensionId = completion.extensionId;
-        if (Range.isIRange(completion.range)) {
-          this.editStart = new Position(completion.range.startLineNumber, completion.range.startColumn);
-          this.editInsertEnd = new Position(completion.range.endLineNumber, completion.range.endColumn);
-          this.editReplaceEnd = new Position(completion.range.endLineNumber, completion.range.endColumn);
-          this.isInvalid = this.isInvalid || Range.spansMultipleLines(completion.range) || completion.range.startLineNumber !== position.lineNumber;
+        this.sortTextLow = completion2.sortText && completion2.sortText.toLowerCase();
+        this.filterTextLow = completion2.filterText && completion2.filterText.toLowerCase();
+        this.extensionId = completion2.extensionId;
+        if (Range.isIRange(completion2.range)) {
+          this.editStart = new Position(completion2.range.startLineNumber, completion2.range.startColumn);
+          this.editInsertEnd = new Position(completion2.range.endLineNumber, completion2.range.endColumn);
+          this.editReplaceEnd = new Position(completion2.range.endLineNumber, completion2.range.endColumn);
+          this.isInvalid = this.isInvalid || Range.spansMultipleLines(completion2.range) || completion2.range.startLineNumber !== position.lineNumber;
         } else {
-          this.editStart = new Position(completion.range.insert.startLineNumber, completion.range.insert.startColumn);
-          this.editInsertEnd = new Position(completion.range.insert.endLineNumber, completion.range.insert.endColumn);
-          this.editReplaceEnd = new Position(completion.range.replace.endLineNumber, completion.range.replace.endColumn);
-          this.isInvalid = this.isInvalid || Range.spansMultipleLines(completion.range.insert) || Range.spansMultipleLines(completion.range.replace) || completion.range.insert.startLineNumber !== position.lineNumber || completion.range.replace.startLineNumber !== position.lineNumber || completion.range.insert.startColumn !== completion.range.replace.startColumn;
+          this.editStart = new Position(completion2.range.insert.startLineNumber, completion2.range.insert.startColumn);
+          this.editInsertEnd = new Position(completion2.range.insert.endLineNumber, completion2.range.insert.endColumn);
+          this.editReplaceEnd = new Position(completion2.range.replace.endLineNumber, completion2.range.replace.endColumn);
+          this.isInvalid = this.isInvalid || Range.spansMultipleLines(completion2.range.insert) || Range.spansMultipleLines(completion2.range.replace) || completion2.range.insert.startLineNumber !== position.lineNumber || completion2.range.replace.startLineNumber !== position.lineNumber || completion2.range.insert.startColumn !== completion2.range.replace.startColumn;
         }
         if (typeof provider.resolveCompletionItem !== "function") {
           this._resolveCache = Promise.resolve();
@@ -167522,13 +167522,13 @@ var init_inlineCompletionsModel = __esm({
           const cursorPosition = this.primaryPosition.read(reader);
           let inlineEdit = void 0;
           const visibleCompletions = [];
-          for (const completion of c.inlineCompletions) {
-            if (!completion.isInlineEdit) {
-              if (completion.isVisible(this.textModel, cursorPosition)) {
-                visibleCompletions.push(completion);
+          for (const completion2 of c.inlineCompletions) {
+            if (!completion2.isInlineEdit) {
+              if (completion2.isVisible(this.textModel, cursorPosition)) {
+                visibleCompletions.push(completion2);
               }
             } else {
-              inlineEdit = completion;
+              inlineEdit = completion2;
             }
           }
           if (visibleCompletions.length !== 0) {
@@ -167980,10 +167980,10 @@ var init_inlineCompletionsModel = __esm({
         const model = this.textModel;
         const suggestWidgetInlineCompletions = this._source.suggestWidgetInlineCompletions.read(reader);
         const candidateInlineCompletions = suggestWidgetInlineCompletions ? suggestWidgetInlineCompletions.inlineCompletions.filter((c) => !c.isInlineEdit) : [this.selectedInlineCompletion.read(reader)].filter(isDefined);
-        const augmentedCompletion = mapFindFirst(candidateInlineCompletions, (completion) => {
-          let r = completion.getSingleTextEdit();
+        const augmentedCompletion = mapFindFirst(candidateInlineCompletions, (completion2) => {
+          let r = completion2.getSingleTextEdit();
           r = singleTextRemoveCommonPrefix(r, model, Range.fromPositions(r.range.getStartPosition(), suggestCompletion.range.getEndPosition()));
-          return singleTextEditAugments(r, suggestCompletion) ? { completion, edit: r } : void 0;
+          return singleTextEditAugments(r, suggestCompletion) ? { completion: completion2, edit: r } : void 0;
         });
         return augmentedCompletion;
       }
@@ -168003,22 +168003,22 @@ var init_inlineCompletionsModel = __esm({
       async previous() {
         await this._deltaSelectedInlineCompletionIndex(-1);
       }
-      _getMetadata(completion, languageId, type = void 0) {
+      _getMetadata(completion2, languageId, type = void 0) {
         if (type) {
           return EditSources.inlineCompletionPartialAccept({
-            nes: completion.isInlineEdit,
-            requestUuid: completion.requestUuid,
-            providerId: completion.source.provider.providerId,
+            nes: completion2.isInlineEdit,
+            requestUuid: completion2.requestUuid,
+            providerId: completion2.source.provider.providerId,
             languageId,
             type,
-            correlationId: completion.getSourceCompletion().correlationId
+            correlationId: completion2.getSourceCompletion().correlationId
           });
         } else {
           return EditSources.inlineCompletionAccept({
-            nes: completion.isInlineEdit,
-            requestUuid: completion.requestUuid,
-            correlationId: completion.getSourceCompletion().correlationId,
-            providerId: completion.source.provider.providerId,
+            nes: completion2.isInlineEdit,
+            requestUuid: completion2.requestUuid,
+            correlationId: completion2.getSourceCompletion().correlationId,
+            providerId: completion2.source.provider.providerId,
             languageId
           });
         }
@@ -168027,45 +168027,45 @@ var init_inlineCompletionsModel = __esm({
         if (editor2.getModel() !== this.textModel) {
           throw new BugIndicatingError();
         }
-        let completion;
+        let completion2;
         let isNextEditUri = false;
         const state = this.state.get();
         if (state?.kind === "ghostText") {
           if (!state || state.primaryGhostText.isEmpty() || !state.inlineSuggestion) {
             return;
           }
-          completion = state.inlineSuggestion;
+          completion2 = state.inlineSuggestion;
         } else if (state?.kind === "inlineEdit") {
-          completion = state.inlineSuggestion;
+          completion2 = state.inlineSuggestion;
           isNextEditUri = !!state.nextEditUri;
         } else {
           return;
         }
-        completion.addRef();
+        completion2.addRef();
         try {
           let followUpTrigger = false;
           editor2.pushUndoStop();
-          if (!completion.originalTextRef.targets(this.textModel)) {
-            const targetEditor = await this._codeEditorService.openCodeEditor({ resource: completion.originalTextRef.uri }, this._editor);
+          if (!completion2.originalTextRef.targets(this.textModel)) {
+            const targetEditor = await this._codeEditorService.openCodeEditor({ resource: completion2.originalTextRef.uri }, this._editor);
             if (targetEditor) {
               const controller = getInlineCompletionsController(targetEditor);
               const m = controller?.model.get();
               targetEditor.focus();
-              m?.transplantCompletion(completion);
-              targetEditor.revealLineInCenter(completion.targetRange.startLineNumber);
+              m?.transplantCompletion(completion2);
+              targetEditor.revealLineInCenter(completion2.targetRange.startLineNumber);
             }
           } else if (isNextEditUri) {
-          } else if (completion.action?.kind === "edit") {
-            const action = completion.action;
+          } else if (completion2.action?.kind === "edit") {
+            const action = completion2.action;
             if (alternativeAction && action.alternativeAction) {
               followUpTrigger = true;
               const altCommand = action.alternativeAction.command;
               await this._commandService.executeCommand(altCommand.id, ...altCommand.arguments || []).then(void 0, onUnexpectedExternalError);
             } else if (action.snippetInfo) {
               const mainEdit = TextReplacement.delete(action.textReplacement.range);
-              const additionalEdits = completion.additionalTextEdits.map((e) => new TextReplacement(Range.lift(e.range), e.text ?? ""));
+              const additionalEdits = completion2.additionalTextEdits.map((e) => new TextReplacement(Range.lift(e.range), e.text ?? ""));
               const edit2 = TextEdit.fromParallelReplacementsUnsorted([mainEdit, ...additionalEdits]);
-              editor2.edit(edit2, this._getMetadata(completion, this.textModel.getLanguageId()));
+              editor2.edit(edit2, this._getMetadata(completion2, this.textModel.getLanguageId()));
               editor2.setPosition(action.snippetInfo.range.getStartPosition(), "inlineCompletionAccept");
               SnippetController2.get(editor2)?.insert(action.snippetInfo.snippet, { undoStopBefore: false });
             } else {
@@ -168075,10 +168075,10 @@ var init_inlineCompletionsModel = __esm({
                 minimalEdits = removeTextReplacementCommonSuffixPrefix(edits, this.textModel);
               }
               const selections = getEndPositionsAfterApplying(minimalEdits).map((p) => Selection.fromPositions(p));
-              const additionalEdits = completion.additionalTextEdits.map((e) => new TextReplacement(Range.lift(e.range), e.text ?? ""));
+              const additionalEdits = completion2.additionalTextEdits.map((e) => new TextReplacement(Range.lift(e.range), e.text ?? ""));
               const edit2 = TextEdit.fromParallelReplacementsUnsorted([...edits, ...additionalEdits]);
-              editor2.edit(edit2, this._getMetadata(completion, this.textModel.getLanguageId()));
-              if (completion.hint === void 0) {
+              editor2.edit(edit2, this._getMetadata(completion2, this.textModel.getLanguageId()));
+              if (completion2.hint === void 0) {
                 editor2.setSelections(state.kind === "inlineEdit" ? selections.slice(-1) : selections, "inlineCompletionAccept");
               }
               if (state.kind === "inlineEdit" && !this._accessibilityService.isMotionReduced()) {
@@ -168091,17 +168091,17 @@ var init_inlineCompletionsModel = __esm({
           }
           this._onDidAccept.fire();
           this.stop();
-          if (completion.command) {
-            await this._commandService.executeCommand(completion.command.id, ...completion.command.arguments || []).then(void 0, onUnexpectedExternalError);
+          if (completion2.command) {
+            await this._commandService.executeCommand(completion2.command.id, ...completion2.command.arguments || []).then(void 0, onUnexpectedExternalError);
           }
           if (followUpTrigger) {
             this.trigger(void 0);
           }
-          completion.reportEndOfLife({ kind: InlineCompletionEndOfLifeReasonKind.Accepted, alternativeAction });
+          completion2.reportEndOfLife({ kind: InlineCompletionEndOfLifeReasonKind.Accepted, alternativeAction });
         } finally {
-          completion.removeRef();
+          completion2.removeRef();
           this._inAcceptFlow.set(true, void 0);
-          this._lastAcceptedInlineCompletionInfo = { textModelVersionIdAfter: this.textModel.getVersionId(), inlineCompletion: completion };
+          this._lastAcceptedInlineCompletionInfo = { textModelVersionIdAfter: this.textModel.getVersionId(), inlineCompletion: completion2 };
         }
       }
       async acceptNextWord() {
@@ -168160,8 +168160,8 @@ var init_inlineCompletionsModel = __esm({
           return;
         }
         const ghostText = state.primaryGhostText;
-        const completion = state.inlineSuggestion;
-        if (completion.snippetInfo) {
+        const completion2 = state.inlineSuggestion;
+        if (completion2.snippetInfo) {
           await this.accept(editor2);
           return;
         }
@@ -168176,7 +168176,7 @@ var init_inlineCompletionsModel = __esm({
         const partialGhostTextVal = ghostTextVal.substring(0, acceptUntilIndexExclusive);
         const positions = this._positions.get();
         const cursorPosition = positions[0];
-        completion.addRef();
+        completion2.addRef();
         try {
           this._isAcceptingPartially = true;
           try {
@@ -168186,7 +168186,7 @@ var init_inlineCompletionsModel = __esm({
             const primaryEdit = new TextReplacement(replaceRange, newText);
             const edits = [primaryEdit, ...getSecondaryEdits(this.textModel, positions, primaryEdit)].filter(isDefined);
             const selections = getEndPositionsAfterApplying(edits).map((p) => Selection.fromPositions(p));
-            editor2.edit(TextEdit.fromParallelReplacementsUnsorted(edits), this._getMetadata(completion, this.textModel.getLanguageId(), type));
+            editor2.edit(TextEdit.fromParallelReplacementsUnsorted(edits), this._getMetadata(completion2, this.textModel.getLanguageId(), type));
             editor2.setSelections(selections, "inlineCompletionPartialAccept");
             editor2.revealPositionInCenterIfOutsideViewport(
               editor2.getPosition(),
@@ -168196,16 +168196,16 @@ var init_inlineCompletionsModel = __esm({
           } finally {
             this._isAcceptingPartially = false;
           }
-          const acceptedRange = Range.fromPositions(completion.editRange.getStartPosition(), TextLength.ofText(partialGhostTextVal).addToPosition(ghostTextPos));
+          const acceptedRange = Range.fromPositions(completion2.editRange.getStartPosition(), TextLength.ofText(partialGhostTextVal).addToPosition(ghostTextPos));
           const text3 = editor2.getModel().getValueInRange(
             acceptedRange,
             1
             /* EndOfLinePreference.LF */
           );
           const acceptedLength = text3.length;
-          completion.reportPartialAccept(acceptedLength, { kind, acceptedLength }, { characters: acceptUntilIndexExclusive, ratio: acceptUntilIndexExclusive / ghostTextVal.length, count: 1 });
+          completion2.reportPartialAccept(acceptedLength, { kind, acceptedLength }, { characters: acceptUntilIndexExclusive, ratio: acceptUntilIndexExclusive / ghostTextVal.length, count: 1 });
         } finally {
-          completion.removeRef();
+          completion2.removeRef();
         }
       }
       handleSuggestAccepted(item) {
@@ -170801,36 +170801,36 @@ var init_suggestWidgetRenderer = __esm({
       }
       renderElement(element2, index, data) {
         data.configureFont();
-        const { completion } = element2;
+        const { completion: completion2 } = element2;
         data.colorspan.style.backgroundColor = "";
         const labelOptions = {
           labelEscapeNewLines: true,
           matches: createMatches(element2.score)
         };
         const color = [];
-        if (completion.kind === 19 && _completionItemColor.extract(element2, color)) {
+        if (completion2.kind === 19 && _completionItemColor.extract(element2, color)) {
           data.icon.className = "icon customcolor";
           data.iconContainer.className = "icon hide";
           data.colorspan.style.backgroundColor = color[0];
-        } else if (completion.kind === 20 && this._themeService.getFileIconTheme().hasFileIcons) {
+        } else if (completion2.kind === 20 && this._themeService.getFileIconTheme().hasFileIcons) {
           data.icon.className = "icon hide";
           data.iconContainer.className = "icon hide";
           const labelClasses = getIconClasses(this._modelService, this._languageService, URI.from({ scheme: "fake", path: element2.textLabel }), FileKind.FILE);
-          const detailClasses = getIconClasses(this._modelService, this._languageService, URI.from({ scheme: "fake", path: completion.detail }), FileKind.FILE);
+          const detailClasses = getIconClasses(this._modelService, this._languageService, URI.from({ scheme: "fake", path: completion2.detail }), FileKind.FILE);
           labelOptions.extraClasses = labelClasses.length > detailClasses.length ? labelClasses : detailClasses;
-        } else if (completion.kind === 23 && this._themeService.getFileIconTheme().hasFolderIcons) {
+        } else if (completion2.kind === 23 && this._themeService.getFileIconTheme().hasFolderIcons) {
           data.icon.className = "icon hide";
           data.iconContainer.className = "icon hide";
           labelOptions.extraClasses = [
             getIconClasses(this._modelService, this._languageService, URI.from({ scheme: "fake", path: element2.textLabel }), FileKind.FOLDER),
-            getIconClasses(this._modelService, this._languageService, URI.from({ scheme: "fake", path: completion.detail }), FileKind.FOLDER)
+            getIconClasses(this._modelService, this._languageService, URI.from({ scheme: "fake", path: completion2.detail }), FileKind.FOLDER)
           ].flat();
         } else {
           data.icon.className = "icon hide";
           data.iconContainer.className = "";
-          data.iconContainer.classList.add("suggest-icon", ...ThemeIcon.asClassNameArray(CompletionItemKinds.toIcon(completion.kind)));
+          data.iconContainer.classList.add("suggest-icon", ...ThemeIcon.asClassNameArray(CompletionItemKinds.toIcon(completion2.kind)));
         }
-        if (completion.tags && completion.tags.indexOf(
+        if (completion2.tags && completion2.tags.indexOf(
           1
           /* CompletionItemTag.Deprecated */
         ) >= 0) {
@@ -170838,13 +170838,13 @@ var init_suggestWidgetRenderer = __esm({
           labelOptions.matches = [];
         }
         data.iconLabel.setLabel(element2.textLabel, void 0, labelOptions);
-        if (typeof completion.label === "string") {
+        if (typeof completion2.label === "string") {
           data.parametersLabel.textContent = "";
-          data.detailsLabel.textContent = stripNewLines(completion.detail || "");
+          data.detailsLabel.textContent = stripNewLines(completion2.detail || "");
           data.root.classList.add("string-label");
         } else {
-          data.parametersLabel.textContent = stripNewLines(completion.label.detail || "");
-          data.detailsLabel.textContent = stripNewLines(completion.label.description || "");
+          data.parametersLabel.textContent = stripNewLines(completion2.label.detail || "");
+          data.detailsLabel.textContent = stripNewLines(completion2.label.description || "");
           data.root.classList.remove("string-label");
         }
         if (this._editor.getOption(
@@ -171736,12 +171736,12 @@ var init_suggestWidget = __esm({
           this._measureContext.font = `${fontInfo.fontWeight} ${fontSize}px ${fontInfo.getMassagedFontFamily()}`;
           maxTextWidth = 0;
           for (const item of model.items) {
-            const { completion } = item;
+            const { completion: completion2 } = item;
             let text3 = item.textLabel;
-            if (typeof completion.label === "string") {
-              text3 += completion.detail ?? "";
+            if (typeof completion2.label === "string") {
+              text3 += completion2.detail ?? "";
             } else {
-              text3 += (completion.label.detail ?? "") + (completion.label.description ?? "");
+              text3 += (completion2.label.detail ?? "") + (completion2.label.description ?? "");
             }
             maxTextWidth = Math.max(maxTextWidth, this._measureContext.measureText(text3).width);
           }
@@ -190895,14 +190895,14 @@ var init_suggestInlineCompletions = __esm({
       };
     };
     SuggestInlineCompletion = class {
-      constructor(range2, insertText2, filterText, additionalTextEdits, command, gutterMenuLinkAction, completion) {
+      constructor(range2, insertText2, filterText, additionalTextEdits, command, gutterMenuLinkAction, completion2) {
         this.range = range2;
         this.insertText = insertText2;
         this.filterText = filterText;
         this.additionalTextEdits = additionalTextEdits;
         this.command = command;
         this.gutterMenuLinkAction = gutterMenuLinkAction;
-        this.completion = completion;
+        this.completion = completion2;
         this.doNotLog = true;
       }
     };
@@ -266248,6 +266248,36 @@ ${reason}`);
 });
 
 // frontend_src/collaboration/collaborative_editor.js
+function completion(label, insertText2, kind = K.Snippet, documentation = "", isSnippet = true) {
+  return {
+    label,
+    kind,
+    insertText: insertText2,
+    insertTextRules: isSnippet ? S.InsertAsSnippet : void 0,
+    documentation,
+    sortText: `0_${label}`
+  };
+}
+function registerCompletionProvider(language82, suggestions) {
+  return languages.registerCompletionItemProvider(language82, {
+    triggerCharacters: [".", " ", "#"],
+    provideCompletionItems(model, position) {
+      const word2 = model.getWordUntilPosition(position);
+      const range2 = new Range4(
+        position.lineNumber,
+        word2.startColumn,
+        position.lineNumber,
+        word2.endColumn
+      );
+      return {
+        suggestions: suggestions.map((item) => ({
+          ...item,
+          range: range2
+        }))
+      };
+    }
+  });
+}
 function getUserColor(userId) {
   let hash2 = 0;
   for (let i2 = 0; i2 < String(userId).length; i2++) {
@@ -266279,7 +266309,7 @@ function createDiffViewer({
   const originalModel = editor.createModel(original, language82);
   const modifiedModel = editor.createModel(modified, language82);
   const diffEditor = editor.createDiffEditor(container, {
-    theme: "vs-dark",
+    theme: "devtrace-omni",
     automaticLayout: true,
     readOnly: true,
     originalEditable: false,
@@ -266327,13 +266357,7 @@ function createCollaborativeEditor({
     {
       connect: true,
       maxBackoffTime: 1e4,
-      // Everything goes through the server, so every tab sees the
-      // same presence (a second tab of the same person included).
       disableBc: true,
-      // Ask the server for anything missed every few seconds. Live
-      // updates are fire-and-forget, so this quietly repairs a
-      // dropped message instead of leaving two people on different
-      // versions of the file.
       resyncInterval: 1e4
     }
   );
@@ -266372,7 +266396,7 @@ function createCollaborativeEditor({
   const model = editor.createModel("", language82);
   const editor2 = editor.create(container, {
     model,
-    theme: "vs-dark",
+    theme: "devtrace-omni",
     automaticLayout: true,
     readOnly,
     domReadOnly: readOnly,
@@ -266384,7 +266408,41 @@ function createCollaborativeEditor({
     wordWrap: "on",
     scrollBeyondLastLine: false,
     renderLineHighlight: "all",
-    padding: { top: 24, bottom: 12 }
+    padding: { top: 24, bottom: 12 },
+    // INTELLISENSE
+    quickSuggestions: {
+      other: true,
+      comments: false,
+      strings: true
+    },
+    quickSuggestionsDelay: 100,
+    suggestOnTriggerCharacters: true,
+    acceptSuggestionOnEnter: "on",
+    acceptSuggestionOnCommitCharacter: true,
+    tabCompletion: "on",
+    wordBasedSuggestions: "allDocuments",
+    suggest: {
+      showKeywords: true,
+      showSnippets: true,
+      showFunctions: true,
+      showVariables: true,
+      showClasses: true,
+      showMethods: true,
+      showProperties: true,
+      showModules: true,
+      showConstructors: true,
+      showFields: true,
+      showConstants: true,
+      preview: true,
+      filterGraceful: true,
+      localityBonus: true
+    },
+    parameterHints: {
+      enabled: true
+    },
+    autoClosingBrackets: "always",
+    autoClosingQuotes: "always",
+    autoIndent: "full"
   });
   let hasSyncedOnce = false;
   let syncTimeout = null;
@@ -266461,9 +266519,7 @@ function createCollaborativeEditor({
     const rules = [];
     let nextFadeIn = Infinity;
     awareness.getStates().forEach((state, clientId) => {
-      if (clientId === ydoc.clientID || !state.user) {
-        return;
-      }
+      if (clientId === ydoc.clientID || !state.user) return;
       const color = safeColor(state.user.color);
       const name = safeName(state.user.name);
       const activity = state.activity?.state || "active";
@@ -266509,9 +266565,9 @@ function createCollaborativeEditor({
                     left: -2px;
                     top: -20px;
                     padding: 2px 6px;
-                    border-radius: 3px 3px 3px 0;
+                    border-radius: 3px;
                     background: ${color};
-                    color: #0b0f18;
+                    color: #191622;
                     font-family: Arial, sans-serif;
                     font-size: 11px;
                     font-weight: 700;
@@ -266564,9 +266620,7 @@ function createCollaborativeEditor({
   function getCollaborators() {
     const collaborators = [];
     awareness.getStates().forEach((state, clientId) => {
-      if (!state.user) {
-        return;
-      }
+      if (!state.user) return;
       collaborators.push({
         clientId,
         isSelf: clientId === ydoc.clientID,
@@ -266611,13 +266665,9 @@ function createCollaborativeEditor({
   function reconcilePeers() {
     const nextPeers = /* @__PURE__ */ new Map();
     awareness.getStates().forEach((state, clientId) => {
-      if (clientId === ydoc.clientID || !state.user) {
-        return;
-      }
+      if (clientId === ydoc.clientID || !state.user) return;
       const id2 = String(state.user.id ?? clientId);
-      if (id2 === userId) {
-        return;
-      }
+      if (id2 === userId) return;
       nextPeers.set(id2, {
         id: id2,
         name: safeName(state.user.name),
@@ -266639,12 +266689,8 @@ function createCollaborativeEditor({
   function reconcileSaves() {
     awareness.getStates().forEach((state, clientId) => {
       const save = state.lastSave;
-      if (clientId === ydoc.clientID || !save || !state.user) {
-        return;
-      }
-      if (seenSaves.get(clientId) === save.at) {
-        return;
-      }
+      if (clientId === ydoc.clientID || !save || !state.user) return;
+      if (seenSaves.get(clientId) === save.at) return;
       const firstSight = !seenSaves.has(clientId);
       seenSaves.set(clientId, save.at);
       emit("committed", {
@@ -266656,7 +266702,6 @@ function createCollaborativeEditor({
         },
         at: save.at,
         hash: String(save.hash),
-        // Old saves seen while loading must not pop up as news.
         fresh: notificationsReady && (!firstSight || Date.now() - save.at < 1e4)
       });
     });
@@ -266726,7 +266771,11 @@ function createCollaborativeEditor({
     emitConnection();
   });
   function announceLeaving() {
-    removeAwarenessStates(awareness, [ydoc.clientID], "page-hide");
+    removeAwarenessStates(
+      awareness,
+      [ydoc.clientID],
+      "page-hide"
+    );
   }
   window.addEventListener("pagehide", announceLeaving);
   function announceCommit(content, message) {
@@ -266785,7 +266834,10 @@ function createCollaborativeEditor({
     hashContent,
     on,
     getConnectionState() {
-      return { status: connectionStatus, synced };
+      return {
+        status: connectionStatus,
+        synced
+      };
     },
     isSynced() {
       return synced;
@@ -266794,11 +266846,19 @@ function createCollaborativeEditor({
       clearInterval(activityTimer);
       clearTimeout(fadeTimer);
       clearTimeout(syncTimeout);
-      document.removeEventListener("visibilitychange", publishActivity);
-      window.removeEventListener("pagehide", announceLeaving);
+      document.removeEventListener(
+        "visibilitychange",
+        publishActivity
+      );
+      window.removeEventListener(
+        "pagehide",
+        announceLeaving
+      );
       awareness.off("change", onAwarenessChange);
       ytext.unobserve(onTextChange);
-      editorListeners.forEach((listener) => listener.dispose());
+      editorListeners.forEach((listener) => {
+        listener.dispose();
+      });
       Object.values(listeners).forEach((set) => set.clear());
       binding.destroy();
       provider.destroy();
@@ -266809,7 +266869,7 @@ function createCollaborativeEditor({
     }
   };
 }
-var TYPING_TIMEOUT_MS, IDLE_AFTER_MS, CURSOR_LABEL_VISIBLE_MS, JOIN_GRACE_MS, USER_COLORS;
+var TYPING_TIMEOUT_MS, IDLE_AFTER_MS, CURSOR_LABEL_VISIBLE_MS, JOIN_GRACE_MS, USER_COLORS, K, S, javascriptSuggestions, pythonSuggestions, cppSuggestions, cSuggestions, javaSuggestions, completionProviders;
 var init_collaborative_editor = __esm({
   "frontend_src/collaboration/collaborative_editor.js"() {
     init_vs();
@@ -266842,6 +266902,535 @@ var init_collaborative_editor = __esm({
       "#A3E635",
       "#22D3EE",
       "#E879F9"
+    ];
+    editor.defineTheme("devtrace-omni", {
+      base: "vs-dark",
+      inherit: true,
+      rules: [
+        { token: "", foreground: "E1E1E6", background: "191622" },
+        // Keywords
+        { token: "keyword", foreground: "FF79C6" },
+        { token: "keyword.control", foreground: "FF79C6" },
+        { token: "keyword.operator", foreground: "FF79C6" },
+        // Functions
+        { token: "entity.name.function", foreground: "988BC7" },
+        { token: "support.function", foreground: "988BC7" },
+        // Variables and identifiers
+        { token: "identifier", foreground: "E1E1E6" },
+        { token: "variable", foreground: "E1E1E6" },
+        { token: "variable.parameter", foreground: "E7DE79" },
+        // Types and classes
+        { token: "type", foreground: "78D1E1" },
+        { token: "type.identifier", foreground: "78D1E1" },
+        { token: "entity.name.type", foreground: "78D1E1" },
+        { token: "entity.name.class", foreground: "78D1E1" },
+        // Strings
+        { token: "string", foreground: "67E480" },
+        { token: "string.escape", foreground: "E7DE79" },
+        // Numbers
+        { token: "number", foreground: "E89E64" },
+        // Comments
+        { token: "comment", foreground: "6D697A", fontStyle: "italic" },
+        // Constants
+        { token: "constant", foreground: "E89E64" },
+        // Operators
+        { token: "operator", foreground: "FF79C6" },
+        // Delimiters
+        { token: "delimiter", foreground: "B4A7D6" },
+        { token: "delimiter.bracket", foreground: "B4A7D6" },
+        // HTML / CSS
+        { token: "tag", foreground: "FF79C6" },
+        { token: "attribute.name", foreground: "988BC7" },
+        { token: "attribute.value", foreground: "67E480" }
+      ],
+      colors: {
+        "editor.background": "#191622",
+        "editor.foreground": "#E1E1E6",
+        "editorLineNumber.foreground": "#565161",
+        "editorLineNumber.activeForeground": "#988BC7",
+        "editorCursor.foreground": "#FF79C6",
+        "editor.selectionBackground": "#44405A",
+        "editor.inactiveSelectionBackground": "#302C40",
+        "editor.lineHighlightBackground": "#211D2B",
+        "editorIndentGuide.background1": "#302C40",
+        "editorIndentGuide.activeBackground1": "#988BC7",
+        "editorWhitespace.foreground": "#302C40",
+        "editorBracketMatch.background": "#383047",
+        "editorBracketMatch.border": "#988BC7",
+        "editorGutter.background": "#191622",
+        "editorWidget.background": "#211D2B",
+        "editorWidget.border": "#383047",
+        "editorSuggestWidget.background": "#211D2B",
+        "editorSuggestWidget.border": "#383047",
+        "editorSuggestWidget.foreground": "#E1E1E6",
+        "editorSuggestWidget.selectedBackground": "#383047",
+        "editorSuggestWidget.highlightForeground": "#FF79C6",
+        "editorHoverWidget.background": "#211D2B",
+        "editorHoverWidget.border": "#383047",
+        "editorOverviewRuler.border": "#191622",
+        "scrollbarSlider.background": "#56516155",
+        "scrollbarSlider.hoverBackground": "#988BC755",
+        "scrollbarSlider.activeBackground": "#988BC788"
+      }
+    });
+    K = languages.CompletionItemKind;
+    S = languages.CompletionItemInsertTextRule;
+    javascriptSuggestions = [
+      completion(
+        "console.log",
+        "console.log(${1:value});",
+        K.Function,
+        "Print a value to the console."
+      ),
+      completion(
+        "console.error",
+        "console.error(${1:error});",
+        K.Function
+      ),
+      completion(
+        "console.warn",
+        "console.warn(${1:message});",
+        K.Function
+      ),
+      completion(
+        "function",
+        "function ${1:name}(${2:parameters}) {\n	${3}\n}",
+        K.Snippet,
+        "Create a function."
+      ),
+      completion(
+        "arrow function",
+        "const ${1:name} = (${2:parameters}) => {\n	${3}\n};",
+        K.Snippet,
+        "Create an arrow function."
+      ),
+      completion(
+        "async function",
+        "async function ${1:name}(${2:parameters}) {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "for loop",
+        "for (let ${1:i} = 0; ${1:i} < ${2:length}; ${1:i}++) {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "for...of",
+        "for (const ${1:item} of ${2:items}) {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "for...in",
+        "for (const ${1:key} in ${2:object}) {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "if statement",
+        "if (${1:condition}) {\n	${2}\n}",
+        K.Snippet
+      ),
+      completion(
+        "if else",
+        "if (${1:condition}) {\n	${2}\n} else {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "try catch",
+        "try {\n	${1}\n} catch (${2:error}) {\n	${3:console.error(error);}\n}",
+        K.Snippet
+      ),
+      completion(
+        "class",
+        "class ${1:ClassName} {\n	constructor(${2:parameters}) {\n		${3}\n	}\n}",
+        K.Class
+      ),
+      completion(
+        "promise",
+        "new Promise((resolve, reject) => {\n	${1}\n});",
+        K.Snippet
+      ),
+      completion(
+        "setTimeout",
+        "setTimeout(() => {\n	${1}\n}, ${2:1000});",
+        K.Function
+      ),
+      completion(
+        "import",
+        "import ${2:name} from '${1:module}';",
+        K.Module
+      ),
+      completion(
+        "export default",
+        "export default ${1:value};",
+        K.Snippet
+      ),
+      completion(
+        "JSON.stringify",
+        "JSON.stringify(${1:value}, null, 2)",
+        K.Function
+      )
+    ];
+    pythonSuggestions = [
+      completion(
+        "print",
+        "print(${1:value})",
+        K.Function,
+        "Print objects to standard output."
+      ),
+      completion(
+        "def",
+        "def ${1:function_name}(${2:parameters}):\n	${3:pass}",
+        K.Function
+      ),
+      completion(
+        "class",
+        "class ${1:ClassName}:\n	def __init__(self, ${2:parameters}):\n		${3:pass}",
+        K.Class
+      ),
+      completion(
+        "if",
+        "if ${1:condition}:\n	${2:pass}",
+        K.Snippet
+      ),
+      completion(
+        "if else",
+        "if ${1:condition}:\n	${2:pass}\nelse:\n	${3:pass}",
+        K.Snippet
+      ),
+      completion(
+        "for",
+        "for ${1:item} in ${2:items}:\n	${3:pass}",
+        K.Snippet
+      ),
+      completion(
+        "while",
+        "while ${1:condition}:\n	${2:pass}",
+        K.Snippet
+      ),
+      completion(
+        "try except",
+        "try:\n	${1:pass}\nexcept ${2:Exception} as ${3:error}:\n	${4:print(error)}",
+        K.Snippet
+      ),
+      completion(
+        "with open",
+        "with open('${1:file.txt}', '${2:r}') as ${3:file}:\n	${4:content = file.read()}",
+        K.Snippet
+      ),
+      completion(
+        "lambda",
+        "lambda ${1:x}: ${2:x}",
+        K.Function
+      ),
+      completion(
+        "list comprehension",
+        "[${1:expression} for ${2:item} in ${3:items}]",
+        K.Snippet
+      ),
+      completion(
+        "main",
+        'if __name__ == "__main__":\n	${1:main()}',
+        K.Snippet
+      ),
+      completion(
+        "import numpy",
+        "import numpy as np",
+        K.Module
+      ),
+      completion(
+        "import pandas",
+        "import pandas as pd",
+        K.Module
+      ),
+      completion(
+        "import matplotlib",
+        "import matplotlib.pyplot as plt",
+        K.Module
+      ),
+      completion(
+        "import sklearn",
+        "from sklearn.model_selection import train_test_split",
+        K.Module
+      ),
+      completion(
+        "dataclass",
+        "from dataclasses import dataclass\n\n@dataclass\nclass ${1:ClassName}:\n	${2:field}: ${3:str}",
+        K.Snippet
+      ),
+      completion(
+        "async def",
+        "async def ${1:function_name}(${2:parameters}):\n	${3:pass}",
+        K.Function
+      )
+    ];
+    cppSuggestions = [
+      completion(
+        "#include bits/stdc++.h",
+        "#include <bits/stdc++.h>\nusing namespace std;",
+        K.Snippet
+      ),
+      completion(
+        "main",
+        "int main() {\n	${1}\n	return 0;\n}",
+        K.Function
+      ),
+      completion(
+        "cout",
+        "cout << ${1:value} << endl;",
+        K.Function
+      ),
+      completion(
+        "cin",
+        "cin >> ${1:value};",
+        K.Function
+      ),
+      completion(
+        "for",
+        "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "range for",
+        "for (auto& ${1:item} : ${2:container}) {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "while",
+        "while (${1:condition}) {\n	${2}\n}",
+        K.Snippet
+      ),
+      completion(
+        "if else",
+        "if (${1:condition}) {\n	${2}\n} else {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "class",
+        "class ${1:ClassName} {\npublic:\n	${1}() {\n		${2}\n	}\n};",
+        K.Class
+      ),
+      completion(
+        "struct",
+        "struct ${1:StructName} {\n	${2}\n};",
+        K.Struct
+      ),
+      completion(
+        "vector",
+        "vector<${1:int}> ${2:values};",
+        K.Class
+      ),
+      completion(
+        "unordered_map",
+        "unordered_map<${1:string}, ${2:int}> ${3:mp};",
+        K.Class
+      ),
+      completion(
+        "unordered_set",
+        "unordered_set<${1:int}> ${2:st};",
+        K.Class
+      ),
+      completion(
+        "sort",
+        "sort(${1:arr}.begin(), ${1:arr}.end());",
+        K.Function
+      ),
+      completion(
+        "binary search",
+        "binary_search(${1:arr}.begin(), ${1:arr}.end(), ${2:value})",
+        K.Function
+      ),
+      completion(
+        "function",
+        "${1:int} ${2:functionName}(${3:parameters}) {\n	${4}\n}",
+        K.Function
+      ),
+      completion(
+        "template",
+        "template <typename ${1:T}>\n${2:T} ${3:functionName}(${4:T value}) {\n	${5:return value;}\n}",
+        K.Snippet
+      ),
+      completion(
+        "lambda",
+        "auto ${1:functionName} = [](${2:parameters}) {\n	${3}\n};",
+        K.Function
+      )
+    ];
+    cSuggestions = [
+      completion(
+        "#include stdio",
+        "#include <stdio.h>",
+        K.Snippet
+      ),
+      completion(
+        "#include stdlib",
+        "#include <stdlib.h>",
+        K.Snippet
+      ),
+      completion(
+        "main",
+        "int main(void) {\n	${1}\n	return 0;\n}",
+        K.Function
+      ),
+      completion(
+        "printf",
+        'printf("${1:%d\\\\n}", ${2:value});',
+        K.Function
+      ),
+      completion(
+        "scanf",
+        'scanf("${1:%d}", &${2:value});',
+        K.Function
+      ),
+      completion(
+        "for",
+        "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "while",
+        "while (${1:condition}) {\n	${2}\n}",
+        K.Snippet
+      ),
+      completion(
+        "if else",
+        "if (${1:condition}) {\n	${2}\n} else {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "function",
+        "${1:int} ${2:functionName}(${3:parameters}) {\n	${4}\n}",
+        K.Function
+      ),
+      completion(
+        "struct",
+        "struct ${1:StructName} {\n	${2:int value;}\n};",
+        K.Struct
+      ),
+      completion(
+        "typedef",
+        "typedef struct {\n	${1:int value;}\n} ${2:StructName};",
+        K.Snippet
+      ),
+      completion(
+        "array",
+        "${1:int} ${2:arr}[${3:10}] = {${4:0}};",
+        K.Snippet
+      ),
+      completion(
+        "pointer",
+        "${1:int} *${2:ptr} = &${3:value};",
+        K.Snippet
+      ),
+      completion(
+        "malloc",
+        "${1:int} *${2:arr} = malloc(${3:n} * sizeof(${1:int}));",
+        K.Function
+      ),
+      completion(
+        "free",
+        "free(${1:ptr});",
+        K.Function
+      ),
+      completion(
+        "switch",
+        "switch (${1:expression}) {\n	case ${2:value}:\n		${3:break;}\n	default:\n		break;\n}",
+        K.Snippet
+      )
+    ];
+    javaSuggestions = [
+      completion(
+        "main",
+        "public static void main(String[] args) {\n	${1}\n}",
+        K.Function
+      ),
+      completion(
+        "class",
+        "public class ${1:ClassName} {\n	${2}\n}",
+        K.Class
+      ),
+      completion(
+        "System.out.println",
+        "System.out.println(${1:value});",
+        K.Function
+      ),
+      completion(
+        "System.out.print",
+        "System.out.print(${1:value});",
+        K.Function
+      ),
+      completion(
+        "Scanner",
+        "Scanner ${1:scanner} = new Scanner(System.in);",
+        K.Class
+      ),
+      completion(
+        "for",
+        "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "enhanced for",
+        "for (${1:String} ${2:item} : ${3:items}) {\n	${4}\n}",
+        K.Snippet
+      ),
+      completion(
+        "while",
+        "while (${1:condition}) {\n	${2}\n}",
+        K.Snippet
+      ),
+      completion(
+        "if else",
+        "if (${1:condition}) {\n	${2}\n} else {\n	${3}\n}",
+        K.Snippet
+      ),
+      completion(
+        "method",
+        "public ${1:void} ${2:methodName}(${3:parameters}) {\n	${4}\n}",
+        K.Function
+      ),
+      completion(
+        "constructor",
+        "public ${1:ClassName}(${2:parameters}) {\n	${3}\n}",
+        K.Constructor
+      ),
+      completion(
+        "interface",
+        "public interface ${1:InterfaceName} {\n	${2}\n}",
+        K.Interface
+      ),
+      completion(
+        "try catch",
+        "try {\n	${1}\n} catch (${2:Exception} e) {\n	${3:e.printStackTrace();}\n}",
+        K.Snippet
+      ),
+      completion(
+        "ArrayList",
+        "ArrayList<${1:String}> ${2:list} = new ArrayList<>();",
+        K.Class
+      ),
+      completion(
+        "HashMap",
+        "HashMap<${1:String}, ${2:Integer}> ${3:map} = new HashMap<>();",
+        K.Class
+      ),
+      completion(
+        "lambda",
+        "(${1:parameter}) -> ${2:expression}",
+        K.Function
+      ),
+      completion(
+        "import util",
+        "import java.util.*;",
+        K.Module
+      )
+    ];
+    completionProviders = [
+      registerCompletionProvider("javascript", javascriptSuggestions),
+      registerCompletionProvider("typescript", javascriptSuggestions),
+      registerCompletionProvider("python", pythonSuggestions),
+      registerCompletionProvider("cpp", cppSuggestions),
+      registerCompletionProvider("c", cSuggestions),
+      registerCompletionProvider("java", javaSuggestions)
     ];
   }
 });

@@ -1,10 +1,14 @@
+
 import * as monaco from "monaco-editor";
 import * as Y from "yjs";
 import { MonacoBinding } from "y-monaco";
 import { WebsocketProvider } from "y-websocket";
 import { removeAwarenessStates } from "y-protocols/awareness";
 
-// Monaco Web Worker configuration
+
+// MONACO WORKERS
+
+
 globalThis.MonacoEnvironment = {
     getWorker(_workerId, _label) {
         return new Worker(
@@ -14,6 +18,7 @@ globalThis.MonacoEnvironment = {
     },
 };
 
+// CONFIGURATION
 
 const TYPING_TIMEOUT_MS = 2500;
 const IDLE_AFTER_MS = 60 * 1000;
@@ -35,6 +40,724 @@ const USER_COLORS = [
     "#E879F9",
 ];
 
+// OMNI THEME
+
+monaco.editor.defineTheme("devtrace-omni", {
+    base: "vs-dark",
+    inherit: true,
+
+    rules: [
+        { token: "", foreground: "E1E1E6", background: "191622" },
+
+        // Keywords
+        { token: "keyword", foreground: "FF79C6" },
+        { token: "keyword.control", foreground: "FF79C6" },
+        { token: "keyword.operator", foreground: "FF79C6" },
+
+        // Functions
+        { token: "entity.name.function", foreground: "988BC7" },
+        { token: "support.function", foreground: "988BC7" },
+
+        // Variables and identifiers
+        { token: "identifier", foreground: "E1E1E6" },
+        { token: "variable", foreground: "E1E1E6" },
+        { token: "variable.parameter", foreground: "E7DE79" },
+
+        // Types and classes
+        { token: "type", foreground: "78D1E1" },
+        { token: "type.identifier", foreground: "78D1E1" },
+        { token: "entity.name.type", foreground: "78D1E1" },
+        { token: "entity.name.class", foreground: "78D1E1" },
+
+        // Strings
+        { token: "string", foreground: "67E480" },
+        { token: "string.escape", foreground: "E7DE79" },
+
+        // Numbers
+        { token: "number", foreground: "E89E64" },
+
+        // Comments
+        { token: "comment", foreground: "6D697A", fontStyle: "italic" },
+
+        // Constants
+        { token: "constant", foreground: "E89E64" },
+
+        // Operators
+        { token: "operator", foreground: "FF79C6" },
+
+        // Delimiters
+        { token: "delimiter", foreground: "B4A7D6" },
+        { token: "delimiter.bracket", foreground: "B4A7D6" },
+
+        // HTML / CSS
+        { token: "tag", foreground: "FF79C6" },
+        { token: "attribute.name", foreground: "988BC7" },
+        { token: "attribute.value", foreground: "67E480" },
+    ],
+
+    colors: {
+        "editor.background": "#191622",
+        "editor.foreground": "#E1E1E6",
+
+        "editorLineNumber.foreground": "#565161",
+        "editorLineNumber.activeForeground": "#988BC7",
+
+        "editorCursor.foreground": "#FF79C6",
+        "editor.selectionBackground": "#44405A",
+        "editor.inactiveSelectionBackground": "#302C40",
+
+        "editor.lineHighlightBackground": "#211D2B",
+
+        "editorIndentGuide.background1": "#302C40",
+        "editorIndentGuide.activeBackground1": "#988BC7",
+
+        "editorWhitespace.foreground": "#302C40",
+
+        "editorBracketMatch.background": "#383047",
+        "editorBracketMatch.border": "#988BC7",
+
+        "editorGutter.background": "#191622",
+
+        "editorWidget.background": "#211D2B",
+        "editorWidget.border": "#383047",
+
+        "editorSuggestWidget.background": "#211D2B",
+        "editorSuggestWidget.border": "#383047",
+        "editorSuggestWidget.foreground": "#E1E1E6",
+        "editorSuggestWidget.selectedBackground": "#383047",
+        "editorSuggestWidget.highlightForeground": "#FF79C6",
+
+        "editorHoverWidget.background": "#211D2B",
+        "editorHoverWidget.border": "#383047",
+
+        "editorOverviewRuler.border": "#191622",
+
+        "scrollbarSlider.background": "#56516155",
+        "scrollbarSlider.hoverBackground": "#988BC755",
+        "scrollbarSlider.activeBackground": "#988BC788",
+    },
+});
+
+
+// LANGUAGE COMPLETION / INTELLISENSE
+
+const K = monaco.languages.CompletionItemKind;
+const S = monaco.languages.CompletionItemInsertTextRule;
+
+function completion(
+    label,
+    insertText,
+    kind = K.Snippet,
+    documentation = "",
+    isSnippet = true
+) {
+    return {
+        label,
+        kind,
+        insertText,
+        insertTextRules: isSnippet
+            ? S.InsertAsSnippet
+            : undefined,
+        documentation,
+        sortText: `0_${label}`,
+    };
+}
+
+
+// JAVASCRIPT
+
+const javascriptSuggestions = [
+    completion(
+        "console.log",
+        "console.log(${1:value});",
+        K.Function,
+        "Print a value to the console."
+    ),
+
+    completion(
+        "console.error",
+        "console.error(${1:error});",
+        K.Function
+    ),
+
+    completion(
+        "console.warn",
+        "console.warn(${1:message});",
+        K.Function
+    ),
+
+    completion(
+        "function",
+        "function ${1:name}(${2:parameters}) {\n\t${3}\n}",
+        K.Snippet,
+        "Create a function."
+    ),
+
+    completion(
+        "arrow function",
+        "const ${1:name} = (${2:parameters}) => {\n\t${3}\n};",
+        K.Snippet,
+        "Create an arrow function."
+    ),
+
+    completion(
+        "async function",
+        "async function ${1:name}(${2:parameters}) {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "for loop",
+        "for (let ${1:i} = 0; ${1:i} < ${2:length}; ${1:i}++) {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "for...of",
+        "for (const ${1:item} of ${2:items}) {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "for...in",
+        "for (const ${1:key} in ${2:object}) {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "if statement",
+        "if (${1:condition}) {\n\t${2}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "if else",
+        "if (${1:condition}) {\n\t${2}\n} else {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "try catch",
+        "try {\n\t${1}\n} catch (${2:error}) {\n\t${3:console.error(error);}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "class",
+        "class ${1:ClassName} {\n\tconstructor(${2:parameters}) {\n\t\t${3}\n\t}\n}",
+        K.Class
+    ),
+
+    completion(
+        "promise",
+        "new Promise((resolve, reject) => {\n\t${1}\n});",
+        K.Snippet
+    ),
+
+    completion(
+        "setTimeout",
+        "setTimeout(() => {\n\t${1}\n}, ${2:1000});",
+        K.Function
+    ),
+
+    completion(
+        "import",
+        "import ${2:name} from '${1:module}';",
+        K.Module
+    ),
+
+    completion(
+        "export default",
+        "export default ${1:value};",
+        K.Snippet
+    ),
+
+    completion(
+        "JSON.stringify",
+        "JSON.stringify(${1:value}, null, 2)",
+        K.Function
+    ),
+];
+
+
+// PYTHON
+
+const pythonSuggestions = [
+    completion(
+        "print",
+        "print(${1:value})",
+        K.Function,
+        "Print objects to standard output."
+    ),
+
+    completion(
+        "def",
+        "def ${1:function_name}(${2:parameters}):\n\t${3:pass}",
+        K.Function
+    ),
+
+    completion(
+        "class",
+        "class ${1:ClassName}:\n\tdef __init__(self, ${2:parameters}):\n\t\t${3:pass}",
+        K.Class
+    ),
+
+    completion(
+        "if",
+        "if ${1:condition}:\n\t${2:pass}",
+        K.Snippet
+    ),
+
+    completion(
+        "if else",
+        "if ${1:condition}:\n\t${2:pass}\nelse:\n\t${3:pass}",
+        K.Snippet
+    ),
+
+    completion(
+        "for",
+        "for ${1:item} in ${2:items}:\n\t${3:pass}",
+        K.Snippet
+    ),
+
+    completion(
+        "while",
+        "while ${1:condition}:\n\t${2:pass}",
+        K.Snippet
+    ),
+
+    completion(
+        "try except",
+        "try:\n\t${1:pass}\nexcept ${2:Exception} as ${3:error}:\n\t${4:print(error)}",
+        K.Snippet
+    ),
+
+    completion(
+        "with open",
+        "with open('${1:file.txt}', '${2:r}') as ${3:file}:\n\t${4:content = file.read()}",
+        K.Snippet
+    ),
+
+    completion(
+        "lambda",
+        "lambda ${1:x}: ${2:x}",
+        K.Function
+    ),
+
+    completion(
+        "list comprehension",
+        "[${1:expression} for ${2:item} in ${3:items}]",
+        K.Snippet
+    ),
+
+    completion(
+        "main",
+        'if __name__ == "__main__":\n\t${1:main()}',
+        K.Snippet
+    ),
+
+    completion(
+        "import numpy",
+        "import numpy as np",
+        K.Module
+    ),
+
+    completion(
+        "import pandas",
+        "import pandas as pd",
+        K.Module
+    ),
+
+    completion(
+        "import matplotlib",
+        "import matplotlib.pyplot as plt",
+        K.Module
+    ),
+
+    completion(
+        "import sklearn",
+        "from sklearn.model_selection import train_test_split",
+        K.Module
+    ),
+
+    completion(
+        "dataclass",
+        "from dataclasses import dataclass\n\n@dataclass\nclass ${1:ClassName}:\n\t${2:field}: ${3:str}",
+        K.Snippet
+    ),
+
+    completion(
+        "async def",
+        "async def ${1:function_name}(${2:parameters}):\n\t${3:pass}",
+        K.Function
+    ),
+];
+
+
+// C++
+
+const cppSuggestions = [
+    completion(
+        "#include bits/stdc++.h",
+        "#include <bits/stdc++.h>\nusing namespace std;",
+        K.Snippet
+    ),
+
+    completion(
+        "main",
+        "int main() {\n\t${1}\n\treturn 0;\n}",
+        K.Function
+    ),
+
+    completion(
+        "cout",
+        "cout << ${1:value} << endl;",
+        K.Function
+    ),
+
+    completion(
+        "cin",
+        "cin >> ${1:value};",
+        K.Function
+    ),
+
+    completion(
+        "for",
+        "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "range for",
+        "for (auto& ${1:item} : ${2:container}) {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "while",
+        "while (${1:condition}) {\n\t${2}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "if else",
+        "if (${1:condition}) {\n\t${2}\n} else {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "class",
+        "class ${1:ClassName} {\npublic:\n\t${1}() {\n\t\t${2}\n\t}\n};",
+        K.Class
+    ),
+
+    completion(
+        "struct",
+        "struct ${1:StructName} {\n\t${2}\n};",
+        K.Struct
+    ),
+
+    completion(
+        "vector",
+        "vector<${1:int}> ${2:values};",
+        K.Class
+    ),
+
+    completion(
+        "unordered_map",
+        "unordered_map<${1:string}, ${2:int}> ${3:mp};",
+        K.Class
+    ),
+
+    completion(
+        "unordered_set",
+        "unordered_set<${1:int}> ${2:st};",
+        K.Class
+    ),
+
+    completion(
+        "sort",
+        "sort(${1:arr}.begin(), ${1:arr}.end());",
+        K.Function
+    ),
+
+    completion(
+        "binary search",
+        "binary_search(${1:arr}.begin(), ${1:arr}.end(), ${2:value})",
+        K.Function
+    ),
+
+    completion(
+        "function",
+        "${1:int} ${2:functionName}(${3:parameters}) {\n\t${4}\n}",
+        K.Function
+    ),
+
+    completion(
+        "template",
+        "template <typename ${1:T}>\n${2:T} ${3:functionName}(${4:T value}) {\n\t${5:return value;}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "lambda",
+        "auto ${1:functionName} = [](${2:parameters}) {\n\t${3}\n};",
+        K.Function
+    ),
+];
+
+
+// C
+
+const cSuggestions = [
+    completion(
+        "#include stdio",
+        "#include <stdio.h>",
+        K.Snippet
+    ),
+
+    completion(
+        "#include stdlib",
+        "#include <stdlib.h>",
+        K.Snippet
+    ),
+
+    completion(
+        "main",
+        "int main(void) {\n\t${1}\n\treturn 0;\n}",
+        K.Function
+    ),
+
+    completion(
+        "printf",
+        'printf("${1:%d\\\\n}", ${2:value});',
+        K.Function
+    ),
+
+    completion(
+        "scanf",
+        'scanf("${1:%d}", &${2:value});',
+        K.Function
+    ),
+
+    completion(
+        "for",
+        "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "while",
+        "while (${1:condition}) {\n\t${2}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "if else",
+        "if (${1:condition}) {\n\t${2}\n} else {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "function",
+        "${1:int} ${2:functionName}(${3:parameters}) {\n\t${4}\n}",
+        K.Function
+    ),
+
+    completion(
+        "struct",
+        "struct ${1:StructName} {\n\t${2:int value;}\n};",
+        K.Struct
+    ),
+
+    completion(
+        "typedef",
+        "typedef struct {\n\t${1:int value;}\n} ${2:StructName};",
+        K.Snippet
+    ),
+
+    completion(
+        "array",
+        "${1:int} ${2:arr}[${3:10}] = {${4:0}};",
+        K.Snippet
+    ),
+
+    completion(
+        "pointer",
+        "${1:int} *${2:ptr} = &${3:value};",
+        K.Snippet
+    ),
+
+    completion(
+        "malloc",
+        "${1:int} *${2:arr} = malloc(${3:n} * sizeof(${1:int}));",
+        K.Function
+    ),
+
+    completion(
+        "free",
+        "free(${1:ptr});",
+        K.Function
+    ),
+
+    completion(
+        "switch",
+        "switch (${1:expression}) {\n\tcase ${2:value}:\n\t\t${3:break;}\n\tdefault:\n\t\tbreak;\n}",
+        K.Snippet
+    ),
+];
+
+
+// JAVA
+
+const javaSuggestions = [
+    completion(
+        "main",
+        "public static void main(String[] args) {\n\t${1}\n}",
+        K.Function
+    ),
+
+    completion(
+        "class",
+        "public class ${1:ClassName} {\n\t${2}\n}",
+        K.Class
+    ),
+
+    completion(
+        "System.out.println",
+        "System.out.println(${1:value});",
+        K.Function
+    ),
+
+    completion(
+        "System.out.print",
+        "System.out.print(${1:value});",
+        K.Function
+    ),
+
+    completion(
+        "Scanner",
+        "Scanner ${1:scanner} = new Scanner(System.in);",
+        K.Class
+    ),
+
+    completion(
+        "for",
+        "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "enhanced for",
+        "for (${1:String} ${2:item} : ${3:items}) {\n\t${4}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "while",
+        "while (${1:condition}) {\n\t${2}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "if else",
+        "if (${1:condition}) {\n\t${2}\n} else {\n\t${3}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "method",
+        "public ${1:void} ${2:methodName}(${3:parameters}) {\n\t${4}\n}",
+        K.Function
+    ),
+
+    completion(
+        "constructor",
+        "public ${1:ClassName}(${2:parameters}) {\n\t${3}\n}",
+        K.Constructor
+    ),
+
+    completion(
+        "interface",
+        "public interface ${1:InterfaceName} {\n\t${2}\n}",
+        K.Interface
+    ),
+
+    completion(
+        "try catch",
+        "try {\n\t${1}\n} catch (${2:Exception} e) {\n\t${3:e.printStackTrace();}\n}",
+        K.Snippet
+    ),
+
+    completion(
+        "ArrayList",
+        "ArrayList<${1:String}> ${2:list} = new ArrayList<>();",
+        K.Class
+    ),
+
+    completion(
+        "HashMap",
+        "HashMap<${1:String}, ${2:Integer}> ${3:map} = new HashMap<>();",
+        K.Class
+    ),
+
+    completion(
+        "lambda",
+        "(${1:parameter}) -> ${2:expression}",
+        K.Function
+    ),
+
+    completion(
+        "import util",
+        "import java.util.*;",
+        K.Module
+    ),
+];
+
+
+// REGISTER COMPLETION PROVIDERS
+
+function registerCompletionProvider(language, suggestions) {
+    return monaco.languages.registerCompletionItemProvider(language, {
+        triggerCharacters: [".", " ", "#"],
+
+        provideCompletionItems(model, position) {
+            const word = model.getWordUntilPosition(position);
+
+            const range = new monaco.Range(
+                position.lineNumber,
+                word.startColumn,
+                position.lineNumber,
+                word.endColumn
+            );
+
+            return {
+                suggestions: suggestions.map((item) => ({
+                    ...item,
+                    range,
+                })),
+            };
+        },
+    });
+}
+
+// Register only once at module load.
+// This avoids duplicate providers when editors are opened repeatedly.
+
+const completionProviders = [
+    registerCompletionProvider("javascript", javascriptSuggestions),
+    registerCompletionProvider("typescript", javascriptSuggestions),
+
+    registerCompletionProvider("python", pythonSuggestions),
+
+    registerCompletionProvider("cpp", cppSuggestions),
+    registerCompletionProvider("c", cSuggestions),
+
+    registerCompletionProvider("java", javaSuggestions),
+];
+
+
+// UTILITY FUNCTIONS
 
 function getUserColor(userId) {
     let hash = 0;
@@ -46,7 +769,6 @@ function getUserColor(userId) {
     return USER_COLORS[Math.abs(hash) % USER_COLORS.length];
 }
 
-
 function safeColor(value) {
     return /^#[0-9a-fA-F]{6}$/.test(String(value))
         ? value
@@ -54,11 +776,12 @@ function safeColor(value) {
 }
 
 function safeName(value) {
-    const name = String(value ?? "").replace(/[\u0000-\u001f]/g, "").trim();
+    const name = String(value ?? "")
+        .replace(/[\u0000-\u001f]/g, "")
+        .trim();
 
     return (name || "Anonymous").slice(0, 32);
 }
-
 
 export function hashContent(text) {
     let hash = 0x811c9dc5;
@@ -72,6 +795,8 @@ export function hashContent(text) {
 }
 
 
+// DIFF VIEWER
+
 export function createDiffViewer({
     container,
     original = "",
@@ -82,7 +807,7 @@ export function createDiffViewer({
     const modifiedModel = monaco.editor.createModel(modified, language);
 
     const diffEditor = monaco.editor.createDiffEditor(container, {
-        theme: "vs-dark",
+        theme: "devtrace-omni",
         automaticLayout: true,
         readOnly: true,
         originalEditable: false,
@@ -107,6 +832,9 @@ export function createDiffViewer({
     };
 }
 
+
+// COLLABORATIVE EDITOR
+
 export function createCollaborativeEditor({
     container,
     language = "plaintext",
@@ -119,19 +847,24 @@ export function createCollaborativeEditor({
     }
 
     // USER IDENTITY
+
     const userId = String(user.id ?? "guest");
     const username = safeName(user.name);
     const userColor = getUserColor(userId);
+
     const userRole = ["owner", "editor", "viewer"].includes(user.role)
         ? user.role
         : readOnly ? "viewer" : "editor";
+
     const sessionStartedAt = Date.now();
 
     // YJS DOCUMENT
+
     const ydoc = new Y.Doc();
     const ytext = ydoc.getText("monaco");
 
     // WEBSOCKET CONNECTION
+
     const protocol =
         window.location.protocol === "https:" ? "wss:" : "ws:";
 
@@ -153,6 +886,7 @@ export function createCollaborativeEditor({
     const awareness = provider.awareness;
 
     // EVENTS
+
     const listeners = {
         presence: new Set(),
         peer: new Set(),
@@ -162,7 +896,6 @@ export function createCollaborativeEditor({
 
     function on(type, callback) {
         listeners[type].add(callback);
-
         return () => listeners[type].delete(callback);
     }
 
@@ -176,7 +909,8 @@ export function createCollaborativeEditor({
         });
     }
 
-    // PUBLISH LOCAL USER IDENTITY AND ACTIVITY
+    // LOCAL USER IDENTITY
+
     awareness.setLocalStateField("user", {
         id: userId,
         name: username,
@@ -192,28 +926,80 @@ export function createCollaborativeEditor({
     });
 
     // MONACO MODEL
+
     const model = monaco.editor.createModel("", language);
 
     // MONACO EDITOR
+
     const editor = monaco.editor.create(container, {
         model,
-        theme: "vs-dark",
+
+        theme: "devtrace-omni",
         automaticLayout: true,
-        readOnly: readOnly,
+
+        readOnly,
         domReadOnly: readOnly,
+
         minimap: { enabled: false },
+
         fontSize: 14,
         fontFamily: "Consolas, 'Courier New', monospace",
+
         tabSize: 4,
         insertSpaces: true,
         wordWrap: "on",
+
         scrollBeyondLastLine: false,
         renderLineHighlight: "all",
-        
+
         padding: { top: 24, bottom: 12 },
+
+        // INTELLISENSE
+
+        quickSuggestions: {
+            other: true,
+            comments: false,
+            strings: true,
+        },
+
+        quickSuggestionsDelay: 100,
+
+        suggestOnTriggerCharacters: true,
+        acceptSuggestionOnEnter: "on",
+        acceptSuggestionOnCommitCharacter: true,
+
+        tabCompletion: "on",
+        wordBasedSuggestions: "allDocuments",
+
+        suggest: {
+            showKeywords: true,
+            showSnippets: true,
+            showFunctions: true,
+            showVariables: true,
+            showClasses: true,
+            showMethods: true,
+            showProperties: true,
+            showModules: true,
+            showConstructors: true,
+            showFields: true,
+            showConstants: true,
+
+            preview: true,
+            filterGraceful: true,
+            localityBonus: true,
+        },
+
+        parameterHints: {
+            enabled: true,
+        },
+
+        autoClosingBrackets: "always",
+        autoClosingQuotes: "always",
+        autoIndent: "full",
     });
 
     // INITIAL SYNC
+
     let hasSyncedOnce = false;
     let syncTimeout = null;
 
@@ -243,7 +1029,7 @@ export function createCollaborativeEditor({
     }
 
     // YJS <-> MONACO BINDING
-    // Awareness enables remote cursor and selection synchronization.
+
     const binding = new MonacoBinding(
         ytext,
         model,
@@ -251,7 +1037,8 @@ export function createCollaborativeEditor({
         awareness
     );
 
-    // ACTIVITY TRACKING (typing / active / idle / away)
+    // ACTIVITY TRACKING
+
     let lastEditAt = 0;
     let lastInteractionAt = Date.now();
     let currentActivity = "active";
@@ -284,12 +1071,12 @@ export function createCollaborativeEditor({
         publishActivity();
     }
 
-    // Only edits made in THIS browser count as typing. Changes that arrive
     function onTextChange(_event, transaction) {
         if (!transaction.local) return;
 
         lastEditAt = Date.now();
         lastInteractionAt = lastEditAt;
+
         publishActivity();
     }
 
@@ -302,19 +1089,18 @@ export function createCollaborativeEditor({
         editor.onDidFocusEditorText(noteInteraction),
     ];
 
-    // Lets "typing" fade back to "active", and "active" to "idle".
     const activityTimer = setInterval(publishActivity, 1000);
 
     document.addEventListener("visibilitychange", publishActivity);
 
     // REMOTE CURSOR STYLING
+
     const cursorStyles = document.createElement("style");
 
     cursorStyles.id = `devtrace-cursors-${ydoc.clientID}`;
 
     document.head.appendChild(cursorStyles);
 
-    // clientId -> { key, at } : when each remote cursor last moved.
     const cursorSeen = new Map();
 
     let fadeTimer = null;
@@ -327,15 +1113,12 @@ export function createCollaborativeEditor({
         let nextFadeIn = Infinity;
 
         awareness.getStates().forEach((state, clientId) => {
-            if (clientId === ydoc.clientID || !state.user) {
-                return;
-            }
+            if (clientId === ydoc.clientID || !state.user) return;
 
             const color = safeColor(state.user.color);
             const name = safeName(state.user.name);
             const activity = state.activity?.state || "active";
 
-            // Remember when this collaborator's cursor last moved.
             const key = JSON.stringify(state.selection ?? null);
             const seen = cursorSeen.get(clientId);
 
@@ -356,7 +1139,7 @@ export function createCollaborativeEditor({
                 );
             }
 
-            const label = typing ? `${name} \u00b7 typing` : name;
+            const label = typing ? `${name} · typing` : name;
             const dimmed = activity === "idle" || activity === "away";
 
             rules.push(`
@@ -385,9 +1168,9 @@ export function createCollaborativeEditor({
                     left: -2px;
                     top: -20px;
                     padding: 2px 6px;
-                    border-radius: 3px 3px 3px 0;
+                    border-radius: 3px;
                     background: ${color};
-                    color: #0b0f18;
+                    color: #191622;
                     font-family: Arial, sans-serif;
                     font-size: 11px;
                     font-weight: 700;
@@ -405,14 +1188,12 @@ export function createCollaborativeEditor({
             `);
         });
 
-        // Forget cursors of people who left.
         cursorSeen.forEach((_value, clientId) => {
             if (!awareness.getStates().has(clientId)) {
                 cursorSeen.delete(clientId);
             }
         });
 
-        // Rewriting the stylesheet makes the browser re-style the editor,
         const css = rules.join("\n");
 
         if (css !== lastCursorCss) {
@@ -420,7 +1201,6 @@ export function createCollaborativeEditor({
             cursorStyles.textContent = css;
         }
 
-        // Come back when the next name tag should collapse.
         clearTimeout(fadeTimer);
 
         if (nextFadeIn !== Infinity) {
@@ -431,7 +1211,8 @@ export function createCollaborativeEditor({
         }
     }
 
-    // PRESENCE: WHO IS ONLINE, WHAT ARE THEY DOING
+    // PRESENCE
+
     function getCursorPosition(state) {
         const head = state.selection?.head;
 
@@ -449,33 +1230,33 @@ export function createCollaborativeEditor({
                 line: position.lineNumber,
                 column: position.column,
             };
-
         } catch {
             return null;
         }
     }
 
-    // Every connected browser tab (one entry per Yjs client).
     function getCollaborators() {
         const collaborators = [];
 
         awareness.getStates().forEach((state, clientId) => {
-            if (!state.user) {
-                return;
-            }
+            if (!state.user) return;
 
             collaborators.push({
                 clientId,
                 isSelf: clientId === ydoc.clientID,
+
                 user: {
                     id: String(state.user.id ?? clientId),
                     name: safeName(state.user.name),
                     color: safeColor(state.user.color),
+
                     role: ["owner", "editor", "viewer"].includes(state.user.role)
                         ? state.user.role
                         : "editor",
+
                     joinedAt: Number(state.user.joinedAt) || null,
                 },
+
                 activity: state.activity?.state || "active",
                 cursor: getCursorPosition(state),
             });
@@ -500,7 +1281,6 @@ export function createCollaborativeEditor({
 
             editor.revealPositionInCenter(position, 0);
 
-            // Show their name tag for a moment so the jump is obvious.
             cursorSeen.set(clientId, {
                 key: JSON.stringify(state.selection ?? null),
                 at: Date.now(),
@@ -509,19 +1289,16 @@ export function createCollaborativeEditor({
             updateRemoteCursorStyles();
 
             return true;
-
         } catch {
             return false;
         }
     }
 
-    // JOIN / LEAVE / REMOTE SAVE NOTIFICATIONS
-    let notificationsReady = false;
+    // JOIN / LEAVE / SAVE NOTIFICATIONS
 
-    // userId -> user, for everybody currently online except this person.
+    let notificationsReady = false;
     let knownPeers = new Map();
 
-    // clientId -> timestamp of the last save we have seen from them.
     const seenSaves = new Map();
 
     setTimeout(() => {
@@ -532,16 +1309,11 @@ export function createCollaborativeEditor({
         const nextPeers = new Map();
 
         awareness.getStates().forEach((state, clientId) => {
-            if (clientId === ydoc.clientID || !state.user) {
-                return;
-            }
+            if (clientId === ydoc.clientID || !state.user) return;
 
             const id = String(state.user.id ?? clientId);
 
-            // The same person in two tabs is still one collaborator.
-            if (id === userId) {
-                return;
-            }
+            if (id === userId) return;
 
             nextPeers.set(id, {
                 id,
@@ -569,13 +1341,9 @@ export function createCollaborativeEditor({
         awareness.getStates().forEach((state, clientId) => {
             const save = state.lastSave;
 
-            if (clientId === ydoc.clientID || !save || !state.user) {
-                return;
-            }
+            if (clientId === ydoc.clientID || !save || !state.user) return;
 
-            if (seenSaves.get(clientId) === save.at) {
-                return;
-            }
+            if (seenSaves.get(clientId) === save.at) return;
 
             const firstSight = !seenSaves.has(clientId);
 
@@ -583,14 +1351,16 @@ export function createCollaborativeEditor({
 
             emit("committed", {
                 message: String(save.message || "").slice(0, 255),
+
                 user: {
                     id: String(state.user.id ?? clientId),
                     name: safeName(state.user.name),
                     color: safeColor(state.user.color),
                 },
+
                 at: save.at,
                 hash: String(save.hash),
-                // Old saves seen while loading must not pop up as news.
+
                 fresh:
                     notificationsReady &&
                     (!firstSight || Date.now() - save.at < 10000),
@@ -611,6 +1381,7 @@ export function createCollaborativeEditor({
     updateRemoteCursorStyles();
 
     // CONNECTION STATUS
+
     let synced = false;
     let connectionStatus = "connecting";
 
@@ -629,10 +1400,6 @@ export function createCollaborativeEditor({
         );
 
         if (event.status === "connected") {
-            // The server announces a dropped connection as "this user left"
-            // with a higher awareness clock. Raise ours past it so everybody
-            // sees this browser come back right away instead of after the
-            // next 15 second heartbeat.
             const state = awareness.getLocalState();
 
             if (state) {
@@ -642,7 +1409,6 @@ export function createCollaborativeEditor({
         }
 
         if (event.status === "disconnected") {
-            // drops and raises its record of their awareness clocks to do
             awareness.meta.forEach((_meta, clientId) => {
                 if (clientId !== ydoc.clientID) {
                     awareness.meta.delete(clientId);
@@ -691,9 +1457,14 @@ export function createCollaborativeEditor({
         emitConnection();
     });
 
-    // Tell everybody right away when this tab is closed or navigated away.
+    // LEAVING
+
     function announceLeaving() {
-        removeAwarenessStates(awareness, [ydoc.clientID], "page-hide");
+        removeAwarenessStates(
+            awareness,
+            [ydoc.clientID],
+            "page-hide"
+        );
     }
 
     window.addEventListener("pagehide", announceLeaving);
@@ -709,7 +1480,7 @@ export function createCollaborativeEditor({
         });
     }
 
-    // Replace the whole shared text (restore / discard) while touching only
+    // REPLACE SHARED CONTENT
 
     function replaceContent(text) {
         const current = ytext.toString();
@@ -750,6 +1521,7 @@ export function createCollaborativeEditor({
     }
 
     // RETURN EDITOR INSTANCE
+
     return {
         editor,
         model,
@@ -781,7 +1553,10 @@ export function createCollaborativeEditor({
         on,
 
         getConnectionState() {
-            return { status: connectionStatus, synced };
+            return {
+                status: connectionStatus,
+                synced,
+            };
         },
 
         isSynced() {
@@ -793,13 +1568,22 @@ export function createCollaborativeEditor({
             clearTimeout(fadeTimer);
             clearTimeout(syncTimeout);
 
-            document.removeEventListener("visibilitychange", publishActivity);
-            window.removeEventListener("pagehide", announceLeaving);
+            document.removeEventListener(
+                "visibilitychange",
+                publishActivity
+            );
+
+            window.removeEventListener(
+                "pagehide",
+                announceLeaving
+            );
 
             awareness.off("change", onAwarenessChange);
             ytext.unobserve(onTextChange);
 
-            editorListeners.forEach((listener) => listener.dispose());
+            editorListeners.forEach((listener) => {
+                listener.dispose();
+            });
 
             Object.values(listeners).forEach((set) => set.clear());
 
