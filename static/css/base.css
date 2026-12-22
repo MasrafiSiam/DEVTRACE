@@ -1,3 +1,4 @@
+
 /* =========================================
    GLOBAL THEME VARIABLES
 ========================================= */
@@ -113,7 +114,6 @@ a:hover {
 
 /* =========================================
    INVITATION NOTIFICATION DOT
-   (updated live by static/js/notifications.js)
 ========================================= */
 
 .nav-invite {
@@ -138,9 +138,37 @@ a:hover {
 }
 
 @keyframes nav-dot-pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(255, 59, 59, 0.6); }
-    70%  { box-shadow: 0 0 0 7px rgba(255, 59, 59, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(255, 59, 59, 0); }
+
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 59, 59, 0.6);
+    }
+
+    70% {
+        box-shadow: 0 0 0 7px rgba(255, 59, 59, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 59, 59, 0);
+    }
+}
+
+
+/* =========================================
+   LIVE NOTIFICATION TOAST CONTAINER
+========================================= */
+
+#notification-toast-container {
+    position: fixed;
+    top: 76px;
+    right: 24px;
+
+    z-index: 9999;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    pointer-events: none;
 }
 
 
@@ -149,16 +177,13 @@ a:hover {
 ========================================= */
 
 .live-toast {
-    position: fixed;
-    top: 76px;
-    right: 24px;
-    z-index: 1000;
-
     display: flex;
     flex-direction: column;
     gap: 4px;
 
+    width: fit-content;
     max-width: 320px;
+
     padding: 14px 18px;
 
     background: var(--surface-light);
@@ -168,10 +193,12 @@ a:hover {
 
     color: var(--text);
     font-size: 13px;
+
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 
     opacity: 0;
     transform: translateX(30px);
+
     transition:
         opacity 0.3s ease,
         transform 0.3s ease;
@@ -253,6 +280,10 @@ a:hover {
 }
 
 
+/* =========================================
+   LOGOUT BUTTON
+========================================= */
+
 .logout-btn {
     background: transparent;
     border: none;
@@ -293,11 +324,16 @@ a:hover {
         font-size: 20px;
     }
 
-    /* Keep the toast inside small screens */
-    .live-toast {
+    /* Keep notifications inside small screens */
+
+    #notification-toast-container {
         top: 70px;
         right: 12px;
         left: 12px;
+    }
+
+    .live-toast {
+        width: 100%;
         max-width: none;
     }
 

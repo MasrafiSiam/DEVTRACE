@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 {% load static %}
 <html lang="en">
@@ -32,14 +33,23 @@
 
                 <a href="{% url 'projects:list' %}">Projects</a>
 
+                <!-- LIVE INVITATION NOTIFICATION -->
                 <a href="{% url 'projects:invitations' %}"
                    class="nav-invite"
-                   >
+                   aria-label="Invitations">
+
                     Invitations
-                    
+
+                    {% if pending_invitation_count > 0 %}
+                        <span class="nav-dot"
+                              aria-label="{{ pending_invitation_count }} pending invitations">
+                        </span>
+                    {% endif %}
+
                 </a>
 
                 <a href="{% url 'accounts:profile' %}">Profile</a>
+
                 <a href="{% url 'accounts:logout' %}">Logout</a>
 
             {% else %}
@@ -88,7 +98,11 @@
 
     </footer>
 
-    
+
+    <!-- LIVE NOTIFICATION JAVASCRIPT -->
+    {% if user.is_authenticated %}
+        <script src="{% static 'js/notifications.js' %}"></script>
+    {% endif %}
 
 </body>
 
